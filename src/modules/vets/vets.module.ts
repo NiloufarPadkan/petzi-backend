@@ -46,5 +46,12 @@ import { VetsService } from './vets.service.js';
     VetWorkingHoursService,
     VetReviewsService,
   ],
+  exports: [
+    VetsService,
+    VetDocumentsService,
+    VetClinicServicesService,
+    VetWorkingHoursService,
+    VetReviewsService,
+  ],
 })
 export class VetsModule {}

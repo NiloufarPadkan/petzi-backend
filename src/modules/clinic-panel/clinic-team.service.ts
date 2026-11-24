@@ -383,6 +383,11 @@ export class ClinicTeamService {
     return roles.find((role) => role.name === preset?.name) ?? null;
   }
 
+  /** The starter role given to a vet who joins by code or invitation. */
+  defaultRoleForVet(clinicId: string): Promise<ClinicRole | null> {
+    return this.defaultRoleFor(clinicId, ClinicMemberType.VET);
+  }
+
   async listRoles(ctx: ClinicContext) {
     await this.ensureDefaultRoles(ctx.clinicId);
     const roles = await this.rolesRepository.find({

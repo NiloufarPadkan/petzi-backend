@@ -37,6 +37,10 @@ export class VetClinicService {
   @Column({ type: 'int' })
   durationMinutes: number;
 
+  /** Icon key picked in the vet app's service form. */
+  @Column({ type: 'varchar', length: 50, nullable: true })
+  icon: string | null;
+
   @Column({ default: true })
   isActive: boolean;
 

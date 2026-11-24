@@ -41,6 +41,13 @@ export class CreateVetClinicServiceDto {
   @Max(1440)
   durationMinutes: number;
 
+  @ApiPropertyOptional({ example: 'stethoscope', description: 'Icon key' })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(50)
+  icon?: string;
+
   @ApiPropertyOptional({ default: true })
   @IsOptional()
   @IsBoolean()
@@ -64,6 +71,7 @@ export class VetClinicServiceResponseDto {
   @ApiProperty() category: string;
   @ApiProperty() basePrice: number;
   @ApiProperty() durationMinutes: number;
+  @ApiProperty({ nullable: true, required: false }) icon?: string | null;
   @ApiProperty() isActive: boolean;
   @ApiProperty({ nullable: true }) description: string | null;
   @ApiProperty() createdAt: Date;

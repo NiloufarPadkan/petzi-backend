@@ -52,6 +52,9 @@ import { ClinicMember } from './modules/clinic-panel/entities/clinic-member.enti
 import { ClinicPatient } from './modules/clinic-panel/entities/clinic-patient.entity.js';
 import { PatientRecord } from './modules/clinic-panel/entities/patient-record.entity.js';
 import { FavoriteProvider } from './modules/providers/entities/favorite.entity.js';
+import { ClinicJoinRequest } from './modules/clinic-panel/entities/clinic-join-request.entity.js';
+import { VetPatient } from './modules/vet-panel/entities/vet-patient.entity.js';
+import { VetPatientRecord } from './modules/vet-panel/entities/vet-patient-record.entity.js';
 import {
   PetWeight,
   PetEvent,
@@ -77,6 +80,8 @@ import { ReservationsModule } from './modules/reservations/reservations.module.j
 import { PaymentsModule } from './modules/payments/payments.module.js';
 import { OrganizationsModule } from './modules/organizations/organizations.module.js';
 import { DashboardModule } from './modules/dashboard/dashboard.module.js';
+import { LandingModule } from './modules/landing/landing.module.js';
+import { VetPanelModule } from './modules/vet-panel/vet-panel.module.js';
 
 @Module({
   imports: [
@@ -132,6 +137,9 @@ import { DashboardModule } from './modules/dashboard/dashboard.module.js';
           ClinicMember,
           ClinicPatient,
           PatientRecord,
+          ClinicJoinRequest,
+          VetPatient,
+          VetPatientRecord,
           FavoriteProvider,
           PetWeight,
           PetEvent,
@@ -166,12 +174,14 @@ import { DashboardModule } from './modules/dashboard/dashboard.module.js';
     OrganizationsModule,
     DashboardModule,
     ClinicPanelModule,
+    VetPanelModule,
     ProvidersModule,
     BookingsModule,
     PetHealthModule,
     NotificationsModule,
     PremiumModule,
     HomeModule,
+    LandingModule,
   ],
   controllers: [AppController],
   providers: [

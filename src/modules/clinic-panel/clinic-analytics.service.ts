@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import { DataSource, FindOptionsWhere } from 'typeorm';
 import {
   PaymentStatus,
   ReservationStatus,
@@ -27,7 +27,7 @@ const percentChange = (current: number, previous: number): number | null =>
 const tehranDay = (column: string, format = 'YYYY-MM-DD') =>
   `to_char(${column} AT TIME ZONE '${TEHRAN_TIME_ZONE}', '${format}')`;
 
-interface Range {
+export interface Range {
   from: string;
   to: string;
   start: Date;
@@ -38,7 +38,17 @@ interface Range {
 
 @Injectable()
 export class ClinicAnalyticsService {
-  constructor(private readonly dataSource: DataSource) {}
+  /** Reservation column the figures are scoped by; the vet panel overrides it. */
+  protected readonly ownerColumn: 'clinicId' | 'vetId' = 'clinicId';
+
+  constructor(protected readonly dataSource: DataSource) {}
+
+  protected ownerWhere(
+    ownerId: string,
+    status: ReservationStatus,
+  ): FindOptionsWhere<Reservation> {
+    return { [this.ownerColumn]: ownerId, status };
+  }
 
   // ---- dashboard ----
 
@@ -80,7 +90,7 @@ export class ClinicAnalyticsService {
         .createQueryBuilder('r')
         .select('r.status', 'status')
         .addSelect('COUNT(*)', 'count')
-        .where('r.clinicId = :clinicId', { clinicId })
+        .where(`r.${this.ownerColumn} = :clinicId`, { clinicId })
         .andWhere('r.scheduledAt >= :start AND r.scheduledAt < :end', {
           start,
           end,
@@ -110,9 +120,11 @@ export class ClinicAnalyticsService {
   private async needsAction(clinicId: string) {
     const repo = this.dataSource.getRepository(Reservation);
     const [pendingCount, pending] = await Promise.all([
-      repo.count({ where: { clinicId, status: ReservationStatus.PENDING } }),
+      repo.count({
+        where: this.ownerWhere(clinicId, ReservationStatus.PENDING),
+      }),
       repo.find({
-        where: { clinicId, status: ReservationStatus.PENDING },
+        where: this.ownerWhere(clinicId, ReservationStatus.PENDING),
         relations: { owner: true, pet: true },
         order: { scheduledAt: 'ASC' },
         take: 5,
@@ -132,7 +144,7 @@ export class ClinicAnalyticsService {
       .innerJoinAndSelect('r.owner', 'owner')
       .leftJoinAndSelect('r.pet', 'pet')
       .leftJoinAndSelect('r.vet', 'vet')
-      .where('r.clinicId = :clinicId', { clinicId })
+      .where(`r.${this.ownerColumn} = :clinicId`, { clinicId })
       .andWhere('r.scheduledAt >= :start AND r.scheduledAt < :end', {
         start,
         end,
@@ -145,7 +157,7 @@ export class ClinicAnalyticsService {
     return reservations.map((r) => this.scheduleItem(r));
   }
 
-  private scheduleItem(r: Reservation) {
+  protected scheduleItem(r: Reservation) {
     return {
       id: r.id,
       code: `BK-${r.number}`,
@@ -263,7 +275,7 @@ export class ClinicAnalyticsService {
     return this.dataSource
       .getRepository(Reservation)
       .createQueryBuilder('r')
-      .where('r.clinicId = :clinicId', { clinicId });
+      .where(`r.${this.ownerColumn} = :clinicId`, { clinicId });
   }
 
   /** Payments that belong to the clinic through their reservation. */
@@ -271,16 +283,23 @@ export class ClinicAnalyticsService {
     return this.dataSource
       .getRepository(Payment)
       .createQueryBuilder('p')
-      .innerJoinAndSelect('p.reservation', 'r', 'r.clinicId = :clinicId', {
-        clinicId,
-      });
+      .innerJoinAndSelect(
+        'p.reservation',
+        'r',
+        `r.${this.ownerColumn} = :clinicId`,
+        {
+          clinicId,
+        },
+      );
   }
 
-  private paidInRange(clinicId: string, range: Range) {
+  protected paidInRange(clinicId: string, range: Range) {
     return this.dataSource
       .getRepository(Payment)
       .createQueryBuilder('p')
-      .innerJoin('p.reservation', 'r', 'r.clinicId = :clinicId', { clinicId })
+      .innerJoin('p.reservation', 'r', `r.${this.ownerColumn} = :clinicId`, {
+        clinicId,
+      })
       .where('p.status IN (:...paid)', { paid: PAID_STATUSES })
       .andWhere('p.paidAt >= :start AND p.paidAt < :end', {
         start: range.start,
@@ -462,13 +481,13 @@ export class ClinicAnalyticsService {
 
   // ---- helpers ----
 
-  private emptyStatusCounts(): Record<ReservationStatus, number> {
+  protected emptyStatusCounts(): Record<ReservationStatus, number> {
     return Object.fromEntries(
       Object.values(ReservationStatus).map((status) => [status, 0]),
     ) as Record<ReservationStatus, number>;
   }
 
-  private toRange(from: string, to: string): Range {
+  protected toRange(from: string, to: string): Range {
     const start = tehranDayRange(from).start;
     const end = tehranDayRange(to).end;
     return {

@@ -75,6 +75,7 @@ export class VetClinicServicesService {
       category: service.category,
       basePrice: service.basePrice,
       durationMinutes: service.durationMinutes,
+      icon: service.icon,
       isActive: service.isActive,
       description: service.description,
       createdAt: service.createdAt,
