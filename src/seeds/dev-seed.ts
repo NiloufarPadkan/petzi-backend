@@ -113,6 +113,58 @@ async function main() {
       user(vets[3], '09120000023', 'دکتر نیما موسوی', 'vet'),
     ]);
 
+    // Default addresses for pet owners — province-of-origin for Admin «توزیع کاربران».
+    await insert(runner, 'addresses', [
+      {
+        id: id(1, 101),
+        userId: owner,
+        title: 'خانه',
+        city: 'تهران',
+        full_address: 'تهران، خیابان ولیعصر',
+        latitude: 35.7575,
+        longitude: 51.41,
+        isDefault: true,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: id(1, 102),
+        userId: reviewers[0],
+        title: 'منزل',
+        city: 'رشت',
+        full_address: 'رشت، میدان شهرداری',
+        latitude: 37.2808,
+        longitude: 49.5832,
+        isDefault: true,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: id(1, 103),
+        userId: reviewers[1],
+        title: 'خانه',
+        city: 'ساری',
+        full_address: 'ساری، خیابان انقلاب',
+        latitude: 36.5633,
+        longitude: 53.0601,
+        isDefault: true,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: id(1, 104),
+        userId: reviewers[2],
+        title: 'منزل',
+        city: 'مشهد',
+        full_address: 'مشهد، بلوار وکیل‌آباد',
+        latitude: 36.2972,
+        longitude: 59.6067,
+        isDefault: true,
+        createdAt: now,
+        updatedAt: now,
+      },
+    ]);
+
     // ---- clinics ----
     const cover = upload('hero.png', 'clinic-media');
     await insert(
@@ -510,7 +562,8 @@ async function main() {
       isSettled: status === 'success',
       paidAt,
       refundedAmount: 0,
-      timeline:
+      // pg jsonb params need JSON text when inserted via raw SQL.
+      timeline: JSON.stringify(
         status === 'success'
           ? [{ at: paidAt, message: 'پرداخت موفق' }]
           : status === 'pending'
@@ -523,6 +576,7 @@ async function main() {
                     { at: now, message: 'بازگشت وجه' },
                   ]
                 : [],
+      ),
       createdAt: now,
       updatedAt: now,
       ...extras,
@@ -750,7 +804,7 @@ async function main() {
         isSettled: true,
         paidAt: days(-20),
         refundedAmount: 0,
-        timeline: [{ at: days(-20), message: 'خرید اشتراک' }],
+        timeline: JSON.stringify([{ at: days(-20), message: 'خرید اشتراک' }]),
         createdAt: days(-20),
         updatedAt: now,
       },
@@ -773,7 +827,7 @@ async function main() {
         isSettled: true,
         paidAt: days(-40),
         refundedAmount: 0,
-        timeline: [{ at: days(-40), message: 'خرید اشتراک' }],
+        timeline: JSON.stringify([{ at: days(-40), message: 'خرید اشتراک' }]),
         createdAt: days(-40),
         updatedAt: now,
       },
@@ -796,7 +850,7 @@ async function main() {
         isSettled: true,
         paidAt: days(-10),
         refundedAmount: 0,
-        timeline: [{ at: days(-10), message: 'خرید اشتراک' }],
+        timeline: JSON.stringify([{ at: days(-10), message: 'خرید اشتراک' }]),
         createdAt: days(-10),
         updatedAt: now,
       },
