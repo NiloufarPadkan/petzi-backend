@@ -32,6 +32,11 @@ import {
   saveClinicImage,
 } from '../clinics/clinic-media';
 import {
+  QueryVetReviewsDto,
+  ReplyToVetReviewDto,
+  SetVetReviewStatusDto,
+} from '../vets/dto/vet-review.dto';
+import {
   AnimalDto,
   ChangeOrganizationStatusDto,
   CreateOrganizationDto,
@@ -160,6 +165,63 @@ abstract class BaseOrganizationsController {
   @ApiOperation({ summary: 'Replace the weekly working shifts' })
   setShifts(@Param('id', ParseUUIDPipe) id: string, @Body() dto: SetShiftsDto) {
     return this.organizationsService.setShifts(this.kind, id, dto.shifts);
+  }
+
+  @Get(':id/reviews/summary')
+  @ApiOperation({
+    summary: 'Mock review summary for Provider detail (seedable in-memory)',
+  })
+  reviewSummary(@Param('id', ParseUUIDPipe) id: string) {
+    return this.organizationsService.getReviewSummary(this.kind, id);
+  }
+
+  @Get(':id/reviews')
+  @ApiOperation({
+    summary: 'List mock reviews for Provider detail (seedable in-memory)',
+  })
+  findReviews(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() query: QueryVetReviewsDto,
+  ) {
+    return this.organizationsService.findReviews(this.kind, id, query);
+  }
+
+  @Put(':id/reviews/:reviewId/reply')
+  replyToReview(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('reviewId', ParseUUIDPipe) reviewId: string,
+    @Body() dto: ReplyToVetReviewDto,
+  ) {
+    return this.organizationsService.replyToReview(
+      this.kind,
+      id,
+      reviewId,
+      dto.reply,
+    );
+  }
+
+  @Patch(':id/reviews/:reviewId/status')
+  setReviewStatus(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('reviewId', ParseUUIDPipe) reviewId: string,
+    @Body() dto: SetVetReviewStatusDto,
+  ) {
+    return this.organizationsService.setReviewStatus(
+      this.kind,
+      id,
+      reviewId,
+      dto.status,
+    );
+  }
+
+  @Delete(':id/reviews/:reviewId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
+  removeReview(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('reviewId', ParseUUIDPipe) reviewId: string,
+  ) {
+    return this.organizationsService.removeReview(this.kind, id, reviewId);
   }
 
   @Post(':id/services')
