@@ -6,6 +6,7 @@ import { Pet } from './entities/pet.entity';
 import { PetVaccine } from './entities/pet-vaccine.entity';
 import { PetDocument } from './entities/pet-document.entity';
 import { AdminPetsController } from './admin-pets.controller';
+import { AdminPetsListController } from './admin-pets-list.controller';
 import { PetsController } from './pets.controller';
 import { PetsService } from './pets.service';
 
@@ -13,7 +14,7 @@ import { PetsService } from './pets.service';
   imports: [
     TypeOrmModule.forFeature([Pet, PetVaccine, PetDocument, User, Reservation]),
   ],
-  controllers: [PetsController, AdminPetsController],
+  controllers: [PetsController, AdminPetsController, AdminPetsListController],
   providers: [PetsService],
   exports: [PetsService],
 })
