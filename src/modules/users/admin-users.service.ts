@@ -13,6 +13,7 @@ import { normalizePhoneNumber } from '../../common/validators/is-iranian-phone.v
 import { removeUploadUrls } from '../../common/utils/upload-cleanup';
 import { Address } from '../addresses/entities/address.entity';
 import { Pet } from '../pets/entities/pet.entity';
+import { Reservation } from '../reservations/entities/reservation.entity';
 import { Subscription } from '../subscriptions/entities/subscription.entity';
 import { SubscriptionsService } from '../subscriptions/subscriptions.service';
 import { AdminUserResponseDto } from './dto/admin-user-response.dto';
@@ -33,6 +34,8 @@ export class AdminUsersService {
     private readonly addressesRepository: Repository<Address>,
     @InjectRepository(Subscription)
     private readonly subscriptionsRepository: Repository<Subscription>,
+    @InjectRepository(Reservation)
+    private readonly reservationsRepository: Repository<Reservation>,
     private readonly usersService: UsersService,
     private readonly subscriptionsService: SubscriptionsService,
   ) {}
@@ -330,33 +333,45 @@ export class AdminUsersService {
 
     const userIds = users.map((u) => u.id);
 
-    const [petCounts, defaultAddresses, subscriptions] = await Promise.all([
-      this.petsRepository
-        .createQueryBuilder('pet')
-        .select('pet.ownerId', 'ownerId')
-        .addSelect('COUNT(*)', 'count')
-        .where('pet.ownerId IN (:...userIds)', { userIds })
-        .groupBy('pet.ownerId')
-        .getRawMany<{ ownerId: string; count: string }>(),
-      this.addressesRepository
-        .createQueryBuilder('address')
-        .distinctOn(['address.userId'])
-        .where('address.userId IN (:...userIds)', { userIds })
-        .orderBy('address.userId')
-        .addOrderBy('address.isDefault', 'DESC')
-        .addOrderBy('address.createdAt', 'DESC')
-        .getMany(),
-      this.subscriptionsService.findLatestByUserIds(userIds),
-    ]);
+    const [petCounts, reservationCounts, defaultAddresses, subscriptions] =
+      await Promise.all([
+        this.petsRepository
+          .createQueryBuilder('pet')
+          .select('pet.ownerId', 'ownerId')
+          .addSelect('COUNT(*)', 'count')
+          .where('pet.ownerId IN (:...userIds)', { userIds })
+          .groupBy('pet.ownerId')
+          .getRawMany<{ ownerId: string; count: string }>(),
+        this.reservationsRepository
+          .createQueryBuilder('reservation')
+          .select('reservation.ownerId', 'ownerId')
+          .addSelect('COUNT(*)', 'count')
+          .where('reservation.ownerId IN (:...userIds)', { userIds })
+          .groupBy('reservation.ownerId')
+          .getRawMany<{ ownerId: string; count: string }>(),
+        this.addressesRepository
+          .createQueryBuilder('address')
+          .distinctOn(['address.userId'])
+          .where('address.userId IN (:...userIds)', { userIds })
+          .orderBy('address.userId')
+          .addOrderBy('address.isDefault', 'DESC')
+          .addOrderBy('address.createdAt', 'DESC')
+          .getMany(),
+        this.subscriptionsService.findLatestByUserIds(userIds),
+      ]);
 
     const petCountMap = new Map(
       petCounts.map((p) => [p.ownerId, parseInt(p.count, 10)]),
+    );
+    const reservationCountMap = new Map(
+      reservationCounts.map((r) => [r.ownerId, parseInt(r.count, 10)]),
     );
     const addressMap = new Map(defaultAddresses.map((a) => [a.userId, a]));
 
     return users.map((user) => {
       const subscription = subscriptions.get(user.id);
       const address = addressMap.get(user.id);
+      const reservationsCount = reservationCountMap.get(user.id) ?? 0;
       return {
         id: user.id,
         fullName: user.fullName,
@@ -367,6 +382,9 @@ export class AdminUsersService {
         city: address?.city ?? null,
         fullAddress: address?.fullAddress ?? null,
         petsCount: petCountMap.get(user.id) ?? 0,
+        reservationsCount,
+        // No owner-rating ledger yet; keep null so the UI can show "—".
+        ratingAverage: null,
         subscriptionPlan: subscription?.plan ?? SubscriptionPlan.FREE,
         subscriptionStatus: subscription?.status ?? SubscriptionStatus.ACTIVE,
         notificationPreferences:
