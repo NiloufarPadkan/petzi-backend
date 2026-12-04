@@ -329,29 +329,51 @@ export class AdminUsersService {
     if (users.length === 0) return [];
 
     const userIds = users.map((u) => u.id);
+    /** Figma list shows two avatar chips; overflow is petsCount − preview length. */
+    const PETS_PREVIEW_LIMIT = 2;
 
-    const [petCounts, defaultAddresses, subscriptions] = await Promise.all([
-      this.petsRepository
-        .createQueryBuilder('pet')
-        .select('pet.ownerId', 'ownerId')
-        .addSelect('COUNT(*)', 'count')
-        .where('pet.ownerId IN (:...userIds)', { userIds })
-        .groupBy('pet.ownerId')
-        .getRawMany<{ ownerId: string; count: string }>(),
-      this.addressesRepository
-        .createQueryBuilder('address')
-        .distinctOn(['address.userId'])
-        .where('address.userId IN (:...userIds)', { userIds })
-        .orderBy('address.userId')
-        .addOrderBy('address.isDefault', 'DESC')
-        .addOrderBy('address.createdAt', 'DESC')
-        .getMany(),
-      this.subscriptionsService.findLatestByUserIds(userIds),
-    ]);
+    const [petCounts, previewPets, defaultAddresses, subscriptions] =
+      await Promise.all([
+        this.petsRepository
+          .createQueryBuilder('pet')
+          .select('pet.ownerId', 'ownerId')
+          .addSelect('COUNT(*)', 'count')
+          .where('pet.ownerId IN (:...userIds)', { userIds })
+          .groupBy('pet.ownerId')
+          .getRawMany<{ ownerId: string; count: string }>(),
+        this.petsRepository
+          .createQueryBuilder('pet')
+          .select(['pet.id', 'pet.ownerId', 'pet.name', 'pet.photoUrl', 'pet.type'])
+          .where('pet.ownerId IN (:...userIds)', { userIds })
+          .orderBy('pet.ownerId')
+          .addOrderBy('pet.createdAt', 'ASC')
+          .getMany(),
+        this.addressesRepository
+          .createQueryBuilder('address')
+          .distinctOn(['address.userId'])
+          .where('address.userId IN (:...userIds)', { userIds })
+          .orderBy('address.userId')
+          .addOrderBy('address.isDefault', 'DESC')
+          .addOrderBy('address.createdAt', 'DESC')
+          .getMany(),
+        this.subscriptionsService.findLatestByUserIds(userIds),
+      ]);
 
     const petCountMap = new Map(
       petCounts.map((p) => [p.ownerId, parseInt(p.count, 10)]),
     );
+    const petsPreviewMap = new Map<string, AdminUserResponseDto['petsPreview']>();
+    for (const pet of previewPets) {
+      const list = petsPreviewMap.get(pet.ownerId) ?? [];
+      if (list.length >= PETS_PREVIEW_LIMIT) continue;
+      list.push({
+        id: pet.id,
+        name: pet.name ?? null,
+        photoUrl: pet.photoUrl,
+        type: pet.type ?? null,
+      });
+      petsPreviewMap.set(pet.ownerId, list);
+    }
     const addressMap = new Map(defaultAddresses.map((a) => [a.userId, a]));
 
     return users.map((user) => {
@@ -367,6 +389,7 @@ export class AdminUsersService {
         city: address?.city ?? null,
         fullAddress: address?.fullAddress ?? null,
         petsCount: petCountMap.get(user.id) ?? 0,
+        petsPreview: petsPreviewMap.get(user.id) ?? [],
         subscriptionPlan: subscription?.plan ?? SubscriptionPlan.FREE,
         subscriptionStatus: subscription?.status ?? SubscriptionStatus.ACTIVE,
         notificationPreferences:
