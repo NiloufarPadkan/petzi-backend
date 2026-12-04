@@ -1088,28 +1088,159 @@ async function main() {
       },
     ]);
 
-    // Seed support contact + legal copy used by the Help section.
-    await runner.query(
-      `INSERT INTO "system_settings" ("group", "values", "updatedAt")
-       VALUES ('general', $1::jsonb, $2)
-       ON CONFLICT ("group") DO UPDATE
-       SET "values" = "system_settings"."values" || EXCLUDED."values",
-           "updatedAt" = EXCLUDED."updatedAt"`,
+    // Seed Admin Settings groups (Help policies + Settings section demo data).
+    const settingsSeeds: Array<[string, Record<string, unknown>]> = [
       [
-        JSON.stringify({
+        'general',
+        {
+          systemName: 'پتزی',
+          slogan: 'همه چیز برای پت شما',
           supportPhone: '۰۲۱-۴۴۴۴۵۶۷۸',
           supportEmail: 'support@petzi.app',
           supportHours: 'شنبه تا چهارشنبه ۹ تا ۱۸',
+          timezone: 'Asia/Tehran',
+          language: 'fa',
+          displayMode: 'light',
+          primaryColor: '#7C3AED',
+          secondaryColor: '#10B981',
+          twoFactorLogin: true,
+          auditLog: true,
+          maintenanceMode: false,
           termsText:
             'با استفاده از پتزی، کاربر قوانین رزرو، لغو و پرداخت را می‌پذیرد.',
           privacyText:
             'اطلاعات شخصی کاربران فقط برای ارائه خدمات پتزی پردازش می‌شود.',
           aboutText:
             'پتزی سامانه مدیریت خدمات دامپزشکی و مراقبت از حیوانات خانگی است.',
-        }),
-        now,
+        },
       ],
-    );
+      [
+        'security',
+        {
+          lockAfterFailedAttempts: true,
+          maxFailedAttempts: 5,
+          lockMinutes: 15,
+          forceTwoFactor: false,
+          forcePasswordRotation: true,
+          passwordRotationDays: 90,
+          maxConcurrentSessions: 3,
+          autoLogoutOnIdle: true,
+          idleTimeoutMinutes: 30,
+          minPasswordLength: 8,
+          requireSpecialChars: false,
+          requireNumbers: true,
+          requireMixedCase: false,
+        },
+      ],
+      [
+        'email_sms',
+        {
+          emailEnabled: false,
+          smtpHost: 'smtp.mailgun.org',
+          smtpPort: 587,
+          smtpSecure: true,
+          smtpUser: 'postmaster@petzi.app',
+          smtpPassword: 'seed-smtp-secret',
+          emailFrom: 'noreply@petzi.app',
+          smsEnabled: true,
+          smsProvider: 'https://api.kavenegar.com/v1',
+          smsApiKey: 'seed-sms-api-key',
+          smsSender: '+981000223344',
+        },
+      ],
+      [
+        'payment_gateways',
+        {
+          gateways: [
+            {
+              code: 'zarinpal',
+              name: 'زرین‌پال',
+              enabled: true,
+              description: 'درگاه مستقیم و پرداخت یار الکترونیک',
+              merchantId: 'zp.123456789',
+              apiKey: 'seed-zarinpal-key',
+              callbackUrl: 'https://petzi.app/api/payment/callback',
+            },
+            {
+              code: 'idpay',
+              name: 'آی‌دی‌پی',
+              enabled: true,
+              description: 'سیستم کارتخوان مجازی و پرداخت آنلاین',
+              merchantId: 'id.987654321',
+              apiKey: 'seed-idpay-key',
+            },
+            {
+              code: 'nextpay',
+              name: 'نکست‌پی',
+              enabled: false,
+              description: 'ارائه‌دهنده سرویس‌های پرداخت هوشمند سفارشی',
+            },
+          ],
+          sandboxMode: true,
+          currency: 'IRT',
+          minTransactionAmount: 10000,
+          maxTransactionAmount: 50000000,
+          autoSendReceipt: true,
+        },
+      ],
+      [
+        'backup',
+        {
+          autoBackupEnabled: true,
+          frequency: 'daily',
+          backupTime: '02:00',
+          retentionCount: 30,
+          storageLocation: 'cloud',
+        },
+      ],
+      [
+        'other',
+        {
+          smsAlerts: true,
+          emailAlerts: true,
+          inAppAlerts: true,
+          alertPriority: 'critical',
+          dataRetentionDays: 90,
+          patientHistoryMonths: 60,
+          autoCleanup: true,
+          publicApiKey: 'mp_pub_live_seed9f88d712e5c84a32',
+          webhookEnabled: true,
+          webhookUrl: 'https://petzi.app/api/v1/webhooks/appointments',
+          webhookSecret: 'seed-webhook-secret',
+        },
+      ],
+      [
+        'notifications',
+        {
+          notifyReservationCancelled: true,
+          notifyNewUser: true,
+          notifyNewReservation: true,
+          notifyErrorReport: true,
+          notifyPaymentSuccess: true,
+          emailReminder: true,
+          emailWelcome: true,
+          emailReservationConfirm: true,
+          emailReminderHours: 24,
+          smsCancel: true,
+          smsReminder: true,
+          smsConfirm: true,
+          smsConfirmTemplate: 'نوبت شما با موفقیت ثبت شد.',
+          pushEnabled: true,
+          maxPushPerDay: 50,
+          pushPriority: 'critical',
+        },
+      ],
+    ];
+    for (const [group, values] of settingsSeeds) {
+      await runner.query(
+        `INSERT INTO "system_settings" ("group", "values", "updatedAt")
+         VALUES ($1, $2::jsonb, $3)
+         ON CONFLICT ("group") DO UPDATE
+         SET "values" = "system_settings"."values" || EXCLUDED."values",
+             "updatedAt" = EXCLUDED."updatedAt"`,
+        [group, JSON.stringify(values), now],
+      );
+    }
 
     // ---- approved reviews ----
     const vetReviews: [number, string, string | null, number, string, string | null][] = [

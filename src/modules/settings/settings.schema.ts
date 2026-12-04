@@ -38,9 +38,13 @@ export const SETTINGS_SCHEMA: Record<
 > = {
   [SettingsGroup.GENERAL]: {
     systemName: str('پتزی'),
+    slogan: str(''),
     logoUrl: str(''),
     primaryColor: str('#7C3AED'),
     secondaryColor: str('#F59E0B'),
+    displayMode: str('light'),
+    timezone: str('Asia/Tehran'),
+    language: str('fa'),
     twoFactorLogin: bool(false),
     auditLog: bool(true),
     maintenanceMode: bool(false),
@@ -80,7 +84,7 @@ export const SETTINGS_SCHEMA: Record<
     smsSender: str(''),
   },
   [SettingsGroup.PAYMENT_GATEWAYS]: {
-    /** [{ code, name, enabled, merchantId?, apiKey? }] */
+    /** [{ code, name, enabled, merchantId?, apiKey?, description?, callbackUrl? }] */
     gateways: { type: 'array', default: [] },
     sandboxMode: bool(true),
     currency: str('IRT'),
@@ -93,13 +97,17 @@ export const SETTINGS_SCHEMA: Record<
     frequency: str('daily'),
     backupTime: str('03:00'),
     retentionCount: num(7),
+    storageLocation: str('cloud'),
   },
   [SettingsGroup.OTHER]: {
     smsAlerts: bool(false),
     emailAlerts: bool(false),
     inAppAlerts: bool(true),
+    alertPriority: str('critical'),
     dataRetentionDays: num(365),
+    patientHistoryMonths: num(60),
     autoCleanup: bool(false),
+    publicApiKey: str('', true),
     webhookEnabled: bool(false),
     webhookUrl: str(''),
     webhookSecret: str('', true),
@@ -113,9 +121,13 @@ export const SETTINGS_SCHEMA: Record<
     emailReminder: bool(true),
     emailWelcome: bool(true),
     emailReservationConfirm: bool(true),
+    emailReminderHours: num(24),
     smsCancel: bool(true),
     smsReminder: bool(true),
     smsConfirm: bool(true),
+    smsConfirmTemplate: str(''),
     pushEnabled: bool(true),
+    maxPushPerDay: num(50),
+    pushPriority: str('critical'),
   },
 };
