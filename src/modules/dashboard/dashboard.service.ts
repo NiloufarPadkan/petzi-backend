@@ -21,6 +21,8 @@ import { SupportTicket } from '../support/entities/support-ticket.entity.js';
 import { User } from '../users/entities/user.entity.js';
 import { VetProfile } from '../vets/entities/vet-profile.entity.js';
 import { VetReview } from '../vets/entities/vet-review.entity.js';
+import { provinceForCity } from '../../common/geo/iran-provinces.js';
+import { Address } from '../addresses/entities/address.entity.js';
 
 export type DashboardPeriod = '7d' | '30d' | '90d' | '1y';
 
@@ -329,9 +331,13 @@ export class DashboardService {
     return [...series.values()];
   }
 
-  /** Account counts per province for the map card. */
+  /**
+   * Users per province of origin for the «توزیع کاربران» choropleth.
+   * Counts each public-role account once: clinic/org province fields, vet city →
+   * province, pet-owner default-address city → province.
+   */
   private async getMap() {
-    const [clinics, organizations] = await Promise.all([
+    const [clinics, organizations, vets, ownerAddresses] = await Promise.all([
       this.dataSource
         .getRepository(Clinic)
         .createQueryBuilder('c')
@@ -346,42 +352,46 @@ export class DashboardService {
         .createQueryBuilder('o')
         .innerJoin('o.user', 'u')
         .select('o.province', 'province')
-        .addSelect('o.kind', 'kind')
         .addSelect('COUNT(*)', 'count')
         .where('u.deletedAt IS NULL')
         .groupBy('o.province')
-        .addGroupBy('o.kind')
-        .getRawMany<{ province: string; kind: string; count: string }>(),
+        .getRawMany<{ province: string; count: string }>(),
+      this.dataSource
+        .getRepository(VetProfile)
+        .createQueryBuilder('v')
+        .innerJoin('v.user', 'u')
+        .select('v.city', 'city')
+        .addSelect('COUNT(*)', 'count')
+        .where('u.deletedAt IS NULL')
+        .groupBy('v.city')
+        .getRawMany<{ city: string; count: string }>(),
+      this.dataSource
+        .getRepository(Address)
+        .createQueryBuilder('a')
+        .innerJoin('a.user', 'u')
+        .select('a.city', 'city')
+        .addSelect('COUNT(DISTINCT a.userId)', 'count')
+        .where('u.deletedAt IS NULL')
+        .andWhere('u.role = :role', { role: UserRole.USER })
+        .andWhere('a.isDefault = true')
+        .groupBy('a.city')
+        .getRawMany<{ city: string; count: string }>(),
     ]);
 
-    const provinces = new Map<
-      string,
-      { province: string; clinics: number; petshops: number; shelters: number }
-    >();
-    const entry = (province: string) => {
-      if (!provinces.has(province)) {
-        provinces.set(province, {
-          province,
-          clinics: 0,
-          petshops: 0,
-          shelters: 0,
-        });
-      }
-      return provinces.get(province)!;
+    const provinces = new Map<string, number>();
+    const add = (province: string | null, count: number) => {
+      if (!province || count <= 0) return;
+      provinces.set(province, (provinces.get(province) ?? 0) + count);
     };
-    for (const row of clinics) entry(row.province).clinics = Number(row.count);
-    for (const row of organizations) {
-      if (row.kind === 'petshop')
-        entry(row.province).petshops = Number(row.count);
-      else entry(row.province).shelters = Number(row.count);
-    }
-    return [...provinces.values()].sort(
-      (a, b) =>
-        b.clinics +
-        b.petshops +
-        b.shelters -
-        (a.clinics + a.petshops + a.shelters),
-    );
+    for (const row of clinics) add(row.province, Number(row.count));
+    for (const row of organizations) add(row.province, Number(row.count));
+    for (const row of vets) add(provinceForCity(row.city), Number(row.count));
+    for (const row of ownerAddresses)
+      add(provinceForCity(row.city), Number(row.count));
+
+    return [...provinces.entries()]
+      .map(([province, users]) => ({ province, users }))
+      .sort((a, b) => b.users - a.users);
   }
 
   private async getRecentActivity() {
