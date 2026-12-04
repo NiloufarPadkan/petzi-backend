@@ -15,6 +15,7 @@ import { UserRole } from '../../common/enums/user-role.enum.js';
 import { Clinic } from '../clinics/entities/clinic.entity.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { NotificationType } from '../../common/enums/owner-app.enums.js';
+import { PetType } from '../../common/enums/pet-type.enum.js';
 import { Payment } from '../payments/entities/payment.entity.js';
 import { Pet } from '../pets/entities/pet.entity.js';
 import { User } from '../users/entities/user.entity.js';
@@ -49,6 +50,16 @@ const PAYMENT_STATUS_LABELS: Record<ReservationPaymentStatus, string> = {
   [ReservationPaymentStatus.REFUNDED]: 'مسترد شده',
 };
 
+const PET_TYPE_LABELS: Record<PetType, string> = {
+  [PetType.CAT]: 'گربه',
+  [PetType.DOG]: 'سگ',
+  [PetType.RABBIT]: 'خرگوش',
+  [PetType.BIRD]: 'پرنده',
+  [PetType.HAMSTER]: 'همستر',
+  [PetType.SNAKE]: 'مار',
+  [PetType.OTHER]: 'سایر',
+};
+
 /** Admin filters plus options used by the clinic panel. */
 export interface ReservationSearch extends QueryReservationsDto {
   fromAt?: Date;
@@ -78,7 +89,11 @@ export interface ReservationListItem {
   paymentStatusLabel: string;
   owner: PersonView & { profilePictureUrl?: string | null };
   pet: { id: string; name: string | null } | null;
-  vet: { id: string; fullName: string | null } | null;
+  vet: {
+    id: string;
+    fullName: string | null;
+    profilePictureUrl?: string | null;
+  } | null;
   clinic: { id: string; name: string | null } | null;
   createdAt: Date;
 }
@@ -215,11 +230,22 @@ export class ReservationsService {
             id: reservation.pet.id,
             name: reservation.pet.name,
             type: reservation.pet.type,
+            typeLabel: reservation.pet.type
+              ? PET_TYPE_LABELS[reservation.pet.type] ?? reservation.pet.type
+              : null,
             breed: reservation.pet.breed,
             gender: reservation.pet.gender,
             birthDate: reservation.pet.birthDate,
+            approximateAge: reservation.pet.approximateAge ?? null,
             weight: reservation.pet.weight,
             photoUrl: reservation.pet.photoUrl ?? null,
+          }
+        : null,
+      vet: reservation.vet
+        ? {
+            id: reservation.vet.id,
+            fullName: reservation.vet.fullName,
+            profilePictureUrl: reservation.vet.profilePictureUrl ?? null,
           }
         : null,
       clinicDetails: clinicProfile
@@ -700,7 +726,9 @@ export class ReservationsService {
       durationMinutes: r.durationMinutes,
       price: r.price,
       paymentStatus,
-      paymentStatusLabel: PAYMENT_STATUS_LABELS[paymentStatus],
+      paymentStatusLabel:
+        PAYMENT_STATUS_LABELS[paymentStatus] ??
+        PAYMENT_STATUS_LABELS[ReservationPaymentStatus.UNPAID],
       owner: {
         id: r.owner.id,
         fullName: r.owner.fullName,
@@ -708,7 +736,13 @@ export class ReservationsService {
         profilePictureUrl: r.owner.profilePictureUrl ?? null,
       },
       pet: r.pet ? { id: r.pet.id, name: r.pet.name } : null,
-      vet: r.vet ? { id: r.vet.id, fullName: r.vet.fullName } : null,
+      vet: r.vet
+        ? {
+            id: r.vet.id,
+            fullName: r.vet.fullName,
+            profilePictureUrl: r.vet.profilePictureUrl ?? null,
+          }
+        : null,
       clinic: r.clinicId
         ? { id: r.clinicId, name: clinics.get(r.clinicId)?.name ?? null }
         : null,
