@@ -1,7 +1,8 @@
 /**
  * Development seed: clinics, vets, services, hours, gallery images, approved
- * reviews, demo/reviewer pets with weight/vaccine/med/event history, and
- * reservations, so every owner-app screen (including charts) has real API data.
+ * reviews, demo/reviewer pets with weight/vaccine/med/event history,
+ * reservations, and support conversations for Admin Messages, so every
+ * owner-app / admin screen (including charts) has real API data.
  * Idempotent (fixed ids, ON CONFLICT DO NOTHING).
  *
  *   npm run seed:dev                      # from source (needs DB access)
@@ -799,6 +800,142 @@ async function main() {
         updatedAt: now,
       },
     ]);
+
+    // ---- support conversations (Admin Messages inbox) ----
+    const adminSender = '5eed0000-0000-4000-8001-000000000097';
+    type SeedChat = {
+      id: string;
+      userId: string;
+      unreadByAdmin: number;
+      messages: Array<{ role: 'admin' | 'user'; body: string; minutesAgo: number }>;
+    };
+    const conversations: SeedChat[] = [
+      {
+        id: id(20, 1),
+        userId: owner,
+        unreadByAdmin: 1,
+        messages: [
+          {
+            role: 'user',
+            body: 'سلام وقت بخیر. من برای گربه‌ام می‌خواستم نوبت واکسن سالانه بگیرم. لطفاً راهنمایی کنید چه زمانی امکان پذیر است؟',
+            minutesAgo: 90,
+          },
+          {
+            role: 'admin',
+            body: 'سلام وقت شما بخیر. بله حتماً، برای نوبت واکسن می‌توانید از بین تاریخ‌های موجود در اپ انتخاب کنید.',
+            minutesAgo: 60,
+          },
+          {
+            role: 'user',
+            body: 'دوشنبه ساعت ۱۴:۰۰ عالیه. ممنون.',
+            minutesAgo: 30,
+          },
+          {
+            role: 'admin',
+            body: 'نوبت شما ثبت شد. قبل از مراجعه لطفاً ۲ ساعت ناشتا باشند.',
+            minutesAgo: 15,
+          },
+          {
+            role: 'user',
+            body: 'سلام. برای نوبت واکسن می‌خواستم...',
+            minutesAgo: 5,
+          },
+        ],
+      },
+      {
+        id: id(20, 2),
+        userId: reviewers[1],
+        unreadByAdmin: 1,
+        messages: [
+          {
+            role: 'user',
+            body: 'لطفاً درباره هزینه‌ها راهنمایی کنید.',
+            minutesAgo: 120,
+          },
+        ],
+      },
+      {
+        id: id(20, 3),
+        userId: clinicUsers[0],
+        unreadByAdmin: 0,
+        messages: [
+          {
+            role: 'user',
+            body: 'درخواست همکاری در بخش خدمات',
+            minutesAgo: 1_440,
+          },
+          {
+            role: 'admin',
+            body: 'سلام، درخواست شما دریافت شد. همکاران ما به‌زودی تماس می‌گیرند.',
+            minutesAgo: 1_400,
+          },
+        ],
+      },
+      {
+        id: id(20, 4),
+        userId: vets[0],
+        unreadByAdmin: 0,
+        messages: [
+          {
+            role: 'user',
+            body: 'در مورد بیمار جدید سوال دارم.',
+            minutesAgo: 2_880,
+          },
+          {
+            role: 'admin',
+            body: 'سلام دکتر، جزئیات بیمار را از پنل دامپزشک بفرستید تا بررسی کنیم.',
+            minutesAgo: 2_800,
+          },
+        ],
+      },
+      {
+        id: id(20, 5),
+        userId: reviewers[0],
+        unreadByAdmin: 0,
+        messages: [
+          {
+            role: 'user',
+            body: 'مشکل در پرداخت رزرو',
+            minutesAgo: 4_320,
+          },
+        ],
+      },
+    ];
+
+    let messageSeq = 0;
+    for (const conversation of conversations) {
+      const last = conversation.messages[conversation.messages.length - 1]!;
+      const lastDate = new Date(Date.now() - last.minutesAgo * 60_000);
+      await insert(runner, 'conversations', [
+        {
+          id: conversation.id,
+          userId: conversation.userId,
+          lastMessageAt: lastDate.toISOString(),
+          lastMessagePreview: last.body.slice(0, 120),
+          unreadByAdmin: conversation.unreadByAdmin,
+          unreadByUser: 0,
+          createdAt: now,
+        },
+      ]);
+      await insert(
+        runner,
+        'chat_messages',
+        conversation.messages.map((message) => {
+          messageSeq += 1;
+          return {
+            id: id(21, messageSeq),
+            conversationId: conversation.id,
+            senderRole: message.role,
+            senderId:
+              message.role === 'admin' ? adminSender : conversation.userId,
+            body: message.body,
+            createdAt: new Date(
+              Date.now() - message.minutesAgo * 60_000,
+            ).toISOString(),
+          };
+        }),
+      );
+    }
 
     // ---- approved reviews ----
     const vetReviews: [number, string, string | null, number, string, string | null][] = [

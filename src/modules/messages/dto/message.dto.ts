@@ -30,7 +30,7 @@ export class StartConversationDto extends SendMessageDto {
 }
 
 export class QueryConversationsDto extends PaginationQueryDto {
-  @ApiPropertyOptional({ description: 'User name or phone' })
+  @ApiPropertyOptional({ description: 'User name, phone, or last-message preview' })
   @IsOptional()
   @Transform(trim)
   @IsString()
@@ -40,6 +40,13 @@ export class QueryConversationsDto extends PaginationQueryDto {
   @IsOptional()
   @IsEnum(UserRole)
   role?: UserRole;
+
+  @ApiPropertyOptional({
+    description: 'Only the conversation for this user (Pet owner / Vet / Provider detail tabs)',
+  })
+  @IsOptional()
+  @IsUUID()
+  userId?: string;
 
   @ApiPropertyOptional({
     description: 'Only conversations with unread messages',

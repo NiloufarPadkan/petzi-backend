@@ -21,6 +21,8 @@ export interface ConversationView {
     phoneNumber: string;
     role: string;
     profilePictureUrl: string | null;
+    /** Active pets for Pet owners — used in the thread header subtitle. */
+    petCount: number | null;
   };
   lastMessageAt: Date | null;
   lastMessagePreview: string | null;
@@ -62,10 +64,14 @@ export class MessagesService {
       .createQueryBuilder('c')
       .innerJoinAndSelect('c.user', 'user')
       .where('user.deletedAt IS NULL');
+    if (query.userId) {
+      qb.andWhere('c.userId = :userId', { userId: query.userId });
+    }
     if (query.search) {
-      qb.andWhere('(user.fullName ILIKE :s OR user.phoneNumber ILIKE :s)', {
-        s: `%${query.search}%`,
-      });
+      qb.andWhere(
+        '(user.fullName ILIKE :s OR user.phoneNumber ILIKE :s OR c.lastMessagePreview ILIKE :s)',
+        { s: `%${query.search}%` },
+      );
     }
     if (query.role) qb.andWhere('user.role = :role', { role: query.role });
     if (query.unreadOnly) qb.andWhere('c.unreadByAdmin > 0');
@@ -75,8 +81,17 @@ export class MessagesService {
       .skip((query.page - 1) * query.limit)
       .take(query.limit)
       .getManyAndCount();
+
+    const petCounts = await this.petCountsFor(
+      conversations
+        .filter((c) => c.user.role === 'user')
+        .map((c) => c.userId),
+    );
+
     return paginated(
-      conversations.map((c) => this.toView(c)),
+      conversations.map((c) =>
+        this.toView(c, petCounts.get(c.userId) ?? null),
+      ),
       total,
       query,
     );
@@ -323,7 +338,27 @@ export class MessagesService {
     return conversation;
   }
 
-  private toView(conversation: Conversation): ConversationView {
+  private async petCountsFor(
+    userIds: string[],
+  ): Promise<Map<string, number>> {
+    const counts = new Map<string, number>();
+    if (!userIds.length) return counts;
+    const rows: Array<{ ownerId: string; count: string }> =
+      await this.dataSource.query(
+        `SELECT "ownerId", COUNT(*)::text AS count
+         FROM pets
+         WHERE "ownerId" = ANY($1::uuid[]) AND status = 'active'
+         GROUP BY "ownerId"`,
+        [userIds],
+      );
+    for (const row of rows) counts.set(row.ownerId, Number(row.count));
+    return counts;
+  }
+
+  private toView(
+    conversation: Conversation,
+    petCount: number | null = null,
+  ): ConversationView {
     const { user } = conversation;
     return {
       id: conversation.id,
@@ -333,6 +368,7 @@ export class MessagesService {
         phoneNumber: user.phoneNumber,
         role: user.role,
         profilePictureUrl: user.profilePictureUrl,
+        petCount: user.role === 'user' ? (petCount ?? 0) : null,
       },
       lastMessageAt: conversation.lastMessageAt,
       lastMessagePreview: conversation.lastMessagePreview,
