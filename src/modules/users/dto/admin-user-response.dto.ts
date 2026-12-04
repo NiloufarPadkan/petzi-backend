@@ -53,6 +53,16 @@ export class AdminUserResponseDto {
   /** First pets for list chips; overflow uses petsCount − length. */
   @ApiProperty({ type: [AdminUserPetPreviewDto] })
   petsPreview: AdminUserPetPreviewDto[];
+  @ApiProperty({
+    example: 24,
+    description: 'Count of reservations owned by this pet owner',
+  })
+  reservationsCount: number;
+    example: 4.8,
+    nullable: true,
+    description:
+      'Display rating for the owner detail header (null when no score is available)',
+  ratingAverage: number | null;
 
   @ApiProperty({ enum: SubscriptionPlan })
   subscriptionPlan: SubscriptionPlan;

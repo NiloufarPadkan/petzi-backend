@@ -11,14 +11,33 @@ import { UserNote } from './entities/user-note.entity.js';
 import { User } from './entities/user.entity.js';
 import { UsersController } from './users.controller.js';
 import { UsersService } from './users.service.js';
+import { Reservation } from '../reservations/entities/reservation.entity.js';
+import { AdminUserActivitiesController } from './admin-user-activities.controller.js';
+import { AdminUserActivitiesService } from './admin-user-activities.service.js';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([User, Pet, Address, Subscription, UserNote]),
+    TypeOrmModule.forFeature([
+      User,
+      Pet,
+      Address,
+      Subscription,
+      UserNote,
+      Reservation,
+    ]),
     SubscriptionsModule,
   ],
-  controllers: [UsersController, AdminUserNotesController],
-  providers: [UsersService, AdminUsersService, AdminUserNotesService],
+  controllers: [
+    UsersController,
+    AdminUserNotesController,
+    AdminUserActivitiesController,
+  ],
+  providers: [
+    UsersService,
+    AdminUsersService,
+    AdminUserNotesService,
+    AdminUserActivitiesService,
+  ],
   exports: [UsersService],
 })
 export class UsersModule {}

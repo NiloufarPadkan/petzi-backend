@@ -21,6 +21,7 @@ import { QueryAdminUsersDto } from './dto/query-admin-users.dto.js';
 import { UpdateAdminUserDto } from './dto/update-admin-user.dto.js';
 import { DEFAULT_NOTIFICATION_PREFERENCES, User } from './entities/user.entity.js';
 import { UsersService } from './users.service.js';
+import { Reservation } from '../reservations/entities/reservation.entity.js';
 
 @Injectable()
 export class AdminUsersService {
@@ -33,6 +34,8 @@ export class AdminUsersService {
     private readonly addressesRepository: Repository<Address>,
     @InjectRepository(Subscription)
     private readonly subscriptionsRepository: Repository<Subscription>,
+    @InjectRepository(Reservation)
+    private readonly reservationsRepository: Repository<Reservation>,
     private readonly usersService: UsersService,
     private readonly subscriptionsService: SubscriptionsService,
   ) {}
@@ -333,6 +336,7 @@ export class AdminUsersService {
     const PETS_PREVIEW_LIMIT = 2;
 
     const [petCounts, previewPets, defaultAddresses, subscriptions] =
+    const [petCounts, reservationCounts, defaultAddresses, subscriptions] =
       await Promise.all([
         this.petsRepository
           .createQueryBuilder('pet')
@@ -348,6 +352,13 @@ export class AdminUsersService {
           .orderBy('pet.ownerId')
           .addOrderBy('pet.createdAt', 'ASC')
           .getMany(),
+        this.reservationsRepository
+          .createQueryBuilder('reservation')
+          .select('reservation.ownerId', 'ownerId')
+          .addSelect('COUNT(*)', 'count')
+          .where('reservation.ownerId IN (:...userIds)', { userIds })
+          .groupBy('reservation.ownerId')
+          .getRawMany<{ ownerId: string; count: string }>(),
         this.addressesRepository
           .createQueryBuilder('address')
           .distinctOn(['address.userId'])
@@ -374,11 +385,15 @@ export class AdminUsersService {
       });
       petsPreviewMap.set(pet.ownerId, list);
     }
+    const reservationCountMap = new Map(
+      reservationCounts.map((r) => [r.ownerId, parseInt(r.count, 10)]),
+    );
     const addressMap = new Map(defaultAddresses.map((a) => [a.userId, a]));
 
     return users.map((user) => {
       const subscription = subscriptions.get(user.id);
       const address = addressMap.get(user.id);
+      const reservationsCount = reservationCountMap.get(user.id) ?? 0;
       return {
         id: user.id,
         fullName: user.fullName,
@@ -390,6 +405,9 @@ export class AdminUsersService {
         fullAddress: address?.fullAddress ?? null,
         petsCount: petCountMap.get(user.id) ?? 0,
         petsPreview: petsPreviewMap.get(user.id) ?? [],
+        reservationsCount,
+        // No owner-rating ledger yet; keep null so the UI can show "—".
+        ratingAverage: null,
         subscriptionPlan: subscription?.plan ?? SubscriptionPlan.FREE,
         subscriptionStatus: subscription?.status ?? SubscriptionStatus.ACTIVE,
         notificationPreferences:
