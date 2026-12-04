@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
   Param,
@@ -10,6 +11,7 @@ import {
   Put,
   Req,
   ServiceUnavailableException,
+  StreamableFile,
 } from '@nestjs/common';
 import {
   ApiOkResponse,
@@ -17,7 +19,14 @@ import {
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
-import { IsOptional, IsString, MaxLength } from 'class-validator';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsOptional,
+  IsString,
+  IsUUID,
+  MaxLength,
+} from 'class-validator';
 import { AdminOnly } from '../../common/decorators/admin-only.decorator';
 import { SettingsGroup } from '../../common/enums/admin-panel.enums';
 import { IsIranianPhone } from '../../common/validators/is-iranian-phone.validator';
@@ -32,6 +41,30 @@ class TestSmsDto {
   @IsString()
   @MaxLength(300)
   message?: string;
+}
+
+class CreateBackupDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  name?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  description?: string;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(10)
+  @IsString({ each: true })
+  @MaxLength(40, { each: true })
+  includes?: string[];
+}
+
+class RestoreBackupDto {
+  @IsUUID()
+  backupId: string;
 }
 
 @ApiTags('Admin Settings')
@@ -61,6 +94,45 @@ export class AdminSettingsController {
     throw new ServiceUnavailableException(
       'سرویس ایمیل هنوز پیاده‌سازی نشده است',
     );
+  }
+
+  @Get('backup/history')
+  @ApiOperation({ summary: 'Mock backup archive list' })
+  @ApiOkResponse()
+  listBackups() {
+    return this.settingsService.listBackups();
+  }
+
+  @Post('backup/manual')
+  @ApiOperation({ summary: 'Create a mock manual backup entry' })
+  @ApiOkResponse()
+  createBackup(@Body() dto: CreateBackupDto) {
+    return this.settingsService.createBackup(dto);
+  }
+
+  @Post('backup/restore')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Mock restore from a backup entry' })
+  restoreBackup(@Body() dto: RestoreBackupDto) {
+    this.settingsService.restoreBackup(dto.backupId);
+  }
+
+  @Get('backup/:id/download')
+  @ApiOperation({ summary: 'Download a mock backup payload' })
+  @Header('Content-Type', 'application/json')
+  downloadBackup(@Param('id') id: string) {
+    const file = this.settingsService.getBackupDownload(id);
+    return new StreamableFile(file.content, {
+      type: 'application/json',
+      disposition: `attachment; filename="${file.filename}"`,
+    });
+  }
+
+  @Post('other/regenerate-api-key')
+  @ApiOperation({ summary: 'Rotate the mock public API key' })
+  @ApiOkResponse()
+  regenerateApiKey(@Req() req: AuthenticatedRequest) {
+    return this.settingsService.regeneratePublicApiKey(req.user.sub);
   }
 
   @Get(':group')
