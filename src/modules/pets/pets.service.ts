@@ -21,6 +21,11 @@ import { UpdatePetDto, validateAgeFields } from './dto/update-pet.dto.js';
 import { Pet } from './entities/pet.entity.js';
 import { PetVaccine } from './entities/pet-vaccine.entity.js';
 import { PetDocument } from './entities/pet-document.entity.js';
+import { paginated } from '../../common/dto/pagination-query.dto.js';
+import {
+  AdminPetListItemDto,
+  QueryAdminPetsDto,
+} from './dto/query-admin-pets.dto.js';
 
 const APPROXIMATE_AGE_LABELS: Record<ApproximateAge, string> = {
   [ApproximateAge.LESS_THAN_6_MONTHS]: 'کمتر از ۶ ماه',
@@ -38,6 +43,11 @@ const PET_TYPE_LABELS: Record<PetType, string> = {
   [PetType.HAMSTER]: 'همستر',
   [PetType.SNAKE]: 'مار',
   [PetType.OTHER]: 'سایر',
+};
+
+const PET_STATUS_LABELS: Record<PetStatus, string> = {
+  [PetStatus.ACTIVE]: 'فعال',
+  [PetStatus.DRAFT]: 'پیش‌نویس',
 };
 
 @Injectable()
@@ -359,6 +369,49 @@ export class PetsService {
     return this.findOneByOwner(ownerId, petId);
   }
 
+  async adminListAll(query: QueryAdminPetsDto) {
+    const { qb, total } = await this.buildAdminPetsQuery(query);
+    const pets = await qb
+      .orderBy('pet.createdAt', 'DESC')
+      .skip((query.page - 1) * query.limit)
+      .take(query.limit)
+      .getMany();
+    return paginated(
+      pets.map((pet) => this.toAdminListItem(pet)),
+      total,
+      query,
+    );
+  }
+
+  async adminListAllForExport(query: QueryAdminPetsDto) {
+    const { qb } = await this.buildAdminPetsQuery(query);
+    const pets = await qb.orderBy('pet.createdAt', 'DESC').take(10000).getMany();
+    return pets.map((pet) => this.toAdminListItem(pet));
+  }
+
+  async adminCreateFromList(ownerId: string, dto: UpdatePetDto) {
+    const created = await this.adminCreate(ownerId, dto);
+    const pet = await this.petsRepository.findOne({
+      where: { id: created.id },
+      relations: { owner: true },
+    });
+    if (!pet) {
+      throw new NotFoundException('حیوان خانگی یافت نشد');
+    }
+    return this.toAdminListItem(pet);
+  }
+
+  async adminRemoveById(petId: string) {
+    const pet = await this.petsRepository.findOne({
+      where: { id: petId },
+      relations: { documents: true },
+    });
+    if (!pet) {
+      throw new NotFoundException('حیوان خانگی یافت نشد');
+    }
+    await this.removePet(pet);
+  }
+
   async adminFindAll(userId: string, status?: PetStatus) {
     await this.assertPetOwnerExists(userId);
     const pets = await this.findAllByOwner(userId, status);
@@ -437,6 +490,53 @@ export class PetsService {
     if (!exists) {
       throw new NotFoundException('کاربر یافت نشد');
     }
+  }
+
+  private async buildAdminPetsQuery(query: QueryAdminPetsDto) {
+    const qb = this.petsRepository
+      .createQueryBuilder('pet')
+      .leftJoinAndSelect('pet.owner', 'owner')
+      .where('owner.role = :role', { role: UserRole.USER })
+      .andWhere('owner.deletedAt IS NULL');
+
+    if (query.search) {
+      qb.andWhere(
+        '(pet.name ILIKE :search OR pet.breed ILIKE :search OR owner.fullName ILIKE :search OR owner.phoneNumber ILIKE :search)',
+        { search: `%${query.search}%` },
+      );
+    }
+    if (query.type) {
+      qb.andWhere('pet.type = :type', { type: query.type });
+    }
+    if (query.status) {
+      qb.andWhere('pet.status = :status', { status: query.status });
+    }
+    if (query.ownerId) {
+      qb.andWhere('pet.ownerId = :ownerId', { ownerId: query.ownerId });
+    }
+
+    const total = await qb.getCount();
+    return { qb, total };
+  }
+
+  private toAdminListItem(pet: Pet): AdminPetListItemDto {
+    return {
+      id: pet.id,
+      name: pet.name ?? null,
+      type: pet.type ?? null,
+      typeLabel: pet.type ? PET_TYPE_LABELS[pet.type] : null,
+      breed: pet.breed ?? null,
+      photoUrl: pet.photoUrl ?? null,
+      status: pet.status,
+      statusLabel: PET_STATUS_LABELS[pet.status],
+      owner: {
+        id: pet.owner.id,
+        fullName: pet.owner.fullName ?? null,
+        phoneNumber: pet.owner.phoneNumber,
+        profilePictureUrl: pet.owner.profilePictureUrl ?? null,
+      },
+      createdAt: pet.createdAt,
+    };
   }
 
   private withAdminDocumentUrls<

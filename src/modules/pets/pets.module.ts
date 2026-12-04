@@ -8,12 +8,13 @@ import { PetDocument } from './entities/pet-document.entity.js';
 import { AdminPetsController } from './admin-pets.controller.js';
 import { PetsController } from './pets.controller.js';
 import { PetsService } from './pets.service.js';
+import { AdminPetsListController } from './admin-pets-list.controller.js';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Pet, PetVaccine, PetDocument, User, Reservation]),
   ],
-  controllers: [PetsController, AdminPetsController],
+  controllers: [PetsController, AdminPetsController, AdminPetsListController],
   providers: [PetsService],
   exports: [PetsService],
 })
