@@ -16,6 +16,14 @@ import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto';
 import { ReservationStatus } from '../../../common/enums/admin-panel.enums';
 import { trim } from '../../../common/utils/transform';
 
+/** Aggregated payment state shown on reservation list/detail (not PaymentStatus enum). */
+export enum ReservationPaymentStatus {
+  UNPAID = 'unpaid',
+  PENDING = 'pending',
+  PAID = 'paid',
+  REFUNDED = 'refunded',
+}
+
 export class CreateReservationDto {
   @ApiProperty({ description: 'Pet owner (user) UUID' })
   @IsUUID()
@@ -165,4 +173,12 @@ export class QueryReservationsDto extends PaginationQueryDto {
   @IsOptional()
   @IsDateString()
   to?: string;
+
+  @ApiPropertyOptional({
+    enum: ReservationPaymentStatus,
+    description: 'Aggregated payment status for list filters',
+  })
+  @IsOptional()
+  @IsEnum(ReservationPaymentStatus)
+  paymentStatus?: ReservationPaymentStatus;
 }

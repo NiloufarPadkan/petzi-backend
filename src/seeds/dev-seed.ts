@@ -465,6 +465,9 @@ async function main() {
       reservation(4, 3, 1, 'جرم‌گیری', 1_200_000, days(-90), 'cancelled', null),
       // Upcoming, unpaid (payment flow).
       reservation(5, 1, 1, 'معاینه عمومی', 250_000, days(3), 'confirmed', clinicUsers[0]),
+      // Pending — admin «نیازمند اقدام» + today slot for Reservation Management stats.
+      reservation(6, 0, 0, 'ویزیت عمومی', 450_000, days(0), 'pending', clinicUsers[0]),
+      reservation(7, 1, 1, 'واکسیناسیون', 180_000, days(5), 'pending', clinicUsers[0]),
     ];
     await insert(runner, 'reservations', reservations);
     await insert(
@@ -478,6 +481,46 @@ async function main() {
         actorId: owner,
       })),
     );
+
+    // Admin Reservation Management: sample payments tied to seeded reservations.
+    const paymentRow = (
+      n: number,
+      reservationId: string,
+      amount: number,
+      status: string,
+      paidAt: string | null,
+    ) => ({
+      id: id(19, n),
+      userId: owner,
+      reservationId,
+      purpose: 'reservation',
+      amount,
+      discount: 0,
+      gatewayFee: 0,
+      finalAmount: amount,
+      method: 'online',
+      gateway: 'zarinpal',
+      status,
+      gatewayReference: status === 'success' ? `ZP-${300000 + n}` : null,
+      isSettled: status === 'success',
+      paidAt,
+      refundedAmount: 0,
+      timeline:
+        status === 'success'
+          ? [{ at: paidAt, message: 'پرداخت موفق' }]
+          : status === 'pending'
+            ? [{ at: now, message: 'در انتظار پرداخت' }]
+            : [],
+      createdAt: now,
+      updatedAt: now,
+    });
+    await insert(runner, 'payments', [
+      paymentRow(1, id(10, 1), 250_000, 'success', days(-60)),
+      paymentRow(2, id(10, 2), 180_000, 'success', days(-14)),
+      paymentRow(3, id(10, 3), 500_000, 'success', days(-30)),
+      paymentRow(4, id(10, 5), 250_000, 'pending', null),
+      paymentRow(5, id(10, 6), 450_000, 'pending', null),
+    ]);
 
     // ---- approved reviews ----
     const vetReviews: [number, string, string | null, number, string, string | null][] = [
