@@ -665,6 +665,39 @@ export class OrganizationsService {
   }
 
   private toDetail(org: Organization) {
+    const reviewSummary = this.ensureMockReviews(org.userId);
+    const approved = reviewSummary.filter(
+      (review) => review.status === ApprovalStatus.APPROVED,
+    );
+    const average =
+      approved.length === 0
+        ? 0
+        : Math.round(
+            (approved.reduce((sum, review) => sum + review.rating, 0) /
+              approved.length) *
+              10,
+          ) / 10;
+    // Admin detail frames show order/product/volunteer metrics that are not
+    // first-class columns yet — seed stable mock numbers from the org id.
+    const seed = Array.from(org.userId).reduce(
+      (sum, ch) => sum + ch.charCodeAt(0),
+      0,
+    );
+    const mockStats =
+      org.kind === OrganizationKind.PETSHOP
+        ? {
+            successfulOrders: 800 + (seed % 400),
+            productCount: 40 + (seed % 40),
+            serviceCount: org.services?.length || 10 + (seed % 20),
+            volunteerCount: 0,
+          }
+        : {
+            successfulOrders: 0,
+            productCount: 0,
+            serviceCount: org.services?.length || 5 + (seed % 10),
+            volunteerCount: 8 + (seed % 20),
+          };
+
     return {
       ...this.toListItem(org),
       email: org.user.email,
@@ -686,6 +719,8 @@ export class OrganizationsService {
       adminNotes: org.adminNotes,
       lastLoginAt: org.user.lastLoginAt,
       updatedAt: org.updatedAt,
+      rating: { average, count: approved.length },
+      stats: mockStats,
     };
   }
 }
