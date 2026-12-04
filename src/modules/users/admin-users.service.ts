@@ -335,40 +335,44 @@ export class AdminUsersService {
     /** Figma list shows two avatar chips; overflow is petsCount − preview length. */
     const PETS_PREVIEW_LIMIT = 2;
 
-    const [petCounts, previewPets, defaultAddresses, subscriptions] =
-    const [petCounts, reservationCounts, defaultAddresses, subscriptions] =
-      await Promise.all([
-        this.petsRepository
-          .createQueryBuilder('pet')
-          .select('pet.ownerId', 'ownerId')
-          .addSelect('COUNT(*)', 'count')
-          .where('pet.ownerId IN (:...userIds)', { userIds })
-          .groupBy('pet.ownerId')
-          .getRawMany<{ ownerId: string; count: string }>(),
-        this.petsRepository
-          .createQueryBuilder('pet')
-          .select(['pet.id', 'pet.ownerId', 'pet.name', 'pet.photoUrl', 'pet.type'])
-          .where('pet.ownerId IN (:...userIds)', { userIds })
-          .orderBy('pet.ownerId')
-          .addOrderBy('pet.createdAt', 'ASC')
-          .getMany(),
-        this.reservationsRepository
-          .createQueryBuilder('reservation')
-          .select('reservation.ownerId', 'ownerId')
-          .addSelect('COUNT(*)', 'count')
-          .where('reservation.ownerId IN (:...userIds)', { userIds })
-          .groupBy('reservation.ownerId')
-          .getRawMany<{ ownerId: string; count: string }>(),
-        this.addressesRepository
-          .createQueryBuilder('address')
-          .distinctOn(['address.userId'])
-          .where('address.userId IN (:...userIds)', { userIds })
-          .orderBy('address.userId')
-          .addOrderBy('address.isDefault', 'DESC')
-          .addOrderBy('address.createdAt', 'DESC')
-          .getMany(),
-        this.subscriptionsService.findLatestByUserIds(userIds),
-      ]);
+    const [
+      petCounts,
+      previewPets,
+      reservationCounts,
+      defaultAddresses,
+      subscriptions,
+    ] = await Promise.all([
+      this.petsRepository
+        .createQueryBuilder('pet')
+        .select('pet.ownerId', 'ownerId')
+        .addSelect('COUNT(*)', 'count')
+        .where('pet.ownerId IN (:...userIds)', { userIds })
+        .groupBy('pet.ownerId')
+        .getRawMany<{ ownerId: string; count: string }>(),
+      this.petsRepository
+        .createQueryBuilder('pet')
+        .select(['pet.id', 'pet.ownerId', 'pet.name', 'pet.photoUrl', 'pet.type'])
+        .where('pet.ownerId IN (:...userIds)', { userIds })
+        .orderBy('pet.ownerId')
+        .addOrderBy('pet.createdAt', 'ASC')
+        .getMany(),
+      this.reservationsRepository
+        .createQueryBuilder('reservation')
+        .select('reservation.ownerId', 'ownerId')
+        .addSelect('COUNT(*)', 'count')
+        .where('reservation.ownerId IN (:...userIds)', { userIds })
+        .groupBy('reservation.ownerId')
+        .getRawMany<{ ownerId: string; count: string }>(),
+      this.addressesRepository
+        .createQueryBuilder('address')
+        .distinctOn(['address.userId'])
+        .where('address.userId IN (:...userIds)', { userIds })
+        .orderBy('address.userId')
+        .addOrderBy('address.isDefault', 'DESC')
+        .addOrderBy('address.createdAt', 'DESC')
+        .getMany(),
+      this.subscriptionsService.findLatestByUserIds(userIds),
+    ]);
 
     const petCountMap = new Map(
       petCounts.map((p) => [p.ownerId, parseInt(p.count, 10)]),
