@@ -2,12 +2,12 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { randomUUID } from 'crypto';
 import { Repository } from 'typeorm';
-import { UserRole } from '../../common/enums/user-role.enum';
-import { User } from './entities/user.entity';
+import { UserRole } from '../../common/enums/user-role.enum.js';
+import { User } from './entities/user.entity.js';
 import {
   UserActivityItemDto,
   UserActivityListResponseDto,
-} from './dto/user-activity.dto';
+} from './dto/user-activity.dto.js';
 
 type MockActivity = UserActivityItemDto;
 

@@ -6,12 +6,12 @@ import {
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
-import { Roles } from '../../common/decorators/roles.decorator';
-import { UserRole } from '../../common/enums/user-role.enum';
-import { RolesGuard } from '../../common/guards/roles.guard';
-import { JwtAuthGuard } from '../auth/guards/auth.guards';
-import { AdminUserActivitiesService } from './admin-user-activities.service';
-import { UserActivityListResponseDto } from './dto/user-activity.dto';
+import { Roles } from '../../common/decorators/roles.decorator.js';
+import { UserRole } from '../../common/enums/user-role.enum.js';
+import { RolesGuard } from '../../common/guards/roles.guard.js';
+import { JwtAuthGuard } from '../auth/guards/auth.guards.js';
+import { AdminUserActivitiesService } from './admin-user-activities.service.js';
+import { UserActivityListResponseDto } from './dto/user-activity.dto.js';
 
 @ApiTags('Admin Users')
 @ApiBearerAuth('JWT')

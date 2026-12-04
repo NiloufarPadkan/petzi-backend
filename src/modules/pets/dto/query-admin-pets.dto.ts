@@ -7,11 +7,11 @@ import {
   IsString,
   IsUUID,
 } from 'class-validator';
-import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto';
-import { PetStatus } from '../../../common/enums/pet-status.enum';
-import { PetType } from '../../../common/enums/pet-type.enum';
-import { trim } from '../../../common/utils/transform';
-import { CreatePetDto } from './update-pet.dto';
+import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto.js';
+import { PetStatus } from '../../../common/enums/pet-status.enum.js';
+import { PetType } from '../../../common/enums/pet-type.enum.js';
+import { trim } from '../../../common/utils/transform.js';
+import { CreatePetDto } from './update-pet.dto.js';
 
 export class QueryAdminPetsDto extends PaginationQueryDto {
   @ApiPropertyOptional({

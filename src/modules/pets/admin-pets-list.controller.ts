@@ -20,14 +20,14 @@ import {
 } from '@nestjs/swagger';
 import type { Response } from 'express';
 import ExcelJS from 'exceljs';
-import { AdminOnly } from '../../common/decorators/admin-only.decorator';
+import { AdminOnly } from '../../common/decorators/admin-only.decorator.js';
 import {
   AdminPetListItemDto,
   AdminPetListResponseDto,
   CreateAdminPetDto,
   QueryAdminPetsDto,
-} from './dto/query-admin-pets.dto';
-import { PetsService } from './pets.service';
+} from './dto/query-admin-pets.dto.js';
+import { PetsService } from './pets.service.js';
 
 @ApiTags('Admin Pets')
 @AdminOnly()

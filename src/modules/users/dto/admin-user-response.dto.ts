@@ -58,10 +58,13 @@ export class AdminUserResponseDto {
     description: 'Count of reservations owned by this pet owner',
   })
   reservationsCount: number;
+
+  @ApiProperty({
     example: 4.8,
     nullable: true,
     description:
       'Display rating for the owner detail header (null when no score is available)',
+  })
   ratingAverage: number | null;
 
   @ApiProperty({ enum: SubscriptionPlan })
