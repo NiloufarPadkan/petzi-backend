@@ -482,13 +482,14 @@ async function main() {
       })),
     );
 
-    // Admin Reservation Management: sample payments tied to seeded reservations.
+    // Admin Payment Management: sample payments across statuses for list/stats/tabs.
     const paymentRow = (
       n: number,
       reservationId: string,
       amount: number,
       status: string,
       paidAt: string | null,
+      extras: Record<string, unknown> = {},
     ) => ({
       id: id(19, n),
       userId: owner,
@@ -501,7 +502,9 @@ async function main() {
       method: 'online',
       gateway: 'zarinpal',
       status,
-      gatewayReference: status === 'success' ? `ZP-${300000 + n}` : null,
+      gatewayReference:
+        status === 'success' || status === 'refunded' ? `ZP-${300000 + n}` : null,
+      rrn: status === 'success' || status === 'refunded' ? `RRN-${400000 + n}` : null,
       isSettled: status === 'success',
       paidAt,
       refundedAmount: 0,
@@ -510,9 +513,17 @@ async function main() {
           ? [{ at: paidAt, message: 'پرداخت موفق' }]
           : status === 'pending'
             ? [{ at: now, message: 'در انتظار پرداخت' }]
-            : [],
+            : status === 'failed'
+              ? [{ at: now, message: 'پرداخت ناموفق' }]
+              : status === 'refunded'
+                ? [
+                    { at: paidAt, message: 'پرداخت موفق' },
+                    { at: now, message: 'بازگشت وجه' },
+                  ]
+                : [],
       createdAt: now,
       updatedAt: now,
+      ...extras,
     });
     await insert(runner, 'payments', [
       paymentRow(1, id(10, 1), 250_000, 'success', days(-60)),
@@ -520,6 +531,14 @@ async function main() {
       paymentRow(3, id(10, 3), 500_000, 'success', days(-30)),
       paymentRow(4, id(10, 5), 250_000, 'pending', null),
       paymentRow(5, id(10, 6), 450_000, 'pending', null),
+      // Failed + refunded for Payment Management tabs/stats (Figma «ناموفق» / «نیازمند بررسی»).
+      paymentRow(6, id(10, 4), 1_200_000, 'failed', null),
+      paymentRow(7, id(10, 1), 250_000, 'refunded', days(-55), {
+        refundedAmount: 250_000,
+        refundedAt: days(-50),
+        refundReason: 'لغو توسط کلینیک',
+        isSettled: false,
+      }),
     ]);
 
     // ---- approved reviews ----
