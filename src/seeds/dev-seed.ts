@@ -445,6 +445,7 @@ async function main() {
       at: string,
       status: string,
       clinic: string | null,
+      extras: Record<string, unknown> = {},
     ) => ({
       id: id(10, n),
       ownerId: owner,
@@ -458,17 +459,27 @@ async function main() {
       price,
       createdAt: now,
       updatedAt: now,
+      ...extras,
     });
     const reservations = [
       // Two completed visits with vet 1: the older one is reviewed, the newer one isn't (review flow).
-      reservation(1, 0, 0, 'معاینه عمومی', 250_000, days(-60), 'completed', clinicUsers[0]),
+      reservation(1, 0, 0, 'معاینه عمومی', 250_000, days(-60), 'completed', clinicUsers[0], {
+        serviceDescription: 'بررسی سلامت عمومی و واکسیناسیون',
+        clinicNote: 'وضعیت عمومی خوب است.\nواکسن سالانه هاری تزریق شد.',
+      }),
       reservation(2, 0, 0, 'واکسیناسیون', 180_000, days(-14), 'completed', clinicUsers[0]),
       reservation(3, 2, 1, 'ویزیت اورژانس', 500_000, days(-30), 'completed', clinicUsers[1]),
-      reservation(4, 3, 1, 'جرم‌گیری', 1_200_000, days(-90), 'cancelled', null),
+      reservation(4, 3, 1, 'جرم‌گیری', 1_200_000, days(-90), 'cancelled', null, {
+        cancelReason: 'لغو توسط صاحب پت',
+      }),
       // Upcoming, unpaid (payment flow).
-      reservation(5, 1, 1, 'معاینه عمومی', 250_000, days(3), 'confirmed', clinicUsers[0]),
+      reservation(5, 1, 1, 'معاینه عمومی', 250_000, days(3), 'confirmed', clinicUsers[0], {
+        serviceDescription: 'معاینه دوره‌ای',
+      }),
       // Pending — admin «نیازمند اقدام» + today slot for Reservation Management stats.
-      reservation(6, 0, 0, 'ویزیت عمومی', 450_000, days(0), 'pending', clinicUsers[0]),
+      reservation(6, 0, 0, 'ویزیت عمومی', 450_000, days(0), 'pending', clinicUsers[0], {
+        serviceDescription: 'بررسی سلامت عمومی و واکسیناسیون',
+      }),
       reservation(7, 1, 1, 'واکسیناسیون', 180_000, days(5), 'pending', clinicUsers[0]),
     ];
     await insert(runner, 'reservations', reservations);
