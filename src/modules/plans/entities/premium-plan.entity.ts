@@ -48,6 +48,10 @@ export class PremiumPlan {
   @Column({ type: 'int', default: 0 })
   sortOrder: number;
 
+  /** Internal notes for Admins only (not shown on Pet Owner Side). */
+  @Column({ type: 'text', nullable: true })
+  adminNotes: string | null;
+
   @CreateDateColumn()
   createdAt: Date;
 

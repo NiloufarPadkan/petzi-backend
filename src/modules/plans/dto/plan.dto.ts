@@ -94,6 +94,13 @@ export class CreatePlanDto {
   @IsInt()
   @Min(0)
   sortOrder?: number;
+
+  @ApiPropertyOptional({ description: 'Internal Admin-only notes' })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(4000)
+  adminNotes?: string | null;
 }
 
 export class UpdatePlanDto extends PartialType(CreatePlanDto) {}
@@ -110,6 +117,16 @@ export class PlanStatsDto {
   @ApiProperty() activeSubscribers: number;
   @ApiProperty({ description: 'Net revenue (Toman) over the last 30 days' })
   monthlyRevenue: number;
+  @ApiProperty({
+    nullable: true,
+    description: 'Average active subscription length in months',
+  })
+  avgDurationMonths: number | null;
+  @ApiProperty({
+    nullable: true,
+    description: 'Renewal rate percent among ended subscriptions (30d)',
+  })
+  renewalRate: number | null;
 }
 
 export class PlanResponseDto {
@@ -124,6 +141,7 @@ export class PlanResponseDto {
   @ApiProperty({ type: [PlanPeriodDto] }) periods: PlanPeriodDto[];
   @ApiProperty({ type: [String] }) features: string[];
   @ApiProperty() sortOrder: number;
+  @ApiProperty({ nullable: true }) adminNotes: string | null;
   @ApiProperty({ type: PlanStatsDto }) stats: PlanStatsDto;
   @ApiProperty() createdAt: Date;
   @ApiProperty() updatedAt: Date;
@@ -137,6 +155,16 @@ export class PlansOverviewDto {
   monthlyRevenue: number;
   @ApiProperty({ nullable: true, description: 'vs the previous 30 days' })
   revenueChangePercent: number | null;
+  @ApiProperty({
+    nullable: true,
+    description: 'Share of ended subscriptions that renewed (30d)',
+  })
+  renewalRate: number | null;
+  @ApiProperty({
+    nullable: true,
+    description: 'Percentage-point change vs previous 30 days',
+  })
+  renewalRateChangePercent: number | null;
   @ApiProperty({ nullable: true })
   mostPopularPlan: {
     id: string;
