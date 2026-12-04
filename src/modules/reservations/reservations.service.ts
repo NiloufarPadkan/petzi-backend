@@ -21,6 +21,7 @@ import { User } from '../users/entities/user.entity';
 import {
   CreateReservationDto,
   QueryReservationsDto,
+  ReservationPaymentStatus,
   RescheduleReservationDto,
   UpdateReservationDto,
 } from './dto/reservation.dto';
@@ -39,6 +40,13 @@ const STATUS_LABELS: Record<ReservationStatus, string> = {
   [ReservationStatus.COMPLETED]: 'انجام شده',
   [ReservationStatus.CANCELLED]: 'لغو شده',
   [ReservationStatus.NO_SHOW]: 'عدم مراجعه',
+};
+
+const PAYMENT_STATUS_LABELS: Record<ReservationPaymentStatus, string> = {
+  [ReservationPaymentStatus.UNPAID]: 'پرداخت نشده',
+  [ReservationPaymentStatus.PENDING]: 'در انتظار پرداخت',
+  [ReservationPaymentStatus.PAID]: 'پرداخت شده',
+  [ReservationPaymentStatus.REFUNDED]: 'مسترد شده',
 };
 
 /** Admin filters plus options used by the clinic panel. */
@@ -61,11 +69,14 @@ export interface ReservationListItem {
   id: string;
   code: string;
   status: ReservationStatus;
+  statusLabel: string;
   serviceName: string;
   scheduledAt: Date;
   durationMinutes: number;
   price: number;
-  owner: PersonView;
+  paymentStatus: ReservationPaymentStatus;
+  paymentStatusLabel: string;
+  owner: PersonView & { profilePictureUrl?: string | null };
   pet: { id: string; name: string | null } | null;
   vet: { id: string; fullName: string | null } | null;
   clinic: { id: string; name: string | null } | null;
@@ -94,29 +105,7 @@ export class ReservationsService {
   async findAll(
     query: ReservationSearch,
   ): Promise<Paginated<ReservationListItem>> {
-    const qb = this.baseQuery();
-
-    if (query.search) {
-      qb.andWhere(
-        `(CAST(r.number AS text) = :code OR r.serviceName ILIKE :s OR owner.fullName ILIKE :s OR owner.phoneNumber ILIKE :s OR pet.name ILIKE :s OR vet.fullName ILIKE :s)`,
-        { code: query.search.replace(/^BK-/i, ''), s: `%${query.search}%` },
-      );
-    }
-    for (const key of [
-      'status',
-      'ownerId',
-      'petId',
-      'vetId',
-      'clinicId',
-    ] as const) {
-      if (query[key]) qb.andWhere(`r.${key} = :${key}`, { [key]: query[key] });
-    }
-    if (query.fromAt)
-      qb.andWhere('r.scheduledAt >= :fromAt', { fromAt: query.fromAt });
-    if (query.toAt) qb.andWhere('r.scheduledAt < :toAt', { toAt: query.toAt });
-    if (query.from) qb.andWhere('r.scheduledAt >= :from', { from: query.from });
-    if (query.to)
-      qb.andWhere('r.scheduledAt < :to::date + 1', { to: query.to });
+    const qb = this.applyListFilters(this.baseQuery(), query);
 
     const [reservations, total] = await qb
       .orderBy('r.scheduledAt', query.sort === 'asc' ? 'ASC' : 'DESC')
@@ -124,10 +113,26 @@ export class ReservationsService {
       .take(query.limit)
       .getManyAndCount();
     const clinics = await this.loadClinics(reservations);
+    const payments = await this.loadPaymentSummaries(reservations.map((r) => r.id));
     return paginated(
-      reservations.map((r) => this.toListItem(r, clinics)),
+      reservations.map((r) => this.toListItem(r, clinics, payments.get(r.id))),
       total,
       query,
+    );
+  }
+
+  async findAllForExport(
+    query: ReservationSearch,
+  ): Promise<ReservationListItem[]> {
+    const qb = this.applyListFilters(this.baseQuery(), query);
+    const reservations = await qb
+      .orderBy('r.scheduledAt', query.sort === 'asc' ? 'ASC' : 'DESC')
+      .take(10_000)
+      .getMany();
+    const clinics = await this.loadClinics(reservations);
+    const payments = await this.loadPaymentSummaries(reservations.map((r) => r.id));
+    return reservations.map((r) =>
+      this.toListItem(r, clinics, payments.get(r.id)),
     );
   }
 
@@ -153,7 +158,15 @@ export class ReservationsService {
       )
       .andWhere('r.status IN (:...active)', { active: ACTIVE_STATUSES })
       .getCount();
-    return { total, today, byStatus };
+    return {
+      total,
+      today,
+      byStatus,
+      /** Pending reservations needing admin/clinic action (Figma «نیازمند اقدام»). */
+      needsAction: byStatus[ReservationStatus.PENDING],
+      completed: byStatus[ReservationStatus.COMPLETED],
+      cancelled: byStatus[ReservationStatus.CANCELLED],
+    };
   }
 
   async findOne(id: string) {
@@ -182,16 +195,20 @@ export class ReservationsService {
     const clinicProfile = reservation.clinicId
       ? clinics.get(reservation.clinicId)
       : undefined;
+    const paymentSummary = this.summarizePayments(payments);
+    const listItem = this.toListItem(reservation, clinics, paymentSummary);
     return {
-      ...this.toListItem(reservation, clinics),
-      statusLabel: STATUS_LABELS[reservation.status],
+      ...listItem,
       serviceDescription: reservation.serviceDescription,
       clinicNote: reservation.clinicNote,
       cancelReason: reservation.cancelReason,
       cancelledAt: reservation.cancelledAt,
+      /** Admin may cancel any active reservation (ADR-0004 owner lead time does not apply). */
+      canCancel: this.adminCanCancel(reservation),
       owner: {
-        ...this.toListItem(reservation, clinics).owner,
+        ...listItem.owner,
         email: reservation.owner.email,
+        profilePictureUrl: reservation.owner.profilePictureUrl ?? null,
       },
       pet: reservation.pet
         ? {
@@ -200,6 +217,9 @@ export class ReservationsService {
             type: reservation.pet.type,
             breed: reservation.pet.breed,
             gender: reservation.pet.gender,
+            birthDate: reservation.pet.birthDate,
+            weight: reservation.pet.weight,
+            photoUrl: reservation.pet.photoUrl ?? null,
           }
         : null,
       clinicDetails: clinicProfile
@@ -210,13 +230,17 @@ export class ReservationsService {
             address: clinicProfile.address,
           }
         : null,
-      payment: this.summarizePayments(payments),
+      payment: {
+        ...paymentSummary,
+        statusLabel: PAYMENT_STATUS_LABELS[paymentSummary.status],
+      },
       payments: payments.map((p) => ({
         id: p.id,
         code: `TX-${p.number}`,
         status: p.status,
         method: p.method,
         gateway: p.gateway,
+        gatewayReference: p.gatewayReference,
         finalAmount: p.finalAmount,
         refundedAmount: p.refundedAmount,
         paidAt: p.paidAt,
@@ -530,7 +554,10 @@ export class ReservationsService {
     return new Map(clinics.map((clinic) => [clinic.userId, clinic]));
   }
 
-  private summarizePayments(payments: Payment[]) {
+  private summarizePayments(payments: Payment[]): {
+    status: ReservationPaymentStatus;
+    paidAmount: number;
+  } {
     const paid = payments.filter(
       (p) =>
         p.status === PaymentStatus.SUCCESS ||
@@ -540,30 +567,145 @@ export class ReservationsService {
       (sum, p) => sum + p.finalAmount - p.refundedAmount,
       0,
     );
-    let status: 'unpaid' | 'pending' | 'paid' | 'refunded' = 'unpaid';
-    if (paid.some((p) => p.status === PaymentStatus.SUCCESS)) status = 'paid';
-    else if (paid.length > 0) status = 'refunded';
-    else if (payments.some((p) => p.status === PaymentStatus.PENDING))
-      status = 'pending';
+    let status = ReservationPaymentStatus.UNPAID;
+    if (paid.some((p) => p.status === PaymentStatus.SUCCESS)) {
+      status = ReservationPaymentStatus.PAID;
+    } else if (paid.length > 0) {
+      status = ReservationPaymentStatus.REFUNDED;
+    } else if (payments.some((p) => p.status === PaymentStatus.PENDING)) {
+      status = ReservationPaymentStatus.PENDING;
+    }
     return { status, paidAmount };
+  }
+
+  /** Admin cancel ignores owner ADR-0004 lead time; any active reservation is cancellable. */
+  private adminCanCancel(reservation: Reservation): boolean {
+    return ACTIVE_STATUSES.includes(reservation.status);
+  }
+
+  private applyListFilters(
+    qb: ReturnType<ReservationsService['baseQuery']>,
+    query: ReservationSearch,
+  ) {
+    if (query.search) {
+      qb.andWhere(
+        `(CAST(r.number AS text) = :code OR r.serviceName ILIKE :s OR owner.fullName ILIKE :s OR owner.phoneNumber ILIKE :s OR pet.name ILIKE :s OR vet.fullName ILIKE :s)`,
+        { code: query.search.replace(/^BK-/i, ''), s: `%${query.search}%` },
+      );
+    }
+    for (const key of [
+      'status',
+      'ownerId',
+      'petId',
+      'vetId',
+      'clinicId',
+    ] as const) {
+      if (query[key]) qb.andWhere(`r.${key} = :${key}`, { [key]: query[key] });
+    }
+    if (query.fromAt)
+      qb.andWhere('r.scheduledAt >= :fromAt', { fromAt: query.fromAt });
+    if (query.toAt) qb.andWhere('r.scheduledAt < :toAt', { toAt: query.toAt });
+    if (query.from) qb.andWhere('r.scheduledAt >= :from', { from: query.from });
+    if (query.to)
+      qb.andWhere('r.scheduledAt < :to::date + 1', { to: query.to });
+
+    if (query.paymentStatus) {
+      this.applyPaymentStatusFilter(qb, query.paymentStatus);
+    }
+    return qb;
+  }
+
+  private applyPaymentStatusFilter(
+    qb: ReturnType<ReservationsService['baseQuery']>,
+    status: ReservationPaymentStatus,
+  ) {
+    if (status === ReservationPaymentStatus.PAID) {
+      qb.andWhere(
+        `EXISTS (SELECT 1 FROM payments p WHERE p."reservationId" = r.id AND p.status = :paidStatus)`,
+        { paidStatus: PaymentStatus.SUCCESS },
+      );
+      return;
+    }
+    if (status === ReservationPaymentStatus.REFUNDED) {
+      qb.andWhere(
+        `EXISTS (SELECT 1 FROM payments p WHERE p."reservationId" = r.id AND p.status = :refundedStatus)
+         AND NOT EXISTS (SELECT 1 FROM payments p2 WHERE p2."reservationId" = r.id AND p2.status = :paidStatus)`,
+        {
+          refundedStatus: PaymentStatus.REFUNDED,
+          paidStatus: PaymentStatus.SUCCESS,
+        },
+      );
+      return;
+    }
+    if (status === ReservationPaymentStatus.PENDING) {
+      qb.andWhere(
+        `EXISTS (SELECT 1 FROM payments p WHERE p."reservationId" = r.id AND p.status = :pendingStatus)
+         AND NOT EXISTS (SELECT 1 FROM payments p2 WHERE p2."reservationId" = r.id AND p2.status IN (:...settled))`,
+        {
+          pendingStatus: PaymentStatus.PENDING,
+          settled: [PaymentStatus.SUCCESS, PaymentStatus.REFUNDED],
+        },
+      );
+      return;
+    }
+    qb.andWhere(
+      `NOT EXISTS (SELECT 1 FROM payments p WHERE p."reservationId" = r.id AND p.status IN (:...anyPay))`,
+      {
+        anyPay: [
+          PaymentStatus.SUCCESS,
+          PaymentStatus.REFUNDED,
+          PaymentStatus.PENDING,
+        ],
+      },
+    );
+  }
+
+  private async loadPaymentSummaries(ids: string[]) {
+    const map = new Map<
+      string,
+      { status: ReservationPaymentStatus; paidAmount: number }
+    >();
+    if (ids.length === 0) return map;
+    const payments = await this.dataSource.getRepository(Payment).find({
+      where: { reservationId: In(ids) },
+      order: { createdAt: 'DESC' },
+    });
+    const byReservation = new Map<string, Payment[]>();
+    for (const payment of payments) {
+      if (!payment.reservationId) continue;
+      const list = byReservation.get(payment.reservationId) ?? [];
+      list.push(payment);
+      byReservation.set(payment.reservationId, list);
+    }
+    for (const id of ids) {
+      map.set(id, this.summarizePayments(byReservation.get(id) ?? []));
+    }
+    return map;
   }
 
   private toListItem(
     r: Reservation,
     clinics: Map<string, Clinic>,
+    payment?: { status: ReservationPaymentStatus; paidAmount: number },
   ): ReservationListItem {
+    const paymentStatus =
+      payment?.status ?? ReservationPaymentStatus.UNPAID;
     return {
       id: r.id,
       code: reservationCode(r.number),
       status: r.status,
+      statusLabel: STATUS_LABELS[r.status],
       serviceName: r.serviceName,
       scheduledAt: r.scheduledAt,
       durationMinutes: r.durationMinutes,
       price: r.price,
+      paymentStatus,
+      paymentStatusLabel: PAYMENT_STATUS_LABELS[paymentStatus],
       owner: {
         id: r.owner.id,
         fullName: r.owner.fullName,
         phoneNumber: r.owner.phoneNumber,
+        profilePictureUrl: r.owner.profilePictureUrl ?? null,
       },
       pet: r.pet ? { id: r.pet.id, name: r.pet.name } : null,
       vet: r.vet ? { id: r.vet.id, fullName: r.vet.fullName } : null,
