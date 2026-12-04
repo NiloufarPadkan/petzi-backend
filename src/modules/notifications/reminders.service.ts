@@ -6,15 +6,15 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DataSource } from 'typeorm';
-import { ReservationStatus } from '../../common/enums/admin-panel.enums';
-import { NotificationType } from '../../common/enums/owner-app.enums';
-import { PetStatus } from '../../common/enums/pet-status.enum';
-import { addDays, tehranToday } from '../../common/utils/tehran-time';
-import { PetMedication } from '../pet-health/entities/pet-health.entities';
-import { PetVaccine } from '../pets/entities/pet-vaccine.entity';
-import { Pet } from '../pets/entities/pet.entity';
-import { Reservation } from '../reservations/entities/reservation.entity';
-import { NotificationsService } from './notifications.service';
+import { ReservationStatus } from '../../common/enums/admin-panel.enums.js';
+import { NotificationType } from '../../common/enums/owner-app.enums.js';
+import { PetStatus } from '../../common/enums/pet-status.enum.js';
+import { addDays, tehranToday } from '../../common/utils/tehran-time.js';
+import { PetMedication } from '../pet-health/entities/pet-health.entities.js';
+import { PetVaccine } from '../pets/entities/pet-vaccine.entity.js';
+import { Pet } from '../pets/entities/pet.entity.js';
+import { Reservation } from '../reservations/entities/reservation.entity.js';
+import { NotificationsService } from './notifications.service.js';
 
 const BATCH_LIMIT = 1000;
 const VACCINE_LEAD_DAYS = 7;

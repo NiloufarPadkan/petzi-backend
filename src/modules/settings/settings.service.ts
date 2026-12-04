@@ -6,10 +6,10 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { randomBytes, randomUUID } from 'crypto';
 import { Repository } from 'typeorm';
-import { SettingsGroup } from '../../common/enums/admin-panel.enums';
-import { SmsService } from '../sms/sms.service';
-import { SystemSetting } from './entities/system-setting.entity';
-import { SECRET_MASK, SETTINGS_SCHEMA, SettingField } from './settings.schema';
+import { SettingsGroup } from '../../common/enums/admin-panel.enums.js';
+import { SmsService } from '../sms/sms.service.js';
+import { SystemSetting } from './entities/system-setting.entity.js';
+import { SECRET_MASK, SETTINGS_SCHEMA, SettingField } from './settings.schema.js';
 
 type SettingValues = Record<string, unknown>;
 

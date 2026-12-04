@@ -1,12 +1,12 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { NotificationsModule } from '../notifications/notifications.module';
-import { Payment } from '../payments/entities/payment.entity';
-import { PaymentsModule } from '../payments/payments.module';
-import { PremiumPlan } from '../plans/entities/premium-plan.entity';
-import { Subscription } from '../subscriptions/entities/subscription.entity';
-import { PremiumController } from './premium.controller';
-import { PremiumService } from './premium.service';
+import { NotificationsModule } from '../notifications/notifications.module.js';
+import { Payment } from '../payments/entities/payment.entity.js';
+import { PaymentsModule } from '../payments/payments.module.js';
+import { PremiumPlan } from '../plans/entities/premium-plan.entity.js';
+import { Subscription } from '../subscriptions/entities/subscription.entity.js';
+import { PremiumController } from './premium.controller.js';
+import { PremiumService } from './premium.service.js';
 
 @Module({
   imports: [

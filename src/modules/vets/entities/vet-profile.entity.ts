@@ -9,11 +9,11 @@ import {
   PrimaryColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { ApprovalStatus } from '../../../common/enums/approval-status.enum';
-import { PersonGender } from '../../../common/enums/person-gender.enum';
-import { VetCollaborationStatus } from '../../../common/enums/vet-collaboration-status.enum';
-import { Clinic } from '../../clinics/entities/clinic.entity';
-import { User } from '../../users/entities/user.entity';
+import { ApprovalStatus } from '../../../common/enums/approval-status.enum.js';
+import { PersonGender } from '../../../common/enums/person-gender.enum.js';
+import { VetCollaborationStatus } from '../../../common/enums/vet-collaboration-status.enum.js';
+import { Clinic } from '../../clinics/entities/clinic.entity.js';
+import { User } from '../../users/entities/user.entity.js';
 
 /** One-to-one with a `vet` user; the primary key is the user's id. */
 @Entity('vet_profiles')

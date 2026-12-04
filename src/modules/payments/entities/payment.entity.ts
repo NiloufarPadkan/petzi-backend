@@ -13,9 +13,9 @@ import {
   PaymentMethod,
   PaymentPurpose,
   PaymentStatus,
-} from '../../../common/enums/admin-panel.enums';
-import { Reservation } from '../../reservations/entities/reservation.entity';
-import { User } from '../../users/entities/user.entity';
+} from '../../../common/enums/admin-panel.enums.js';
+import { Reservation } from '../../reservations/entities/reservation.entity.js';
+import { User } from '../../users/entities/user.entity.js';
 
 export interface PaymentTimelineEntry {
   at: string;

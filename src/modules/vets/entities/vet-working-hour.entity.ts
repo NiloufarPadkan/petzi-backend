@@ -7,7 +7,7 @@ import {
   Unique,
   UpdateDateColumn,
 } from 'typeorm';
-import { VetProfile } from './vet-profile.entity';
+import { VetProfile } from './vet-profile.entity.js';
 
 /** `dayOfWeek` follows the Iranian week: 0 = Saturday … 6 = Friday. */
 @Entity('vet_working_hours')

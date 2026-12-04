@@ -39,18 +39,18 @@ import { access } from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
-import { PetStatus } from '../../common/enums/pet-status.enum';
-import { fileHasExpectedSignature } from '../../common/utils/file-signature';
-import { imageUploadOptions, saveImage } from '../../common/utils/image-upload';
-import { decodeMultipartFilename } from '../../common/utils/multipart-filename';
+import { PetStatus } from '../../common/enums/pet-status.enum.js';
+import { fileHasExpectedSignature } from '../../common/utils/file-signature.js';
+import { imageUploadOptions, saveImage } from '../../common/utils/image-upload.js';
+import { decodeMultipartFilename } from '../../common/utils/multipart-filename.js';
 import {
   removeUploadedFiles,
   removeUploadUrls,
-} from '../../common/utils/upload-cleanup';
-import { JwtAuthGuard } from '../auth/guards/auth.guards';
-import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface';
-import { AddVaccineDto } from './dto/add-vaccine.dto';
-import { CreatePetDto, UpdatePetDto } from './dto/update-pet.dto';
+} from '../../common/utils/upload-cleanup.js';
+import { JwtAuthGuard } from '../auth/guards/auth.guards.js';
+import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface.js';
+import { AddVaccineDto } from './dto/add-vaccine.dto.js';
+import { CreatePetDto, UpdatePetDto } from './dto/update-pet.dto.js';
 import {
   PetDeleteResponseDto,
   PetDocumentsUploadResponseDto,
@@ -58,8 +58,8 @@ import {
   PetSubmitResponseDto,
   PetUpdateResponseDto,
   PetVaccineCreateResponseDto,
-} from './dto/pet-response.dto';
-import { PetsService } from './pets.service';
+} from './dto/pet-response.dto.js';
+import { PetsService } from './pets.service.js';
 
 const PET_PHOTO_DIRECTORY = 'pet-photos';
 const PHOTO_MAX_BYTES = 5 * 1024 * 1024;

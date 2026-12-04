@@ -15,10 +15,10 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { trim } from '../../common/utils/transform';
-import { JwtAuthGuard } from '../auth/guards/auth.guards';
-import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface';
-import { HomeService } from './home.service';
+import { trim } from '../../common/utils/transform.js';
+import { JwtAuthGuard } from '../auth/guards/auth.guards.js';
+import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface.js';
+import { HomeService } from './home.service.js';
 
 class HomeQueryDto {
   @ApiPropertyOptional({

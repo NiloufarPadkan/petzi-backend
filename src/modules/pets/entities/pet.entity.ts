@@ -9,17 +9,17 @@ import {
   JoinColumn,
   Index,
 } from 'typeorm';
-import { PetType } from '../../../common/enums/pet-type.enum';
-import { PetGender } from '../../../common/enums/pet-gender.enum';
-import { ApproximateAge } from '../../../common/enums/approximate-age.enum';
-import { HealthStatus } from '../../../common/enums/health-status.enum';
-import { VaccinationStatus } from '../../../common/enums/vaccination-status.enum';
-import { FoodType } from '../../../common/enums/food-type.enum';
-import { MealsPerDay } from '../../../common/enums/meals-per-day.enum';
-import { PetStatus } from '../../../common/enums/pet-status.enum';
-import { User } from '../../users/entities/user.entity';
-import { PetVaccine } from './pet-vaccine.entity';
-import { PetDocument } from './pet-document.entity';
+import { PetType } from '../../../common/enums/pet-type.enum.js';
+import { PetGender } from '../../../common/enums/pet-gender.enum.js';
+import { ApproximateAge } from '../../../common/enums/approximate-age.enum.js';
+import { HealthStatus } from '../../../common/enums/health-status.enum.js';
+import { VaccinationStatus } from '../../../common/enums/vaccination-status.enum.js';
+import { FoodType } from '../../../common/enums/food-type.enum.js';
+import { MealsPerDay } from '../../../common/enums/meals-per-day.enum.js';
+import { PetStatus } from '../../../common/enums/pet-status.enum.js';
+import { User } from '../../users/entities/user.entity.js';
+import { PetVaccine } from './pet-vaccine.entity.js';
+import { PetDocument } from './pet-document.entity.js';
 
 @Entity('pets')
 @Index(['ownerId', 'status'])

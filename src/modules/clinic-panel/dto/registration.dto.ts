@@ -14,11 +14,11 @@ import {
   MaxLength,
   ValidateNested,
 } from 'class-validator';
-import { ClinicType } from '../../../common/enums/clinic-enums';
-import { trim } from '../../../common/utils/transform';
-import { IsIranianPhone } from '../../../common/validators/is-iranian-phone.validator';
-import { IsStrongPassword } from '../../../common/validators/is-strong-password.validator';
-import { InviteMemberDto } from './team.dto';
+import { ClinicType } from '../../../common/enums/clinic-enums.js';
+import { trim } from '../../../common/utils/transform.js';
+import { IsIranianPhone } from '../../../common/validators/is-iranian-phone.validator.js';
+import { IsStrongPassword } from '../../../common/validators/is-strong-password.validator.js';
+import { InviteMemberDto } from './team.dto.js';
 
 const LANDLINE_PATTERN = /^[0-9+\-\s]{5,20}$/;
 

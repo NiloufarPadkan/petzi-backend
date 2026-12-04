@@ -3,14 +3,14 @@ import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AuthController } from './auth.controller';
-import { AuthService } from './auth.service';
-import { UsersModule } from '../users/users.module';
-import { OtpModule } from '../otp/otp.module';
-import { SmsModule } from '../sms/sms.module';
-import { GoogleStrategy, JwtStrategy } from './strategies/auth.strategies';
-import { OneTimeToken } from './entities/one-time-token.entity';
-import { OneTimeTokenService } from './one-time-token.service';
+import { AuthController } from './auth.controller.js';
+import { AuthService } from './auth.service.js';
+import { UsersModule } from '../users/users.module.js';
+import { OtpModule } from '../otp/otp.module.js';
+import { SmsModule } from '../sms/sms.module.js';
+import { GoogleStrategy, JwtStrategy } from './strategies/auth.strategies.js';
+import { OneTimeToken } from './entities/one-time-token.entity.js';
+import { OneTimeTokenService } from './one-time-token.service.js';
 
 @Module({
   imports: [

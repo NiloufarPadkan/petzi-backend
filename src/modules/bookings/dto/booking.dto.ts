@@ -12,8 +12,8 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto';
-import { trim } from '../../../common/utils/transform';
+import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto.js';
+import { trim } from '../../../common/utils/transform.js';
 
 export class CreateBookingDto {
   @ApiProperty({ description: "One of the owner's active pets" })

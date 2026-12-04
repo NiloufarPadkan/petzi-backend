@@ -1,6 +1,6 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { SandboxProvider } from './sandbox.provider';
+import { SandboxProvider } from './sandbox.provider.js';
 
 const settings = { code: 'sandbox', sandbox: true };
 const input = {

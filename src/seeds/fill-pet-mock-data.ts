@@ -10,7 +10,7 @@
  * production.
  */
 import { randomUUID } from 'node:crypto';
-import { AppDataSource } from '../config/data-source';
+import { AppDataSource } from '../config/data-source.js';
 
 if (process.env.NODE_ENV === 'production') {
   console.error('fill-pet-mock-data: refusing to run with NODE_ENV=production');

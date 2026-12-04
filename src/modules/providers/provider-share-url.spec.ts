@@ -1,4 +1,4 @@
-import { buildProviderShareUrl } from './provider-share-url';
+import { buildProviderShareUrl } from './provider-share-url.js';
 
 describe('buildProviderShareUrl', () => {
   it('builds the vet link on the frontend route', () => {

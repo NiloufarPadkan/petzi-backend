@@ -1,4 +1,4 @@
-import { AvailabilityService, iranianWeekday } from './availability.service';
+import { AvailabilityService, iranianWeekday } from './availability.service.js';
 
 describe('iranianWeekday', () => {
   it('numbers the week from Saturday', () => {
@@ -31,22 +31,22 @@ describe('AvailabilityService.getSlots', () => {
     hours = [row],
   ) => {
     const repo = (value: unknown) => ({
-      findOne: jest.fn().mockResolvedValue(value),
+      findOne: vi.fn().mockResolvedValue(value),
     });
     return new AvailabilityService(
       repo({ userId: vetId, clinicId: null }) as never,
-      { find: jest.fn().mockResolvedValue(hours) } as never,
-      { find: jest.fn().mockResolvedValue([]) } as never,
+      { find: vi.fn().mockResolvedValue(hours) } as never,
+      { find: vi.fn().mockResolvedValue([]) } as never,
       repo(null) as never,
       repo(null) as never,
-      { find: jest.fn().mockResolvedValue(booked) } as never,
+      { find: vi.fn().mockResolvedValue(booked) } as never,
     );
   };
 
   beforeEach(() => {
-    jest.useFakeTimers().setSystemTime(new Date('2025-01-02T00:00:00Z'));
+    vi.useFakeTimers().setSystemTime(new Date('2025-01-02T00:00:00Z'));
   });
-  afterEach(() => jest.useRealTimers());
+  afterEach(() => vi.useRealTimers());
 
   it('cuts a shift into slots of the service duration', async () => {
     const [day] = await build().getSlots(vetId, { from: SATURDAY, days: 1 });
@@ -83,7 +83,7 @@ describe('AvailabilityService.getSlots', () => {
 
   it('drops slots inside the booking cutoff window', async () => {
     // 05:00 UTC is 08:30 Tehran; with a 1h default cutoff 09:00 is too soon.
-    jest.setSystemTime(new Date('2025-01-04T05:00:00Z'));
+    vi.setSystemTime(new Date('2025-01-04T05:00:00Z'));
     const [day] = await build().getSlots(vetId, { from: SATURDAY, days: 1 });
     expect(day.slots[0].startsAt).toBe('2025-01-04T06:00:00.000Z');
   });

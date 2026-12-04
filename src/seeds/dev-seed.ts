@@ -16,7 +16,7 @@
 import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { QueryRunner } from 'typeorm';
-import { AppDataSource } from '../config/data-source';
+import { AppDataSource } from '../config/data-source.js';
 
 if (process.env.NODE_ENV === 'production') {
   console.error('dev-seed: refusing to run with NODE_ENV=production');
@@ -26,7 +26,7 @@ if (process.env.NODE_ENV === 'production') {
 const id = (group: number, n: number) =>
   `5eed0000-0000-4000-8${group.toString().padStart(3, '0')}-${n.toString().padStart(12, '0')}`;
 
-const ASSETS = join(__dirname, 'assets');
+const ASSETS = join(import.meta.dirname, 'assets');
 const UPLOADS = join(process.cwd(), 'uploads');
 
 /** Copies a seed image into an uploads folder and returns its public URL. */

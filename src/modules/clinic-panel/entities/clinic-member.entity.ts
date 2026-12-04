@@ -9,10 +9,10 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { Clinic } from '../../clinics/entities/clinic.entity';
-import { User } from '../../users/entities/user.entity';
-import { ClinicMemberType, MemberWorkingDay } from '../clinic-panel.constants';
-import { ClinicRole } from './clinic-role.entity';
+import { Clinic } from '../../clinics/entities/clinic.entity.js';
+import { User } from '../../users/entities/user.entity.js';
+import { ClinicMemberType, MemberWorkingDay } from '../clinic-panel.constants.js';
+import { ClinicRole } from './clinic-role.entity.js';
 
 /**
  * A person working at a clinic (other than the manager account). A user can

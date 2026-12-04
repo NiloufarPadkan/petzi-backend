@@ -11,33 +11,33 @@ import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
 import { createHash, randomInt } from 'node:crypto';
 import { QueryFailedError } from 'typeorm';
-import { OtpPurpose } from '../../common/enums/otp-purpose.enum';
-import { OneTimeTokenPurpose } from '../../common/enums/one-time-token-purpose.enum';
+import { OtpPurpose } from '../../common/enums/otp-purpose.enum.js';
+import { OneTimeTokenPurpose } from '../../common/enums/one-time-token-purpose.enum.js';
 import {
   isNormalizedIranianMobile,
   normalizePhoneNumber,
-} from '../../common/validators/is-iranian-phone.validator';
-import { IsStrongPasswordConstraint } from '../../common/validators/is-strong-password.validator';
-import { OtpService } from '../otp/otp.service';
-import { removeUploadUrls } from '../../common/utils/upload-cleanup';
-import { SmsService } from '../sms/sms.service';
-import { UsersService } from '../users/users.service';
-import { User } from '../users/entities/user.entity';
-import { UserRole } from '../../common/enums/user-role.enum';
-import { RegisterDto } from './dto/register.dto';
-import { UpdateProfileDto } from './dto/update-profile.dto';
-import { ChangePasswordDto } from './dto/change-password.dto';
-import { DeleteAccountDto } from './dto/delete-account.dto';
-import { AdminLoginDto } from './dto/admin-login.dto';
+} from '../../common/validators/is-iranian-phone.validator.js';
+import { IsStrongPasswordConstraint } from '../../common/validators/is-strong-password.validator.js';
+import { OtpService } from '../otp/otp.service.js';
+import { removeUploadUrls } from '../../common/utils/upload-cleanup.js';
+import { SmsService } from '../sms/sms.service.js';
+import { UsersService } from '../users/users.service.js';
+import { User } from '../users/entities/user.entity.js';
+import { UserRole } from '../../common/enums/user-role.enum.js';
+import { RegisterDto } from './dto/register.dto.js';
+import { UpdateProfileDto } from './dto/update-profile.dto.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
+import { DeleteAccountDto } from './dto/delete-account.dto.js';
+import { AdminLoginDto } from './dto/admin-login.dto.js';
 import {
   AdminForgotPasswordDto,
   AdminForgotPasswordVerifyDto,
   AdminResetPasswordDto,
-} from './dto/admin-password-reset.dto';
-import { VerifyOtpDto } from './dto/phone-otp.dto';
-import { TwoFactorLoginDto } from './dto/two-factor.dto';
-import { JwtPayload } from './interfaces/auth.interface';
-import { OneTimeTokenService } from './one-time-token.service';
+} from './dto/admin-password-reset.dto.js';
+import { VerifyOtpDto } from './dto/phone-otp.dto.js';
+import { TwoFactorLoginDto } from './dto/two-factor.dto.js';
+import { JwtPayload } from './interfaces/auth.interface.js';
+import { OneTimeTokenService } from './one-time-token.service.js';
 
 interface RegistrationTokenPayload {
   sub: string;

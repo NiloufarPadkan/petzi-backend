@@ -11,12 +11,12 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto';
+import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto.js';
 import {
   TicketPriority,
   TicketStatus,
-} from '../../../common/enums/admin-panel.enums';
-import { toBoolean, trim } from '../../../common/utils/transform';
+} from '../../../common/enums/admin-panel.enums.js';
+import { toBoolean, trim } from '../../../common/utils/transform.js';
 
 export class CreateTicketDto {
   @ApiProperty()

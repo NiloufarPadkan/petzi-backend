@@ -3,18 +3,18 @@ import { DataSource } from 'typeorm';
 import {
   PaymentStatus,
   ReservationStatus,
-} from '../../common/enums/admin-panel.enums';
+} from '../../common/enums/admin-panel.enums.js';
 import {
   TEHRAN_TIME_ZONE,
   addDays,
   tehranDayRange,
   tehranToday,
-} from '../../common/utils/tehran-time';
-import { Payment } from '../payments/entities/payment.entity';
-import { Reservation } from '../reservations/entities/reservation.entity';
-import { ClinicPermission } from './clinic-panel.constants';
-import type { ClinicContext } from './clinic-panel.guard';
-import { DashboardQueryDto, ReportRangeDto } from './dto/reports.dto';
+} from '../../common/utils/tehran-time.js';
+import { Payment } from '../payments/entities/payment.entity.js';
+import { Reservation } from '../reservations/entities/reservation.entity.js';
+import { ClinicPermission } from './clinic-panel.constants.js';
+import type { ClinicContext } from './clinic-panel.guard.js';
+import { DashboardQueryDto, ReportRangeDto } from './dto/reports.dto.js';
 
 const MAX_REPORT_DAYS = 366;
 const PAID_STATUSES = [PaymentStatus.SUCCESS, PaymentStatus.REFUNDED];

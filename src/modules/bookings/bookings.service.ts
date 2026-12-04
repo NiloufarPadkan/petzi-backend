@@ -6,28 +6,28 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, In, Repository } from 'typeorm';
-import { Paginated, paginated } from '../../common/dto/pagination-query.dto';
-import { ReservationStatus } from '../../common/enums/admin-panel.enums';
-import { ApprovalStatus } from '../../common/enums/approval-status.enum';
-import { NotificationType } from '../../common/enums/owner-app.enums';
-import { PetStatus } from '../../common/enums/pet-status.enum';
-import { isUniqueViolation } from '../../common/utils/db-errors';
-import { ClinicReview } from '../clinics/entities/clinic-review.entity';
-import { Clinic } from '../clinics/entities/clinic.entity';
-import { NotificationsService } from '../notifications/notifications.service';
-import { Pet } from '../pets/entities/pet.entity';
-import { AvailabilityService } from '../providers/availability.service';
-import { ProvidersService } from '../providers/providers.service';
-import { ReservationEvent } from '../reservations/entities/reservation-event.entity';
-import { Reservation } from '../reservations/entities/reservation.entity';
-import { VetReview } from '../vets/entities/vet-review.entity';
-import { VetProfile } from '../vets/entities/vet-profile.entity';
+import { Paginated, paginated } from '../../common/dto/pagination-query.dto.js';
+import { ReservationStatus } from '../../common/enums/admin-panel.enums.js';
+import { ApprovalStatus } from '../../common/enums/approval-status.enum.js';
+import { NotificationType } from '../../common/enums/owner-app.enums.js';
+import { PetStatus } from '../../common/enums/pet-status.enum.js';
+import { isUniqueViolation } from '../../common/utils/db-errors.js';
+import { ClinicReview } from '../clinics/entities/clinic-review.entity.js';
+import { Clinic } from '../clinics/entities/clinic.entity.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
+import { Pet } from '../pets/entities/pet.entity.js';
+import { AvailabilityService } from '../providers/availability.service.js';
+import { ProvidersService } from '../providers/providers.service.js';
+import { ReservationEvent } from '../reservations/entities/reservation-event.entity.js';
+import { Reservation } from '../reservations/entities/reservation.entity.js';
+import { VetReview } from '../vets/entities/vet-review.entity.js';
+import { VetProfile } from '../vets/entities/vet-profile.entity.js';
 import {
   CreateBookingDto,
   CreateReviewDto,
   QueryMyReservationsDto,
-} from './dto/booking.dto';
-import { ReservationPaymentsService } from './reservation-payments.service';
+} from './dto/booking.dto.js';
+import { ReservationPaymentsService } from './reservation-payments.service.js';
 
 const ACTIVE = [ReservationStatus.PENDING, ReservationStatus.CONFIRMED];
 

@@ -8,12 +8,12 @@ import {
   PrimaryColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { OrganizationKind } from '../../../common/enums/admin-panel.enums';
+import { OrganizationKind } from '../../../common/enums/admin-panel.enums.js';
 import {
   ClinicActivityStatus,
   ClinicVerificationStatus,
-} from '../../../common/enums/clinic-enums';
-import { User } from '../../users/entities/user.entity';
+} from '../../../common/enums/clinic-enums.js';
+import { User } from '../../users/entities/user.entity.js';
 
 export interface OrganizationShift {
   dayOfWeek: number;

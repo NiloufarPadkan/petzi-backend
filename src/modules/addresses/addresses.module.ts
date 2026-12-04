@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Address } from './entities/address.entity';
-import { AddressesController } from './addresses.controller';
-import { AddressesService } from './addresses.service';
+import { Address } from './entities/address.entity.js';
+import { AddressesController } from './addresses.controller.js';
+import { AddressesService } from './addresses.service.js';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Address])],

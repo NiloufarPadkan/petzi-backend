@@ -5,9 +5,9 @@ import {
   CreateVetClinicServiceDto,
   UpdateVetClinicServiceDto,
   VetClinicServiceResponseDto,
-} from '../vets/dto/vet-clinic-service.dto';
-import { ClinicServiceItem } from './entities/clinic-service-item.entity';
-import { ClinicsService } from './clinics.service';
+} from '../vets/dto/vet-clinic-service.dto.js';
+import { ClinicServiceItem } from './entities/clinic-service-item.entity.js';
+import { ClinicsService } from './clinics.service.js';
 
 @Injectable()
 export class ClinicServicesService {

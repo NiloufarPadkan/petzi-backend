@@ -5,7 +5,7 @@ import {
   CreateDateColumn,
   Index,
 } from 'typeorm';
-import { OtpPurpose } from '../../../common/enums/otp-purpose.enum';
+import { OtpPurpose } from '../../../common/enums/otp-purpose.enum.js';
 
 @Entity('otps')
 @Index(['phoneNumber', 'purpose', 'isUsed'])

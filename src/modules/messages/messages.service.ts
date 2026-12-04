@@ -6,12 +6,12 @@ import {
   Paginated,
   PaginationQueryDto,
   paginated,
-} from '../../common/dto/pagination-query.dto';
-import { MessageSenderRole } from '../../common/enums/admin-panel.enums';
-import { User } from '../users/entities/user.entity';
-import { QueryConversationsDto, QueryMyMessagesDto } from './dto/message.dto';
-import { ChatMessage } from './entities/chat-message.entity';
-import { Conversation } from './entities/conversation.entity';
+} from '../../common/dto/pagination-query.dto.js';
+import { MessageSenderRole } from '../../common/enums/admin-panel.enums.js';
+import { User } from '../users/entities/user.entity.js';
+import { QueryConversationsDto, QueryMyMessagesDto } from './dto/message.dto.js';
+import { ChatMessage } from './entities/chat-message.entity.js';
+import { Conversation } from './entities/conversation.entity.js';
 
 export interface ConversationView {
   id: string;

@@ -1,5 +1,5 @@
 import { Request } from 'express';
-import { UserRole } from '../../../common/enums/user-role.enum';
+import { UserRole } from '../../../common/enums/user-role.enum.js';
 
 export interface JwtPayload {
   sub: string;

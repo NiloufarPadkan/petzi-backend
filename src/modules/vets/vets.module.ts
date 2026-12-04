@@ -1,23 +1,23 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ClinicsModule } from '../clinics/clinics.module';
-import { UsersModule } from '../users/users.module';
-import { AdminVetDocumentsController } from './admin-vet-documents.controller';
-import { AdminVetReviewsController } from './admin-vet-reviews.controller';
-import { AdminVetServicesController } from './admin-vet-services.controller';
-import { AdminVetWorkingHoursController } from './admin-vet-working-hours.controller';
-import { AdminVetsController } from './admin-vets.controller';
-import { VetClinicService } from './entities/vet-clinic-service.entity';
-import { VetDocument } from './entities/vet-document.entity';
-import { VetProfile } from './entities/vet-profile.entity';
-import { VetReview } from './entities/vet-review.entity';
-import { VetStatusLog } from './entities/vet-status-log.entity';
-import { VetWorkingHour } from './entities/vet-working-hour.entity';
-import { VetClinicServicesService } from './vet-clinic-services.service';
-import { VetDocumentsService } from './vet-documents.service';
-import { VetReviewsService } from './vet-reviews.service';
-import { VetWorkingHoursService } from './vet-working-hours.service';
-import { VetsService } from './vets.service';
+import { ClinicsModule } from '../clinics/clinics.module.js';
+import { UsersModule } from '../users/users.module.js';
+import { AdminVetDocumentsController } from './admin-vet-documents.controller.js';
+import { AdminVetReviewsController } from './admin-vet-reviews.controller.js';
+import { AdminVetServicesController } from './admin-vet-services.controller.js';
+import { AdminVetWorkingHoursController } from './admin-vet-working-hours.controller.js';
+import { AdminVetsController } from './admin-vets.controller.js';
+import { VetClinicService } from './entities/vet-clinic-service.entity.js';
+import { VetDocument } from './entities/vet-document.entity.js';
+import { VetProfile } from './entities/vet-profile.entity.js';
+import { VetReview } from './entities/vet-review.entity.js';
+import { VetStatusLog } from './entities/vet-status-log.entity.js';
+import { VetWorkingHour } from './entities/vet-working-hour.entity.js';
+import { VetClinicServicesService } from './vet-clinic-services.service.js';
+import { VetDocumentsService } from './vet-documents.service.js';
+import { VetReviewsService } from './vet-reviews.service.js';
+import { VetWorkingHoursService } from './vet-working-hours.service.js';
+import { VetsService } from './vets.service.js';
 
 @Module({
   imports: [

@@ -4,8 +4,8 @@ import { IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
 import {
   ClinicActivityStatus,
   ClinicVerificationStatus,
-} from '../../../common/enums/clinic-enums';
-import { trim } from '../../../common/utils/transform';
+} from '../../../common/enums/clinic-enums.js';
+import { trim } from '../../../common/utils/transform.js';
 
 export class ChangeClinicVerificationStatusDto {
   @ApiProperty({ enum: ClinicVerificationStatus })

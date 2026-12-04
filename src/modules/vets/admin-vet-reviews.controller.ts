@@ -20,10 +20,10 @@ import {
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
-import { Roles } from '../../common/decorators/roles.decorator';
-import { UserRole } from '../../common/enums/user-role.enum';
-import { RolesGuard } from '../../common/guards/roles.guard';
-import { JwtAuthGuard } from '../auth/guards/auth.guards';
+import { Roles } from '../../common/decorators/roles.decorator.js';
+import { UserRole } from '../../common/enums/user-role.enum.js';
+import { RolesGuard } from '../../common/guards/roles.guard.js';
+import { JwtAuthGuard } from '../auth/guards/auth.guards.js';
 import {
   QueryVetReviewsDto,
   ReplyToVetReviewDto,
@@ -31,8 +31,8 @@ import {
   VetReviewListResponseDto,
   VetReviewResponseDto,
   VetReviewSummaryDto,
-} from './dto/vet-review.dto';
-import { VetReviewsService } from './vet-reviews.service';
+} from './dto/vet-review.dto.js';
+import { VetReviewsService } from './vet-reviews.service.js';
 
 @ApiTags('Admin Vets')
 @ApiBearerAuth('JWT')

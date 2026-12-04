@@ -1,9 +1,9 @@
 import { applyDecorators, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
-import { JwtAuthGuard } from '../../modules/auth/guards/auth.guards';
-import { RolesGuard } from '../guards/roles.guard';
-import { Roles } from './roles.decorator';
-import { UserRole } from '../enums/user-role.enum';
+import { JwtAuthGuard } from '../../modules/auth/guards/auth.guards.js';
+import { RolesGuard } from '../guards/roles.guard.js';
+import { Roles } from './roles.decorator.js';
+import { UserRole } from '../enums/user-role.enum.js';
 
 /** JWT + admin role guard, with the Swagger bearer marker. */
 export const AdminOnly = () =>

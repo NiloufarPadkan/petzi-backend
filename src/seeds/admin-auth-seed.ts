@@ -8,7 +8,7 @@
  * - `e2eresetadmin` / `E2eAdmin!2026` — forgot-password only (reset bumps tokenVersion)
  */
 import * as bcrypt from 'bcrypt';
-import { AppDataSource } from '../config/data-source';
+import { AppDataSource } from '../config/data-source.js';
 
 if (process.env.NODE_ENV === 'production') {
   console.error('admin-auth-seed: refusing to run with NODE_ENV=production');

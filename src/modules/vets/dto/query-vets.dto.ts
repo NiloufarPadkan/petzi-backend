@@ -9,9 +9,9 @@ import {
   Max,
   Min,
 } from 'class-validator';
-import { ApprovalStatus } from '../../../common/enums/approval-status.enum';
-import { VetCollaborationStatus } from '../../../common/enums/vet-collaboration-status.enum';
-import { trim } from '../../../common/utils/transform';
+import { ApprovalStatus } from '../../../common/enums/approval-status.enum.js';
+import { VetCollaborationStatus } from '../../../common/enums/vet-collaboration-status.enum.js';
+import { trim } from '../../../common/utils/transform.js';
 
 export class QueryVetsDto {
   @ApiPropertyOptional({

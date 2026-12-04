@@ -1,23 +1,23 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, IsNull, Repository } from 'typeorm';
-import { ReservationStatus } from '../../common/enums/admin-panel.enums';
-import { PetStatus } from '../../common/enums/pet-status.enum';
-import { SubscriptionPlan } from '../../common/enums/subscription-plan.enum';
-import { SubscriptionStatus } from '../../common/enums/subscription-status.enum';
-import { VaccinationStatus } from '../../common/enums/vaccination-status.enum';
-import { addDays, tehranToday } from '../../common/utils/tehran-time';
-import { Notification } from '../notifications/entities/notification.entities';
+import { ReservationStatus } from '../../common/enums/admin-panel.enums.js';
+import { PetStatus } from '../../common/enums/pet-status.enum.js';
+import { SubscriptionPlan } from '../../common/enums/subscription-plan.enum.js';
+import { SubscriptionStatus } from '../../common/enums/subscription-status.enum.js';
+import { VaccinationStatus } from '../../common/enums/vaccination-status.enum.js';
+import { addDays, tehranToday } from '../../common/utils/tehran-time.js';
+import { Notification } from '../notifications/entities/notification.entities.js';
 import {
   PetMedication,
   PetWeight,
-} from '../pet-health/entities/pet-health.entities';
-import { PetHealthService } from '../pet-health/pet-health.service';
-import { PetVaccine } from '../pets/entities/pet-vaccine.entity';
-import { Pet } from '../pets/entities/pet.entity';
-import { ProvidersService } from '../providers/providers.service';
-import { Reservation } from '../reservations/entities/reservation.entity';
-import { Subscription } from '../subscriptions/entities/subscription.entity';
+} from '../pet-health/entities/pet-health.entities.js';
+import { PetHealthService } from '../pet-health/pet-health.service.js';
+import { PetVaccine } from '../pets/entities/pet-vaccine.entity.js';
+import { Pet } from '../pets/entities/pet.entity.js';
+import { ProvidersService } from '../providers/providers.service.js';
+import { Reservation } from '../reservations/entities/reservation.entity.js';
+import { Subscription } from '../subscriptions/entities/subscription.entity.js';
 
 const ACTIVE = [ReservationStatus.PENDING, ReservationStatus.CONFIRMED];
 const VACCINE_LEAD_DAYS = 7;

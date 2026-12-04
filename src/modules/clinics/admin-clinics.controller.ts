@@ -32,37 +32,37 @@ import {
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
-import { Roles } from '../../common/decorators/roles.decorator';
+import { Roles } from '../../common/decorators/roles.decorator.js';
 import {
   ClinicActivityStatus,
   ClinicLogType,
   ClinicType,
   ClinicVerificationStatus,
-} from '../../common/enums/clinic-enums';
-import { UserRole } from '../../common/enums/user-role.enum';
-import { RolesGuard } from '../../common/guards/roles.guard';
-import { JwtAuthGuard } from '../auth/guards/auth.guards';
-import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface';
+} from '../../common/enums/clinic-enums.js';
+import { UserRole } from '../../common/enums/user-role.enum.js';
+import { RolesGuard } from '../../common/guards/roles.guard.js';
+import { JwtAuthGuard } from '../auth/guards/auth.guards.js';
+import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface.js';
 import {
   IMAGE_MAX_BYTES,
   LOGO_MAX_BYTES,
   clinicImageUploadOptions,
   saveClinicImage,
-} from './clinic-media';
-import { ClinicsService } from './clinics.service';
+} from './clinic-media.js';
+import { ClinicsService } from './clinics.service.js';
 import {
   ChangeClinicActivityStatusDto,
   ChangeClinicVerificationStatusDto,
   SuspendClinicDto,
-} from './dto/clinic-status.dto';
+} from './dto/clinic-status.dto.js';
 import {
   ClinicDetailDto,
   ClinicListResponseDto,
   ClinicLogDto,
-} from './dto/clinic-response.dto';
-import { CreateClinicDto } from './dto/create-clinic.dto';
-import { QueryClinicsDto } from './dto/query-clinics.dto';
-import { UpdateClinicDto } from './dto/update-clinic.dto';
+} from './dto/clinic-response.dto.js';
+import { CreateClinicDto } from './dto/create-clinic.dto.js';
+import { QueryClinicsDto } from './dto/query-clinics.dto.js';
+import { UpdateClinicDto } from './dto/update-clinic.dto.js';
 
 const TYPE_LABELS: Record<ClinicType, string> = {
   [ClinicType.CLINIC]: 'کلینیک دامپزشکی',

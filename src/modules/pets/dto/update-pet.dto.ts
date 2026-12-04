@@ -12,13 +12,13 @@ import {
   MaxLength,
   ValidateIf,
 } from 'class-validator';
-import { PetType } from '../../../common/enums/pet-type.enum';
-import { PetGender } from '../../../common/enums/pet-gender.enum';
-import { ApproximateAge } from '../../../common/enums/approximate-age.enum';
-import { HealthStatus } from '../../../common/enums/health-status.enum';
-import { VaccinationStatus } from '../../../common/enums/vaccination-status.enum';
-import { FoodType } from '../../../common/enums/food-type.enum';
-import { MealsPerDay } from '../../../common/enums/meals-per-day.enum';
+import { PetType } from '../../../common/enums/pet-type.enum.js';
+import { PetGender } from '../../../common/enums/pet-gender.enum.js';
+import { ApproximateAge } from '../../../common/enums/approximate-age.enum.js';
+import { HealthStatus } from '../../../common/enums/health-status.enum.js';
+import { VaccinationStatus } from '../../../common/enums/vaccination-status.enum.js';
+import { FoodType } from '../../../common/enums/food-type.enum.js';
+import { MealsPerDay } from '../../../common/enums/meals-per-day.enum.js';
 
 export class UpdatePetDto {
   @ApiPropertyOptional({

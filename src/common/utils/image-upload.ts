@@ -4,7 +4,7 @@ import { memoryStorage } from 'multer';
 import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { hasExpectedFileSignature } from './file-signature';
+import { hasExpectedFileSignature } from './file-signature.js';
 
 const IMAGE_MIME_EXTENSIONS: Record<string, string> = {
   'image/jpeg': '.jpg',

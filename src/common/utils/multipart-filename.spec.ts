@@ -1,4 +1,4 @@
-import { decodeMultipartFilename } from './multipart-filename';
+import { decodeMultipartFilename } from './multipart-filename.js';
 
 describe('decodeMultipartFilename', () => {
   it('keeps already-correct Persian names', () => {

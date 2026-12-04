@@ -12,17 +12,17 @@ import {
   PaymentPurpose,
   PaymentStatus,
   ReservationStatus,
-} from '../../common/enums/admin-panel.enums';
-import { NotificationType } from '../../common/enums/owner-app.enums';
-import { NotificationsService } from '../notifications/notifications.service';
+} from '../../common/enums/admin-panel.enums.js';
+import { NotificationType } from '../../common/enums/owner-app.enums.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import {
   Payment,
   type PaymentTimelineEntry,
-} from '../payments/entities/payment.entity';
-import { PaymentGatewayService } from '../payments/gateways/payment-gateway.service';
-import { resolveShareBase } from '../providers/provider-share-url';
-import { ReservationEvent } from '../reservations/entities/reservation-event.entity';
-import { Reservation } from '../reservations/entities/reservation.entity';
+} from '../payments/entities/payment.entity.js';
+import { PaymentGatewayService } from '../payments/gateways/payment-gateway.service.js';
+import { resolveShareBase } from '../providers/provider-share-url.js';
+import { ReservationEvent } from '../reservations/entities/reservation-event.entity.js';
+import { Reservation } from '../reservations/entities/reservation.entity.js';
 
 export type ReservationPaymentStatus =
   | 'unpaid'

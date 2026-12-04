@@ -6,7 +6,7 @@ import type {
   GatewayVerifyInput,
   GatewayVerifyResult,
   PaymentGatewayProvider,
-} from './gateway.types';
+} from './gateway.types.js';
 
 /**
  * Development gateway: "pays" instantly by sending the payer straight to the

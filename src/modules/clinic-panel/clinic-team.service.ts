@@ -7,38 +7,38 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, In, Repository } from 'typeorm';
-import { ApprovalStatus } from '../../common/enums/approval-status.enum';
-import { PaymentStatus } from '../../common/enums/admin-panel.enums';
-import { ReservationStatus } from '../../common/enums/admin-panel.enums';
-import { UserRole } from '../../common/enums/user-role.enum';
-import { isUniqueViolation } from '../../common/utils/db-errors';
-import { normalizePhoneNumber } from '../../common/validators/is-iranian-phone.validator';
-import { ClinicServiceItem } from '../clinics/entities/clinic-service-item.entity';
-import { Clinic } from '../clinics/entities/clinic.entity';
-import { Payment } from '../payments/entities/payment.entity';
-import { Reservation } from '../reservations/entities/reservation.entity';
+import { ApprovalStatus } from '../../common/enums/approval-status.enum.js';
+import { PaymentStatus } from '../../common/enums/admin-panel.enums.js';
+import { ReservationStatus } from '../../common/enums/admin-panel.enums.js';
+import { UserRole } from '../../common/enums/user-role.enum.js';
+import { isUniqueViolation } from '../../common/utils/db-errors.js';
+import { normalizePhoneNumber } from '../../common/validators/is-iranian-phone.validator.js';
+import { ClinicServiceItem } from '../clinics/entities/clinic-service-item.entity.js';
+import { Clinic } from '../clinics/entities/clinic.entity.js';
+import { Payment } from '../payments/entities/payment.entity.js';
+import { Reservation } from '../reservations/entities/reservation.entity.js';
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   User,
-} from '../users/entities/user.entity';
-import { VetProfile } from '../vets/entities/vet-profile.entity';
-import { VetReview } from '../vets/entities/vet-review.entity';
+} from '../users/entities/user.entity.js';
+import { VetProfile } from '../vets/entities/vet-profile.entity.js';
+import { VetReview } from '../vets/entities/vet-review.entity.js';
 import {
   ALL_CLINIC_PERMISSIONS,
   ClinicMemberType,
   DEFAULT_ROLES,
   PERMISSION_GROUPS,
-} from './clinic-panel.constants';
-import type { ClinicContext } from './clinic-panel.guard';
+} from './clinic-panel.constants.js';
+import type { ClinicContext } from './clinic-panel.guard.js';
 import {
   AddExistingMemberDto,
   CreateRoleDto,
   InviteMemberDto,
   UpdateMemberDto,
   UpdateRoleDto,
-} from './dto/team.dto';
-import { ClinicMember } from './entities/clinic-member.entity';
-import { ClinicRole } from './entities/clinic-role.entity';
+} from './dto/team.dto.js';
+import { ClinicMember } from './entities/clinic-member.entity.js';
+import { ClinicRole } from './entities/clinic-role.entity.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

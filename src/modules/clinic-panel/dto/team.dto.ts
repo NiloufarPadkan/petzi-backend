@@ -18,9 +18,9 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import { trim } from '../../../common/utils/transform';
-import { IsIranianPhone } from '../../../common/validators/is-iranian-phone.validator';
-import { ClinicMemberType, ClinicPermission } from '../clinic-panel.constants';
+import { trim } from '../../../common/utils/transform.js';
+import { IsIranianPhone } from '../../../common/validators/is-iranian-phone.validator.js';
+import { ClinicMemberType, ClinicPermission } from '../clinic-panel.constants.js';
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 

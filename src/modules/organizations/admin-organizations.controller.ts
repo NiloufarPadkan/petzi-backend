@@ -23,19 +23,19 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
-import { AdminOnly } from '../../common/decorators/admin-only.decorator';
-import { OrganizationKind } from '../../common/enums/admin-panel.enums';
+import { AdminOnly } from '../../common/decorators/admin-only.decorator.js';
+import { OrganizationKind } from '../../common/enums/admin-panel.enums.js';
 import {
   IMAGE_MAX_BYTES,
   LOGO_MAX_BYTES,
   clinicImageUploadOptions,
   saveClinicImage,
-} from '../clinics/clinic-media';
+} from '../clinics/clinic-media.js';
 import {
   QueryVetReviewsDto,
   ReplyToVetReviewDto,
   SetVetReviewStatusDto,
-} from '../vets/dto/vet-review.dto';
+} from '../vets/dto/vet-review.dto.js';
 import {
   AnimalDto,
   ChangeOrganizationStatusDto,
@@ -47,8 +47,8 @@ import {
   UpdateAnimalDto,
   UpdateOrganizationDto,
   UpdateServiceItemDto,
-} from './dto/organization.dto';
-import { OrganizationsService } from './organizations.service';
+} from './dto/organization.dto.js';
+import { OrganizationsService } from './organizations.service.js';
 
 const FILE_BODY = {
   schema: {

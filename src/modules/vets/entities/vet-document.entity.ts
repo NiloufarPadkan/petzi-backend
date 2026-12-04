@@ -8,8 +8,8 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { ApprovalStatus } from '../../../common/enums/approval-status.enum';
-import { VetProfile } from './vet-profile.entity';
+import { ApprovalStatus } from '../../../common/enums/approval-status.enum.js';
+import { VetProfile } from './vet-profile.entity.js';
 
 @Entity('vet_documents')
 @Index(['vetId'])

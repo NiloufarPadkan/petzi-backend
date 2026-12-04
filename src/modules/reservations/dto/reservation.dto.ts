@@ -12,9 +12,9 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto';
-import { ReservationStatus } from '../../../common/enums/admin-panel.enums';
-import { trim } from '../../../common/utils/transform';
+import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto.js';
+import { ReservationStatus } from '../../../common/enums/admin-panel.enums.js';
+import { trim } from '../../../common/utils/transform.js';
 
 /** Aggregated payment state shown on reservation list/detail (not PaymentStatus enum). */
 export enum ReservationPaymentStatus {

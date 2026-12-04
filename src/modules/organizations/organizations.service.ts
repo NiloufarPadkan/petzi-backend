@@ -7,28 +7,28 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import { DataSource, Repository } from 'typeorm';
-import { Paginated, paginated } from '../../common/dto/pagination-query.dto';
-import { OrganizationKind } from '../../common/enums/admin-panel.enums';
-import { ApprovalStatus } from '../../common/enums/approval-status.enum';
+import { Paginated, paginated } from '../../common/dto/pagination-query.dto.js';
+import { OrganizationKind } from '../../common/enums/admin-panel.enums.js';
+import { ApprovalStatus } from '../../common/enums/approval-status.enum.js';
 import {
   ClinicActivityStatus,
   ClinicVerificationStatus,
-} from '../../common/enums/clinic-enums';
-import { UserRole } from '../../common/enums/user-role.enum';
-import { isUniqueViolation } from '../../common/utils/db-errors';
-import { removeUploadUrls } from '../../common/utils/upload-cleanup';
-import { normalizePhoneNumber } from '../../common/validators/is-iranian-phone.validator';
+} from '../../common/enums/clinic-enums.js';
+import { UserRole } from '../../common/enums/user-role.enum.js';
+import { isUniqueViolation } from '../../common/utils/db-errors.js';
+import { removeUploadUrls } from '../../common/utils/upload-cleanup.js';
+import { normalizePhoneNumber } from '../../common/validators/is-iranian-phone.validator.js';
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   User,
-} from '../users/entities/user.entity';
-import { UsersService } from '../users/users.service';
+} from '../users/entities/user.entity.js';
+import { UsersService } from '../users/users.service.js';
 import {
   QueryVetReviewsDto,
   VetReviewListResponseDto,
   VetReviewResponseDto,
   VetReviewSummaryDto,
-} from '../vets/dto/vet-review.dto';
+} from '../vets/dto/vet-review.dto.js';
 import {
   AnimalDto,
   ChangeOrganizationStatusDto,
@@ -39,8 +39,8 @@ import {
   UpdateAnimalDto,
   UpdateOrganizationDto,
   UpdateServiceItemDto,
-} from './dto/organization.dto';
-import { Organization } from './entities/organization.entity';
+} from './dto/organization.dto.js';
+import { Organization } from './entities/organization.entity.js';
 
 /** In-memory mock reviews for petshop/shelter Admin detail tabs (no DB table yet). */
 interface MockOrgReview {

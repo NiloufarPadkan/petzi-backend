@@ -6,33 +6,33 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, Repository } from 'typeorm';
-import { ApprovalStatus } from '../../common/enums/approval-status.enum';
-import { UserRole } from '../../common/enums/user-role.enum';
-import { VetCollaborationStatus } from '../../common/enums/vet-collaboration-status.enum';
-import { VetStatusLogType } from '../../common/enums/vet-status-log-type.enum';
-import { isUniqueViolation } from '../../common/utils/db-errors';
-import { removeUploadUrls } from '../../common/utils/upload-cleanup';
-import { normalizePhoneNumber } from '../../common/validators/is-iranian-phone.validator';
+import { ApprovalStatus } from '../../common/enums/approval-status.enum.js';
+import { UserRole } from '../../common/enums/user-role.enum.js';
+import { VetCollaborationStatus } from '../../common/enums/vet-collaboration-status.enum.js';
+import { VetStatusLogType } from '../../common/enums/vet-status-log-type.enum.js';
+import { isUniqueViolation } from '../../common/utils/db-errors.js';
+import { removeUploadUrls } from '../../common/utils/upload-cleanup.js';
+import { normalizePhoneNumber } from '../../common/validators/is-iranian-phone.validator.js';
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   User,
-} from '../users/entities/user.entity';
-import { ClinicsService } from '../clinics/clinics.service';
-import { UsersService } from '../users/users.service';
-import { CreateVetDto } from './dto/create-vet.dto';
-import { QueryVetsDto } from './dto/query-vets.dto';
-import { UpdateVetDto } from './dto/update-vet.dto';
+} from '../users/entities/user.entity.js';
+import { ClinicsService } from '../clinics/clinics.service.js';
+import { UsersService } from '../users/users.service.js';
+import { CreateVetDto } from './dto/create-vet.dto.js';
+import { QueryVetsDto } from './dto/query-vets.dto.js';
+import { UpdateVetDto } from './dto/update-vet.dto.js';
 import {
   VetDetailDto,
   VetListItemDto,
   VetListResponseDto,
   VetStatsDto,
   VetStatusLogDto,
-} from './dto/vet-response.dto';
-import { VetClinicService } from './entities/vet-clinic-service.entity';
-import { VetProfile } from './entities/vet-profile.entity';
-import { VetReview } from './entities/vet-review.entity';
-import { VetStatusLog } from './entities/vet-status-log.entity';
+} from './dto/vet-response.dto.js';
+import { VetClinicService } from './entities/vet-clinic-service.entity.js';
+import { VetProfile } from './entities/vet-profile.entity.js';
+import { VetReview } from './entities/vet-review.entity.js';
+import { VetStatusLog } from './entities/vet-status-log.entity.js';
 
 export interface VetStatusChange {
   verificationStatus?: ApprovalStatus;

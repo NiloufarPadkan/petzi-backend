@@ -8,7 +8,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { VetProfile } from './vet-profile.entity';
+import { VetProfile } from './vet-profile.entity.js';
 
 @Entity('vet_services')
 @Index(['vetId'])

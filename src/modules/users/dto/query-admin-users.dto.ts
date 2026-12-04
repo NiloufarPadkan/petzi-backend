@@ -1,8 +1,8 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import { IsEnum, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
-import { SubscriptionPlan } from '../../../common/enums/subscription-plan.enum';
-import { SubscriptionStatus } from '../../../common/enums/subscription-status.enum';
+import { SubscriptionPlan } from '../../../common/enums/subscription-plan.enum.js';
+import { SubscriptionStatus } from '../../../common/enums/subscription-status.enum.js';
 
 const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;

@@ -8,7 +8,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { Clinic } from './clinic.entity';
+import { Clinic } from './clinic.entity.js';
 
 @Entity('clinic_services')
 @Index(['clinicId'])

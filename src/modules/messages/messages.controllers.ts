@@ -21,17 +21,17 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
-import { AdminOnly } from '../../common/decorators/admin-only.decorator';
-import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
-import { JwtAuthGuard } from '../auth/guards/auth.guards';
-import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface';
+import { AdminOnly } from '../../common/decorators/admin-only.decorator.js';
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto.js';
+import { JwtAuthGuard } from '../auth/guards/auth.guards.js';
+import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface.js';
 import {
   QueryConversationsDto,
   QueryMyMessagesDto,
   SendMessageDto,
   StartConversationDto,
-} from './dto/message.dto';
-import { MessagesService } from './messages.service';
+} from './dto/message.dto.js';
+import { MessagesService } from './messages.service.js';
 
 @ApiTags('Admin Messages')
 @AdminOnly()

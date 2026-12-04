@@ -1,26 +1,26 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { ApprovalStatus } from '../../common/enums/approval-status.enum';
+import { ApprovalStatus } from '../../common/enums/approval-status.enum.js';
 import {
   PaymentStatus,
   ReservationStatus,
   TicketStatus,
-} from '../../common/enums/admin-panel.enums';
-import { ClinicVerificationStatus } from '../../common/enums/clinic-enums';
-import { SubscriptionPlan } from '../../common/enums/subscription-plan.enum';
-import { SubscriptionStatus } from '../../common/enums/subscription-status.enum';
-import { UserRole } from '../../common/enums/user-role.enum';
-import { ClinicReview } from '../clinics/entities/clinic-review.entity';
-import { Clinic } from '../clinics/entities/clinic.entity';
-import { Organization } from '../organizations/entities/organization.entity';
-import { Payment } from '../payments/entities/payment.entity';
-import { Pet } from '../pets/entities/pet.entity';
-import { Reservation } from '../reservations/entities/reservation.entity';
-import { Subscription } from '../subscriptions/entities/subscription.entity';
-import { SupportTicket } from '../support/entities/support-ticket.entity';
-import { User } from '../users/entities/user.entity';
-import { VetProfile } from '../vets/entities/vet-profile.entity';
-import { VetReview } from '../vets/entities/vet-review.entity';
+} from '../../common/enums/admin-panel.enums.js';
+import { ClinicVerificationStatus } from '../../common/enums/clinic-enums.js';
+import { SubscriptionPlan } from '../../common/enums/subscription-plan.enum.js';
+import { SubscriptionStatus } from '../../common/enums/subscription-status.enum.js';
+import { UserRole } from '../../common/enums/user-role.enum.js';
+import { ClinicReview } from '../clinics/entities/clinic-review.entity.js';
+import { Clinic } from '../clinics/entities/clinic.entity.js';
+import { Organization } from '../organizations/entities/organization.entity.js';
+import { Payment } from '../payments/entities/payment.entity.js';
+import { Pet } from '../pets/entities/pet.entity.js';
+import { Reservation } from '../reservations/entities/reservation.entity.js';
+import { Subscription } from '../subscriptions/entities/subscription.entity.js';
+import { SupportTicket } from '../support/entities/support-ticket.entity.js';
+import { User } from '../users/entities/user.entity.js';
+import { VetProfile } from '../vets/entities/vet-profile.entity.js';
+import { VetReview } from '../vets/entities/vet-review.entity.js';
 
 export type DashboardPeriod = '7d' | '30d' | '90d' | '1y';
 

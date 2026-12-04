@@ -1,37 +1,37 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
-import { OtpPurpose } from '../../common/enums/otp-purpose.enum';
-import { OneTimeTokenPurpose } from '../../common/enums/one-time-token-purpose.enum';
-import { AuthService } from './auth.service';
-import { OtpService } from '../otp/otp.service';
-import { SmsService } from '../sms/sms.service';
-import { UsersService } from '../users/users.service';
-import { OneTimeTokenService } from './one-time-token.service';
-import { UserRole } from '../../common/enums/user-role.enum';
+import { OtpPurpose } from '../../common/enums/otp-purpose.enum.js';
+import { OneTimeTokenPurpose } from '../../common/enums/one-time-token-purpose.enum.js';
+import { AuthService } from './auth.service.js';
+import { OtpService } from '../otp/otp.service.js';
+import { SmsService } from '../sms/sms.service.js';
+import { UsersService } from '../users/users.service.js';
+import { OneTimeTokenService } from './one-time-token.service.js';
+import { UserRole } from '../../common/enums/user-role.enum.js';
 
 describe('AuthService registration token flow', () => {
   const usersService = {
-    findByPhone: jest.fn(),
-    findByEmail: jest.fn(),
-    create: jest.fn(),
+    findByPhone: vi.fn(),
+    findByEmail: vi.fn(),
+    create: vi.fn(),
     // buildAuthResponse records lastLoginAt.
-    update: jest.fn(),
+    update: vi.fn(),
   };
   const otpService = {
-    verifyOtp: jest.fn(),
-    createOtp: jest.fn(),
-    invalidateActiveOtps: jest.fn(),
+    verifyOtp: vi.fn(),
+    createOtp: vi.fn(),
+    invalidateActiveOtps: vi.fn(),
   };
   const smsService = {
-    sendOtp: jest.fn(),
+    sendOtp: vi.fn(),
   };
   const jwtService = {
-    sign: jest.fn().mockReturnValue('signed-registration-token'),
-    verify: jest.fn(),
+    sign: vi.fn().mockReturnValue('signed-registration-token'),
+    verify: vi.fn(),
   };
   const configService = {
-    get: jest.fn((key: string) => {
+    get: vi.fn((key: string) => {
       const values: Record<string, string | number> = {
         'otp.registrationTokenExpiresInSeconds': 900,
         'otp.expiresInSeconds': 120,
@@ -43,8 +43,8 @@ describe('AuthService registration token flow', () => {
     }),
   };
   const oneTimeTokenService = {
-    issue: jest.fn().mockResolvedValue({ jti: 'jti-1', expiresAt: new Date() }),
-    consume: jest.fn(),
+    issue: vi.fn().mockResolvedValue({ jti: 'jti-1', expiresAt: new Date() }),
+    consume: vi.fn(),
   };
 
   const service = new AuthService(
@@ -57,7 +57,7 @@ describe('AuthService registration token flow', () => {
   );
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     oneTimeTokenService.issue.mockResolvedValue({
       jti: 'jti-1',
       expiresAt: new Date(),
@@ -183,30 +183,29 @@ describe('AuthService admin password reset', () => {
     tokenVersion: 2,
   };
   const usersService = {
-    findByPhone: jest.fn(),
-    findByEmail: jest.fn(),
-    findByUsernameWithPassword: jest.fn(),
-    findById: jest.fn(),
-    update: jest.fn(),
+    findByPhone: vi.fn(),
+    findByEmail: vi.fn(),
+    findByUsernameWithPassword: vi.fn(),
+    findById: vi.fn(),
+    update: vi.fn(),
   };
   const otpService = {
-    verifyOtp: jest.fn(),
-    createOtp: jest.fn(),
-    invalidateActiveOtps: jest.fn(),
+    verifyOtp: vi.fn(),
+    createOtp: vi.fn(),
+    invalidateActiveOtps: vi.fn(),
   };
   const oneTimeTokenService = {
-    issue: jest
-      .fn()
+    issue: vi.fn()
       .mockResolvedValue({ jti: 'reset-jti', expiresAt: new Date() }),
-    consume: jest.fn(),
+    consume: vi.fn(),
   };
   const service = new AuthService(
     usersService as unknown as UsersService,
     otpService as unknown as OtpService,
-    { sendOtp: jest.fn() } as unknown as SmsService,
-    { sign: jest.fn() } as unknown as JwtService,
+    { sendOtp: vi.fn() } as unknown as SmsService,
+    { sign: vi.fn() } as unknown as JwtService,
     {
-      get: jest.fn(
+      get: vi.fn(
         (k: string) =>
           ({
             nodeEnv: 'development',
@@ -218,7 +217,7 @@ describe('AuthService admin password reset', () => {
     oneTimeTokenService as unknown as OneTimeTokenService,
   );
 
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => vi.clearAllMocks());
 
   it('sends no OTP for an unknown identifier but answers the same way', async () => {
     usersService.findByUsernameWithPassword.mockResolvedValue(null);

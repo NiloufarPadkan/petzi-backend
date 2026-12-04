@@ -20,9 +20,11 @@ NestJS backend for **Petzi** — a pet care mobile app with phone-based authenti
 
 ## Prerequisites
 
-- Node.js 20+
+- Node.js 20.19+ (or 22.12+); CLI/generators need 22.22.3+, 24.15+, or 26+
 - PostgreSQL 14+
 - Docker and Docker Compose (optional)
+
+Tooling follows NestJS 12 defaults: ESM (`"type": "module"`), SWC builder, Vitest, and oxlint.
 
 ## Setup
 

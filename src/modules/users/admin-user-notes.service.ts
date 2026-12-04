@@ -1,10 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { UserRole } from '../../common/enums/user-role.enum';
-import { UserNoteResponseDto } from './dto/user-note.dto';
-import { UserNote } from './entities/user-note.entity';
-import { User } from './entities/user.entity';
+import { UserRole } from '../../common/enums/user-role.enum.js';
+import { UserNoteResponseDto } from './dto/user-note.dto.js';
+import { UserNote } from './entities/user-note.entity.js';
+import { User } from './entities/user.entity.js';
 
 @Injectable()
 export class AdminUserNotesService {

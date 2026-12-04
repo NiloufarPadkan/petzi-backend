@@ -4,9 +4,9 @@ import { IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
 import {
   ClinicActivityStatus,
   ClinicVerificationStatus,
-} from '../../../common/enums/clinic-enums';
-import { trim } from '../../../common/utils/transform';
-import { CreateClinicDto } from './create-clinic.dto';
+} from '../../../common/enums/clinic-enums.js';
+import { trim } from '../../../common/utils/transform.js';
+import { CreateClinicDto } from './create-clinic.dto.js';
 
 export class UpdateClinicDto extends PartialType(CreateClinicDto) {
   @ApiPropertyOptional({ enum: ClinicVerificationStatus })

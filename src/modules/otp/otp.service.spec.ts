@@ -1,9 +1,9 @@
 import { ConfigService } from '@nestjs/config';
 import { createHmac } from 'node:crypto';
 import { Repository } from 'typeorm';
-import { OtpPurpose } from '../../common/enums/otp-purpose.enum';
-import { Otp } from './entities/otp.entity';
-import { OtpService } from './otp.service';
+import { OtpPurpose } from '../../common/enums/otp-purpose.enum.js';
+import { Otp } from './entities/otp.entity.js';
+import { OtpService } from './otp.service.js';
 
 describe('OtpService', () => {
   const secret = 'test-secret';
@@ -11,14 +11,14 @@ describe('OtpService', () => {
     createHmac('sha256', secret).update(code).digest('hex');
 
   const createRepository = () => ({
-    findOne: jest.fn(),
-    update: jest.fn(),
-    create: jest.fn((value: Partial<Otp>) => value as Otp),
-    save: jest.fn((value: Otp) => Promise.resolve(value)),
+    findOne: vi.fn(),
+    update: vi.fn(),
+    create: vi.fn((value: Partial<Otp>) => value as Otp),
+    save: vi.fn((value: Otp) => Promise.resolve(value)),
   });
 
   const configService = {
-    get: jest.fn((key: string) => {
+    get: vi.fn((key: string) => {
       const values: Record<string, string | number> = {
         'otp.resendCooldownSeconds': 60,
         'otp.expiresInSeconds': 120,

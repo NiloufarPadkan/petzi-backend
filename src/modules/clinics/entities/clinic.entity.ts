@@ -12,8 +12,8 @@ import {
   ClinicActivityStatus,
   ClinicType,
   ClinicVerificationStatus,
-} from '../../../common/enums/clinic-enums';
-import { User } from '../../users/entities/user.entity';
+} from '../../../common/enums/clinic-enums.js';
+import { User } from '../../users/entities/user.entity.js';
 
 const decimalToNumber = {
   to: (value: number | null) => value,

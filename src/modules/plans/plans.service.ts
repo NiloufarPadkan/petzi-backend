@@ -8,11 +8,11 @@ import { DataSource, In, Repository } from 'typeorm';
 import {
   PaymentPurpose,
   PaymentStatus,
-} from '../../common/enums/admin-panel.enums';
-import { SubscriptionPlan } from '../../common/enums/subscription-plan.enum';
-import { SubscriptionStatus } from '../../common/enums/subscription-status.enum';
-import { Payment } from '../payments/entities/payment.entity';
-import { Subscription } from '../subscriptions/entities/subscription.entity';
+} from '../../common/enums/admin-panel.enums.js';
+import { SubscriptionPlan } from '../../common/enums/subscription-plan.enum.js';
+import { SubscriptionStatus } from '../../common/enums/subscription-status.enum.js';
+import { Payment } from '../payments/entities/payment.entity.js';
+import { Subscription } from '../subscriptions/entities/subscription.entity.js';
 import {
   CreatePlanDto,
   PlanResponseDto,
@@ -20,8 +20,8 @@ import {
   PlanStatsDto,
   QueryPlansDto,
   UpdatePlanDto,
-} from './dto/plan.dto';
-import { PremiumPlan } from './entities/premium-plan.entity';
+} from './dto/plan.dto.js';
+import { PremiumPlan } from './entities/premium-plan.entity.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MONTH_MS = 30 * DAY_MS;

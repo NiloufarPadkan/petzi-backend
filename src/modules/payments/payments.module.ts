@@ -1,18 +1,18 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Clinic } from '../clinics/entities/clinic.entity';
-import { PremiumPlan } from '../plans/entities/premium-plan.entity';
-import { Reservation } from '../reservations/entities/reservation.entity';
-import { SettingsModule } from '../settings/settings.module';
-import { User } from '../users/entities/user.entity';
-import { AdminPaymentsController } from './admin-payments.controller';
-import { Payment } from './entities/payment.entity';
-import { PaymentGatewayService } from './gateways/payment-gateway.service';
-import { MockProvider } from './gateways/mock.provider';
-import { SandboxProvider } from './gateways/sandbox.provider';
-import { ZarinpalProvider } from './gateways/zarinpal.provider';
-import { PaymentsService } from './payments.service';
-import { SandboxPaymentController } from './sandbox-payment.controller';
+import { Clinic } from '../clinics/entities/clinic.entity.js';
+import { PremiumPlan } from '../plans/entities/premium-plan.entity.js';
+import { Reservation } from '../reservations/entities/reservation.entity.js';
+import { SettingsModule } from '../settings/settings.module.js';
+import { User } from '../users/entities/user.entity.js';
+import { AdminPaymentsController } from './admin-payments.controller.js';
+import { Payment } from './entities/payment.entity.js';
+import { PaymentGatewayService } from './gateways/payment-gateway.service.js';
+import { MockProvider } from './gateways/mock.provider.js';
+import { SandboxProvider } from './gateways/sandbox.provider.js';
+import { ZarinpalProvider } from './gateways/zarinpal.provider.js';
+import { PaymentsService } from './payments.service.js';
+import { SandboxPaymentController } from './sandbox-payment.controller.js';
 
 @Module({
   imports: [

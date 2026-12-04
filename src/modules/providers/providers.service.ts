@@ -10,38 +10,38 @@ import {
   Paginated,
   PaginationQueryDto,
   paginated,
-} from '../../common/dto/pagination-query.dto';
-import { ReservationStatus } from '../../common/enums/admin-panel.enums';
-import { ApprovalStatus } from '../../common/enums/approval-status.enum';
+} from '../../common/dto/pagination-query.dto.js';
+import { ReservationStatus } from '../../common/enums/admin-panel.enums.js';
+import { ApprovalStatus } from '../../common/enums/approval-status.enum.js';
 import {
   ClinicActivityStatus,
   ClinicVerificationStatus,
-} from '../../common/enums/clinic-enums';
-import { FavoriteType } from '../../common/enums/owner-app.enums';
-import { VetCollaborationStatus } from '../../common/enums/vet-collaboration-status.enum';
-import { ClinicImage } from '../clinics/entities/clinic-image.entity';
-import { ClinicReview } from '../clinics/entities/clinic-review.entity';
-import { ClinicServiceItem } from '../clinics/entities/clinic-service-item.entity';
-import { Clinic } from '../clinics/entities/clinic.entity';
-import { Reservation } from '../reservations/entities/reservation.entity';
-import { VetClinicService } from '../vets/entities/vet-clinic-service.entity';
-import { VetProfile } from '../vets/entities/vet-profile.entity';
-import { VetReview } from '../vets/entities/vet-review.entity';
+} from '../../common/enums/clinic-enums.js';
+import { FavoriteType } from '../../common/enums/owner-app.enums.js';
+import { VetCollaborationStatus } from '../../common/enums/vet-collaboration-status.enum.js';
+import { ClinicImage } from '../clinics/entities/clinic-image.entity.js';
+import { ClinicReview } from '../clinics/entities/clinic-review.entity.js';
+import { ClinicServiceItem } from '../clinics/entities/clinic-service-item.entity.js';
+import { Clinic } from '../clinics/entities/clinic.entity.js';
+import { Reservation } from '../reservations/entities/reservation.entity.js';
+import { VetClinicService } from '../vets/entities/vet-clinic-service.entity.js';
+import { VetProfile } from '../vets/entities/vet-profile.entity.js';
+import { VetReview } from '../vets/entities/vet-review.entity.js';
 import {
   AvailabilityService,
   DEFAULT_SLOT_MINUTES,
-} from './availability.service';
+} from './availability.service.js';
 import {
   AvailabilityQueryDto,
   FavoriteDto,
   QueryClinicsDto,
   QueryVetsDto,
-} from './dto/providers.dto';
-import { FavoriteProvider } from './entities/favorite.entity';
+} from './dto/providers.dto.js';
+import { FavoriteProvider } from './entities/favorite.entity.js';
 import {
   buildProviderShareUrl,
   ProviderShareKind,
-} from './provider-share-url';
+} from './provider-share-url.js';
 
 // Correlated sub-selects keep list queries to one round trip.
 const VET_RATING_SQL = `(SELECT COALESCE(AVG(rv.rating), 0) FROM vet_reviews rv WHERE rv."vetId" = vet."userId" AND rv.status = 'approved')`;

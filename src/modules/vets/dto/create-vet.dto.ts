@@ -17,10 +17,10 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import { PersonGender } from '../../../common/enums/person-gender.enum';
-import { trim } from '../../../common/utils/transform';
-import { IsIranianPhone } from '../../../common/validators/is-iranian-phone.validator';
-import { NotificationPreferencesDto } from '../../users/dto/update-admin-user.dto';
+import { PersonGender } from '../../../common/enums/person-gender.enum.js';
+import { trim } from '../../../common/utils/transform.js';
+import { IsIranianPhone } from '../../../common/validators/is-iranian-phone.validator.js';
+import { NotificationPreferencesDto } from '../../users/dto/update-admin-user.dto.js';
 
 const trimEach = ({ value }: { value: unknown }) =>
   Array.isArray(value)

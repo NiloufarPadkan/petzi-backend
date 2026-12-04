@@ -4,8 +4,8 @@ import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
-import { join } from 'path';
-import { AppModule } from './app.module';
+import { join } from 'node:path';
+import { AppModule } from './app.module.js';
 
 function setupSwagger(app: NestExpressApplication): void {
   const swaggerConfig = new DocumentBuilder()
@@ -65,18 +65,27 @@ async function bootstrap() {
     }),
   );
 
-  app.useStaticAssets(join(__dirname, '..', 'uploads', 'profile-pictures'), {
-    prefix: '/uploads/profile-pictures',
-  });
-  app.useStaticAssets(join(__dirname, '..', 'uploads', 'support-attachments'), {
-    prefix: '/uploads/support-attachments',
-  });
-  app.useStaticAssets(join(__dirname, '..', 'uploads', 'pet-photos'), {
+  app.useStaticAssets(
+    join(import.meta.dirname, '..', 'uploads', 'profile-pictures'),
+    {
+      prefix: '/uploads/profile-pictures',
+    },
+  );
+  app.useStaticAssets(
+    join(import.meta.dirname, '..', 'uploads', 'support-attachments'),
+    {
+      prefix: '/uploads/support-attachments',
+    },
+  );
+  app.useStaticAssets(join(import.meta.dirname, '..', 'uploads', 'pet-photos'), {
     prefix: '/uploads/pet-photos',
   });
-  app.useStaticAssets(join(__dirname, '..', 'uploads', 'clinic-media'), {
-    prefix: '/uploads/clinic-media',
-  });
+  app.useStaticAssets(
+    join(import.meta.dirname, '..', 'uploads', 'clinic-media'),
+    {
+      prefix: '/uploads/clinic-media',
+    },
+  );
 
   if (swaggerEnabled) {
     setupSwagger(app);

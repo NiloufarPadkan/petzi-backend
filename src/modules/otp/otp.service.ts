@@ -3,8 +3,8 @@ import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { createHmac, randomInt, timingSafeEqual } from 'crypto';
 import { MoreThan, Repository } from 'typeorm';
-import { OtpPurpose } from '../../common/enums/otp-purpose.enum';
-import { Otp } from './entities/otp.entity';
+import { OtpPurpose } from '../../common/enums/otp-purpose.enum.js';
+import { Otp } from './entities/otp.entity.js';
 
 @Injectable()
 export class OtpService {

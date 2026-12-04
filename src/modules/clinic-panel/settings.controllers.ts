@@ -27,26 +27,26 @@ import {
   IMAGE_MAX_BYTES,
   clinicImageUploadOptions,
   saveClinicImage,
-} from '../clinics/clinic-media';
-import { ClinicServicesService } from '../clinics/clinic-services.service';
-import { ClinicWorkingHoursService } from '../clinics/clinic-working-hours.service';
+} from '../clinics/clinic-media.js';
+import { ClinicServicesService } from '../clinics/clinic-services.service.js';
+import { ClinicWorkingHoursService } from '../clinics/clinic-working-hours.service.js';
 import {
   CreateVetClinicServiceDto,
   UpdateVetClinicServiceDto,
-} from '../vets/dto/vet-clinic-service.dto';
-import { SetVetWorkingDayDto } from '../vets/dto/vet-working-hours.dto';
-import { ClinicPermission } from './clinic-panel.constants';
+} from '../vets/dto/vet-clinic-service.dto.js';
+import { SetVetWorkingDayDto } from '../vets/dto/vet-working-hours.dto.js';
+import { ClinicPermission } from './clinic-panel.constants.js';
 import {
   ClinicPanel,
   CurrentClinic,
   RequirePermission,
-} from './clinic-panel.guard';
-import type { ClinicContext } from './clinic-panel.guard';
-import { ClinicProfileService } from './clinic-profile.service';
+} from './clinic-panel.guard.js';
+import type { ClinicContext } from './clinic-panel.guard.js';
+import { ClinicProfileService } from './clinic-profile.service.js';
 import {
   PanelUpdateClinicDto,
   UpdatePanelNotificationsDto,
-} from './dto/profile.dto';
+} from './dto/profile.dto.js';
 
 const FILE_BODY = {
   schema: {

@@ -7,7 +7,7 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { Reservation } from './reservation.entity';
+import { Reservation } from './reservation.entity.js';
 
 /** Timeline entry shown under "reservation history". */
 @Entity('reservation_events')

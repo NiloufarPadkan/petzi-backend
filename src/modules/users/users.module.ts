@@ -1,16 +1,16 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Address } from '../addresses/entities/address.entity';
-import { Pet } from '../pets/entities/pet.entity';
-import { Subscription } from '../subscriptions/entities/subscription.entity';
-import { SubscriptionsModule } from '../subscriptions/subscriptions.module';
-import { AdminUserNotesController } from './admin-user-notes.controller';
-import { AdminUserNotesService } from './admin-user-notes.service';
-import { AdminUsersService } from './admin-users.service';
-import { UserNote } from './entities/user-note.entity';
-import { User } from './entities/user.entity';
-import { UsersController } from './users.controller';
-import { UsersService } from './users.service';
+import { Address } from '../addresses/entities/address.entity.js';
+import { Pet } from '../pets/entities/pet.entity.js';
+import { Subscription } from '../subscriptions/entities/subscription.entity.js';
+import { SubscriptionsModule } from '../subscriptions/subscriptions.module.js';
+import { AdminUserNotesController } from './admin-user-notes.controller.js';
+import { AdminUserNotesService } from './admin-user-notes.service.js';
+import { AdminUsersService } from './admin-users.service.js';
+import { UserNote } from './entities/user-note.entity.js';
+import { User } from './entities/user.entity.js';
+import { UsersController } from './users.controller.js';
+import { UsersService } from './users.service.js';
 
 @Module({
   imports: [

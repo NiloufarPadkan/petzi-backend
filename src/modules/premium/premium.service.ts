@@ -11,16 +11,16 @@ import {
   PaymentMethod,
   PaymentPurpose,
   PaymentStatus,
-} from '../../common/enums/admin-panel.enums';
-import { NotificationType } from '../../common/enums/owner-app.enums';
-import { SubscriptionPlan } from '../../common/enums/subscription-plan.enum';
-import { SubscriptionStatus } from '../../common/enums/subscription-status.enum';
-import { NotificationsService } from '../notifications/notifications.service';
-import { Payment } from '../payments/entities/payment.entity';
-import { PaymentGatewayService } from '../payments/gateways/payment-gateway.service';
-import { PremiumPlan } from '../plans/entities/premium-plan.entity';
-import { Subscription } from '../subscriptions/entities/subscription.entity';
-import { CheckoutDto } from './dto/premium.dto';
+} from '../../common/enums/admin-panel.enums.js';
+import { NotificationType } from '../../common/enums/owner-app.enums.js';
+import { SubscriptionPlan } from '../../common/enums/subscription-plan.enum.js';
+import { SubscriptionStatus } from '../../common/enums/subscription-status.enum.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
+import { Payment } from '../payments/entities/payment.entity.js';
+import { PaymentGatewayService } from '../payments/gateways/payment-gateway.service.js';
+import { PremiumPlan } from '../plans/entities/premium-plan.entity.js';
+import { Subscription } from '../subscriptions/entities/subscription.entity.js';
+import { CheckoutDto } from './dto/premium.dto.js';
 
 const DAY_MS = 86_400_000;
 

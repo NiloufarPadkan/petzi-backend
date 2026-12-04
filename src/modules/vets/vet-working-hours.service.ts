@@ -5,13 +5,13 @@ import {
   DAYS_IN_WEEK,
   toWorkingDayResponse,
   toWorkingHourColumns,
-} from '../../common/utils/working-hours';
+} from '../../common/utils/working-hours.js';
 import {
   SetVetWorkingDayDto,
   VetWorkingDayResponseDto,
-} from './dto/vet-working-hours.dto';
-import { VetWorkingHour } from './entities/vet-working-hour.entity';
-import { VetsService } from './vets.service';
+} from './dto/vet-working-hours.dto.js';
+import { VetWorkingHour } from './entities/vet-working-hour.entity.js';
+import { VetsService } from './vets.service.js';
 
 @Injectable()
 export class VetWorkingHoursService {

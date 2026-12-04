@@ -12,13 +12,13 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto';
+import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto.js';
 import {
   PaymentMethod,
   PaymentPurpose,
   PaymentStatus,
-} from '../../../common/enums/admin-panel.enums';
-import { trim } from '../../../common/utils/transform';
+} from '../../../common/enums/admin-panel.enums.js';
+import { trim } from '../../../common/utils/transform.js';
 
 export class CreatePaymentDto {
   @ApiPropertyOptional({ description: 'Payer (user) UUID' })

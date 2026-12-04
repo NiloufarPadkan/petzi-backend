@@ -11,14 +11,14 @@ import {
   Post,
 } from '@nestjs/common';
 import { ApiNoContentResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { ClinicPermission } from './clinic-panel.constants';
+import { ClinicPermission } from './clinic-panel.constants.js';
 import {
   ClinicPanel,
   CurrentClinic,
   RequirePermission,
-} from './clinic-panel.guard';
-import type { ClinicContext } from './clinic-panel.guard';
-import { ClinicTeamService } from './clinic-team.service';
+} from './clinic-panel.guard.js';
+import type { ClinicContext } from './clinic-panel.guard.js';
+import { ClinicTeamService } from './clinic-team.service.js';
 import {
   AddExistingMemberDto,
   CreateRoleDto,
@@ -26,7 +26,7 @@ import {
   RoleMemberDto,
   UpdateMemberDto,
   UpdateRoleDto,
-} from './dto/team.dto';
+} from './dto/team.dto.js';
 
 @ApiTags('Clinic Team')
 @ClinicPanel()

@@ -7,8 +7,8 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { FavoriteType } from '../../../common/enums/owner-app.enums';
-import { User } from '../../users/entities/user.entity';
+import { FavoriteType } from '../../../common/enums/owner-app.enums.js';
+import { User } from '../../users/entities/user.entity.js';
 
 /** A vet or clinic a pet owner saved. Provider ids are users.id values. */
 @Entity('favorite_providers')

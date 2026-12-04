@@ -35,28 +35,28 @@ import {
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
-import { Roles } from '../../common/decorators/roles.decorator';
-import { ApprovalStatus } from '../../common/enums/approval-status.enum';
-import { UserRole } from '../../common/enums/user-role.enum';
-import { VetCollaborationStatus } from '../../common/enums/vet-collaboration-status.enum';
-import { RolesGuard } from '../../common/guards/roles.guard';
-import { hasExpectedFileSignature } from '../../common/utils/file-signature';
-import { JwtAuthGuard } from '../auth/guards/auth.guards';
-import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface';
-import { CreateVetDto } from './dto/create-vet.dto';
-import { QueryVetsDto } from './dto/query-vets.dto';
-import { UpdateVetDto } from './dto/update-vet.dto';
+import { Roles } from '../../common/decorators/roles.decorator.js';
+import { ApprovalStatus } from '../../common/enums/approval-status.enum.js';
+import { UserRole } from '../../common/enums/user-role.enum.js';
+import { VetCollaborationStatus } from '../../common/enums/vet-collaboration-status.enum.js';
+import { RolesGuard } from '../../common/guards/roles.guard.js';
+import { hasExpectedFileSignature } from '../../common/utils/file-signature.js';
+import { JwtAuthGuard } from '../auth/guards/auth.guards.js';
+import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface.js';
+import { CreateVetDto } from './dto/create-vet.dto.js';
+import { QueryVetsDto } from './dto/query-vets.dto.js';
+import { UpdateVetDto } from './dto/update-vet.dto.js';
 import {
   ChangeCollaborationStatusDto,
   ChangeVerificationStatusDto,
   SuspendVetDto,
-} from './dto/vet-status.dto';
+} from './dto/vet-status.dto.js';
 import {
   VetDetailDto,
   VetListResponseDto,
   VetStatusLogDto,
-} from './dto/vet-response.dto';
-import { VetsService } from './vets.service';
+} from './dto/vet-response.dto.js';
+import { VetsService } from './vets.service.js';
 
 const PROFILE_MIME_EXTENSIONS: Record<string, string> = {
   'image/jpeg': '.jpg',

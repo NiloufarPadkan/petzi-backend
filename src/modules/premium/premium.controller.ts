@@ -15,10 +15,10 @@ import { ConfigService } from '@nestjs/config';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
-import { JwtAuthGuard } from '../auth/guards/auth.guards';
-import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface';
-import { CancelSubscriptionDto, CheckoutDto } from './dto/premium.dto';
-import { PremiumService } from './premium.service';
+import { JwtAuthGuard } from '../auth/guards/auth.guards.js';
+import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface.js';
+import { CancelSubscriptionDto, CheckoutDto } from './dto/premium.dto.js';
+import { PremiumService } from './premium.service.js';
 
 @ApiTags('Premium')
 @Controller('premium')

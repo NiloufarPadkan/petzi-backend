@@ -10,7 +10,7 @@ import type {
   GatewayVerifyInput,
   GatewayVerifyResult,
   PaymentGatewayProvider,
-} from './gateway.types';
+} from './gateway.types.js';
 
 const TIMEOUT_MS = 15_000;
 const RIAL_PER_TOMAN = 10;

@@ -5,23 +5,23 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { ReservationStatus } from '../../common/enums/admin-panel.enums';
+import { ReservationStatus } from '../../common/enums/admin-panel.enums.js';
 import {
   TEHRAN_TIME_ZONE,
   tehranDayRange,
   tehranToday,
-} from '../../common/utils/tehran-time';
-import { RescheduleReservationDto } from '../reservations/dto/reservation.dto';
-import { Reservation } from '../reservations/entities/reservation.entity';
-import { ReservationsService } from '../reservations/reservations.service';
-import type { ClinicContext } from './clinic-panel.guard';
+} from '../../common/utils/tehran-time.js';
+import { RescheduleReservationDto } from '../reservations/dto/reservation.dto.js';
+import { Reservation } from '../reservations/entities/reservation.entity.js';
+import { ReservationsService } from '../reservations/reservations.service.js';
+import type { ClinicContext } from './clinic-panel.guard.js';
 import {
   CalendarQueryDto,
   PanelCreateReservationDto,
   PanelQueryReservationsDto,
   PanelUpdateReservationDto,
-} from './dto/panel-reservations.dto';
-import { ClinicMember } from './entities/clinic-member.entity';
+} from './dto/panel-reservations.dto.js';
+import { ClinicMember } from './entities/clinic-member.entity.js';
 
 const MAX_CALENDAR_DAYS = 62;
 

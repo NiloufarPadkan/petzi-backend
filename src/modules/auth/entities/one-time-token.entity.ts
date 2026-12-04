@@ -5,7 +5,7 @@ import {
   Index,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { OneTimeTokenPurpose } from '../../../common/enums/one-time-token-purpose.enum';
+import { OneTimeTokenPurpose } from '../../../common/enums/one-time-token-purpose.enum.js';
 
 @Entity('one_time_tokens')
 @Index(['jti'], { unique: true })

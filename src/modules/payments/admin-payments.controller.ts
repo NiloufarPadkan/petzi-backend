@@ -15,15 +15,15 @@ import {
 import { ApiNoContentResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import ExcelJS from 'exceljs';
-import { AdminOnly } from '../../common/decorators/admin-only.decorator';
+import { AdminOnly } from '../../common/decorators/admin-only.decorator.js';
 import {
   CreatePaymentDto,
   PaymentStatsQueryDto,
   QueryPaymentsDto,
   RefundPaymentDto,
   UpdatePaymentDto,
-} from './dto/payment.dto';
-import { PaymentsService } from './payments.service';
+} from './dto/payment.dto.js';
+import { PaymentsService } from './payments.service.js';
 
 @ApiTags('Admin Payments')
 @AdminOnly()

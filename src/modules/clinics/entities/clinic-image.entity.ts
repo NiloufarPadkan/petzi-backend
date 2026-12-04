@@ -7,8 +7,8 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { ClinicImageCategory } from '../../../common/enums/clinic-enums';
-import { Clinic } from './clinic.entity';
+import { ClinicImageCategory } from '../../../common/enums/clinic-enums.js';
+import { Clinic } from './clinic.entity.js';
 
 @Entity('clinic_images')
 @Index(['clinicId', 'category'])

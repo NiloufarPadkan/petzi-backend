@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
+import { AppController } from './app.controller.js';
+import { AppService } from './app.service.js';
 import { DataSource } from 'typeorm';
 
 describe('AppController', () => {
@@ -13,7 +13,7 @@ describe('AppController', () => {
         AppService,
         {
           provide: DataSource,
-          useValue: { query: jest.fn().mockResolvedValue([{ '?column?': 1 }]) },
+          useValue: { query: vi.fn().mockResolvedValue([{ '?column?': 1 }]) },
         },
       ],
     }).compile();

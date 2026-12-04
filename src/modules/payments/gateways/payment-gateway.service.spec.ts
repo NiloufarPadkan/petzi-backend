@@ -3,9 +3,9 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { SettingsService } from '../../settings/settings.service';
-import type { PaymentGatewayProvider } from './gateway.types';
-import { PaymentGatewayService } from './payment-gateway.service';
+import type { SettingsService } from '../../settings/settings.service.js';
+import type { PaymentGatewayProvider } from './gateway.types.js';
+import { PaymentGatewayService } from './payment-gateway.service.js';
 
 const input = {
   paymentId: 'p1',
@@ -17,14 +17,14 @@ const input = {
 function fakeProvider(code: string): PaymentGatewayProvider {
   return {
     code,
-    initiate: jest.fn().mockResolvedValue({ authority: `${code}-A`, redirectUrl: `https://${code}.test` }),
-    verify: jest.fn().mockResolvedValue({ success: true }),
+    initiate: vi.fn().mockResolvedValue({ authority: `${code}-A`, redirectUrl: `https://${code}.test` }),
+    verify: vi.fn().mockResolvedValue({ success: true }),
   };
 }
 
 function service(nodeEnv: string, gateways: unknown[] = []) {
   const settings = {
-    getRawGroup: jest.fn().mockResolvedValue({ gateways, sandboxMode: true }),
+    getRawGroup: vi.fn().mockResolvedValue({ gateways, sandboxMode: true }),
   } as unknown as SettingsService;
   const config = { get: () => nodeEnv } as unknown as ConfigService;
   return new PaymentGatewayService(

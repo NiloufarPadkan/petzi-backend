@@ -2,7 +2,7 @@ import { Controller, Get, ParseUUIDPipe, Query, Res } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
-import { ReservationPaymentsService } from './reservation-payments.service';
+import { ReservationPaymentsService } from './reservation-payments.service.js';
 
 /** Gateway return URL. Public: the payer's browser arrives without a token. */
 @ApiTags('My Reservations')

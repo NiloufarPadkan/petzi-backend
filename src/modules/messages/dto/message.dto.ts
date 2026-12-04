@@ -10,9 +10,9 @@ import {
   IsUUID,
   MaxLength,
 } from 'class-validator';
-import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto';
-import { UserRole } from '../../../common/enums/user-role.enum';
-import { toBoolean, trim } from '../../../common/utils/transform';
+import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto.js';
+import { UserRole } from '../../../common/enums/user-role.enum.js';
+import { toBoolean, trim } from '../../../common/utils/transform.js';
 
 export class SendMessageDto {
   @ApiProperty({ example: 'سلام، چطور می‌توانم کمک کنم؟' })

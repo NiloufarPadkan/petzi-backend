@@ -1,9 +1,9 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiOperation, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { IsIn, IsOptional } from 'class-validator';
-import { AdminOnly } from '../../common/decorators/admin-only.decorator';
-import { DashboardService } from './dashboard.service';
-import type { DashboardPeriod } from './dashboard.service';
+import { AdminOnly } from '../../common/decorators/admin-only.decorator.js';
+import { DashboardService } from './dashboard.service.js';
+import type { DashboardPeriod } from './dashboard.service.js';
 
 class DashboardQueryDto {
   @ApiPropertyOptional({ enum: ['7d', '30d', '90d', '1y'], default: '30d' })

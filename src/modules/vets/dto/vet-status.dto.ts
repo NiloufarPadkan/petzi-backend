@@ -1,9 +1,9 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
-import { ApprovalStatus } from '../../../common/enums/approval-status.enum';
-import { VetCollaborationStatus } from '../../../common/enums/vet-collaboration-status.enum';
-import { trim } from '../../../common/utils/transform';
+import { ApprovalStatus } from '../../../common/enums/approval-status.enum.js';
+import { VetCollaborationStatus } from '../../../common/enums/vet-collaboration-status.enum.js';
+import { trim } from '../../../common/utils/transform.js';
 
 export class ChangeVerificationStatusDto {
   @ApiProperty({ enum: ApprovalStatus })

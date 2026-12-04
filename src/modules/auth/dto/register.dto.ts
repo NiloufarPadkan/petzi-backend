@@ -6,8 +6,8 @@ import {
   IsString,
   MaxLength,
 } from 'class-validator';
-import { IsIranianPhone } from '../../../common/validators/is-iranian-phone.validator';
-import { IsStrongPassword } from '../../../common/validators/is-strong-password.validator';
+import { IsIranianPhone } from '../../../common/validators/is-iranian-phone.validator.js';
+import { IsStrongPassword } from '../../../common/validators/is-strong-password.validator.js';
 
 export class RegisterDto {
   @ApiProperty({ example: '09123456789' })

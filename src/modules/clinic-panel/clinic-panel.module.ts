@@ -1,44 +1,44 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AuthModule } from '../auth/auth.module';
-import { ClinicsModule } from '../clinics/clinics.module';
-import { ClinicServiceItem } from '../clinics/entities/clinic-service-item.entity';
-import { Clinic } from '../clinics/entities/clinic.entity';
-import { Pet } from '../pets/entities/pet.entity';
-import { Reservation } from '../reservations/entities/reservation.entity';
-import { ReservationsModule } from '../reservations/reservations.module';
-import { User } from '../users/entities/user.entity';
-import { UsersModule } from '../users/users.module';
-import { VetProfile } from '../vets/entities/vet-profile.entity';
+import { AuthModule } from '../auth/auth.module.js';
+import { ClinicsModule } from '../clinics/clinics.module.js';
+import { ClinicServiceItem } from '../clinics/entities/clinic-service-item.entity.js';
+import { Clinic } from '../clinics/entities/clinic.entity.js';
+import { Pet } from '../pets/entities/pet.entity.js';
+import { Reservation } from '../reservations/entities/reservation.entity.js';
+import { ReservationsModule } from '../reservations/reservations.module.js';
+import { User } from '../users/entities/user.entity.js';
+import { UsersModule } from '../users/users.module.js';
+import { VetProfile } from '../vets/entities/vet-profile.entity.js';
 import {
   ClinicPatientsController,
   ClinicReservationsController,
-} from './care.controllers';
-import { ClinicAnalyticsService } from './clinic-analytics.service';
-import { ClinicPanelGuard } from './clinic-panel.guard';
-import { ClinicPatientsService } from './clinic-patients.service';
-import { ClinicProfileService } from './clinic-profile.service';
-import { ClinicRegistrationService } from './clinic-registration.service';
-import { ClinicReservationsService } from './clinic-reservations.service';
-import { ClinicTeamService } from './clinic-team.service';
-import { ClinicMember } from './entities/clinic-member.entity';
-import { ClinicPatient } from './entities/clinic-patient.entity';
-import { ClinicRole } from './entities/clinic-role.entity';
-import { PatientRecord } from './entities/patient-record.entity';
+} from './care.controllers.js';
+import { ClinicAnalyticsService } from './clinic-analytics.service.js';
+import { ClinicPanelGuard } from './clinic-panel.guard.js';
+import { ClinicPatientsService } from './clinic-patients.service.js';
+import { ClinicProfileService } from './clinic-profile.service.js';
+import { ClinicRegistrationService } from './clinic-registration.service.js';
+import { ClinicReservationsService } from './clinic-reservations.service.js';
+import { ClinicTeamService } from './clinic-team.service.js';
+import { ClinicMember } from './entities/clinic-member.entity.js';
+import { ClinicPatient } from './entities/clinic-patient.entity.js';
+import { ClinicRole } from './entities/clinic-role.entity.js';
+import { PatientRecord } from './entities/patient-record.entity.js';
 import {
   ClinicDashboardController,
   ClinicRegistrationController,
   ClinicReportsController,
-} from './insights.controllers';
+} from './insights.controllers.js';
 import {
   ClinicProfileController,
   ClinicServicesController,
   ClinicWorkingHoursController,
-} from './settings.controllers';
+} from './settings.controllers.js';
 import {
   ClinicRolesController,
   ClinicTeamController,
-} from './team.controllers';
+} from './team.controllers.js';
 
 @Module({
   imports: [

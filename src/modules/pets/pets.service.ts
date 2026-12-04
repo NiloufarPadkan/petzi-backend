@@ -7,20 +7,20 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, MoreThanOrEqual, Repository } from 'typeorm';
-import { ReservationStatus } from '../../common/enums/admin-panel.enums';
-import { PetStatus } from '../../common/enums/pet-status.enum';
-import { ApproximateAge } from '../../common/enums/approximate-age.enum';
-import { PetType } from '../../common/enums/pet-type.enum';
-import { UserRole } from '../../common/enums/user-role.enum';
-import { decodeMultipartFilename } from '../../common/utils/multipart-filename';
-import { removeUploadUrls } from '../../common/utils/upload-cleanup';
-import { Reservation } from '../reservations/entities/reservation.entity';
-import { User } from '../users/entities/user.entity';
-import { AddVaccineDto } from './dto/add-vaccine.dto';
-import { UpdatePetDto, validateAgeFields } from './dto/update-pet.dto';
-import { Pet } from './entities/pet.entity';
-import { PetVaccine } from './entities/pet-vaccine.entity';
-import { PetDocument } from './entities/pet-document.entity';
+import { ReservationStatus } from '../../common/enums/admin-panel.enums.js';
+import { PetStatus } from '../../common/enums/pet-status.enum.js';
+import { ApproximateAge } from '../../common/enums/approximate-age.enum.js';
+import { PetType } from '../../common/enums/pet-type.enum.js';
+import { UserRole } from '../../common/enums/user-role.enum.js';
+import { decodeMultipartFilename } from '../../common/utils/multipart-filename.js';
+import { removeUploadUrls } from '../../common/utils/upload-cleanup.js';
+import { Reservation } from '../reservations/entities/reservation.entity.js';
+import { User } from '../users/entities/user.entity.js';
+import { AddVaccineDto } from './dto/add-vaccine.dto.js';
+import { UpdatePetDto, validateAgeFields } from './dto/update-pet.dto.js';
+import { Pet } from './entities/pet.entity.js';
+import { PetVaccine } from './entities/pet-vaccine.entity.js';
+import { PetDocument } from './entities/pet-document.entity.js';
 
 const APPROXIMATE_AGE_LABELS: Record<ApproximateAge, string> = {
   [ApproximateAge.LESS_THAN_6_MONTHS]: 'کمتر از ۶ ماه',

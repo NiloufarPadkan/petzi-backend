@@ -1,17 +1,17 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { PetDocument } from '../pets/entities/pet-document.entity';
-import { PetVaccine } from '../pets/entities/pet-vaccine.entity';
-import { Pet } from '../pets/entities/pet.entity';
-import { Reservation } from '../reservations/entities/reservation.entity';
+import { PetDocument } from '../pets/entities/pet-document.entity.js';
+import { PetVaccine } from '../pets/entities/pet-vaccine.entity.js';
+import { Pet } from '../pets/entities/pet.entity.js';
+import { Reservation } from '../reservations/entities/reservation.entity.js';
 import {
   PetEvent,
   PetMedication,
   PetSurgery,
   PetWeight,
-} from './entities/pet-health.entities';
-import { PetHealthController } from './pet-health.controller';
-import { PetHealthService } from './pet-health.service';
+} from './entities/pet-health.entities.js';
+import { PetHealthController } from './pet-health.controller.js';
+import { PetHealthService } from './pet-health.service.js';
 
 @Module({
   imports: [

@@ -6,21 +6,21 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { QueryFailedError, Repository } from 'typeorm';
-import { UserRole } from '../../common/enums/user-role.enum';
-import { SubscriptionPlan } from '../../common/enums/subscription-plan.enum';
-import { SubscriptionStatus } from '../../common/enums/subscription-status.enum';
-import { normalizePhoneNumber } from '../../common/validators/is-iranian-phone.validator';
-import { removeUploadUrls } from '../../common/utils/upload-cleanup';
-import { Address } from '../addresses/entities/address.entity';
-import { Pet } from '../pets/entities/pet.entity';
-import { Subscription } from '../subscriptions/entities/subscription.entity';
-import { SubscriptionsService } from '../subscriptions/subscriptions.service';
-import { AdminUserResponseDto } from './dto/admin-user-response.dto';
-import { CreateAdminUserDto } from './dto/create-admin-user.dto';
-import { QueryAdminUsersDto } from './dto/query-admin-users.dto';
-import { UpdateAdminUserDto } from './dto/update-admin-user.dto';
-import { DEFAULT_NOTIFICATION_PREFERENCES, User } from './entities/user.entity';
-import { UsersService } from './users.service';
+import { UserRole } from '../../common/enums/user-role.enum.js';
+import { SubscriptionPlan } from '../../common/enums/subscription-plan.enum.js';
+import { SubscriptionStatus } from '../../common/enums/subscription-status.enum.js';
+import { normalizePhoneNumber } from '../../common/validators/is-iranian-phone.validator.js';
+import { removeUploadUrls } from '../../common/utils/upload-cleanup.js';
+import { Address } from '../addresses/entities/address.entity.js';
+import { Pet } from '../pets/entities/pet.entity.js';
+import { Subscription } from '../subscriptions/entities/subscription.entity.js';
+import { SubscriptionsService } from '../subscriptions/subscriptions.service.js';
+import { AdminUserResponseDto } from './dto/admin-user-response.dto.js';
+import { CreateAdminUserDto } from './dto/create-admin-user.dto.js';
+import { QueryAdminUsersDto } from './dto/query-admin-users.dto.js';
+import { UpdateAdminUserDto } from './dto/update-admin-user.dto.js';
+import { DEFAULT_NOTIFICATION_PREFERENCES, User } from './entities/user.entity.js';
+import { UsersService } from './users.service.js';
 
 @Injectable()
 export class AdminUsersService {

@@ -17,13 +17,13 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto';
+import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto.js';
 import {
   ClinicActivityStatus,
   ClinicVerificationStatus,
-} from '../../../common/enums/clinic-enums';
-import { trim } from '../../../common/utils/transform';
-import { IsIranianPhone } from '../../../common/validators/is-iranian-phone.validator';
+} from '../../../common/enums/clinic-enums.js';
+import { trim } from '../../../common/utils/transform.js';
+import { IsIranianPhone } from '../../../common/validators/is-iranian-phone.validator.js';
 
 const LANDLINE_PATTERN = /^[0-9+\-\s]{5,20}$/;
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;

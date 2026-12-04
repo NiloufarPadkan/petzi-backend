@@ -1,19 +1,19 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { ClinicLogType } from '../../common/enums/clinic-enums';
+import { ClinicLogType } from '../../common/enums/clinic-enums.js';
 import {
   DAYS_IN_WEEK,
   WEEKDAY_NAMES,
   toWorkingDayResponse,
   toWorkingHourColumns,
-} from '../../common/utils/working-hours';
+} from '../../common/utils/working-hours.js';
 import {
   SetVetWorkingDayDto,
   VetWorkingDayResponseDto,
-} from '../vets/dto/vet-working-hours.dto';
-import { ClinicWorkingHour } from './entities/clinic-working-hour.entity';
-import { ClinicsService } from './clinics.service';
+} from '../vets/dto/vet-working-hours.dto.js';
+import { ClinicWorkingHour } from './entities/clinic-working-hour.entity.js';
+import { ClinicsService } from './clinics.service.js';
 
 @Injectable()
 export class ClinicWorkingHoursService {

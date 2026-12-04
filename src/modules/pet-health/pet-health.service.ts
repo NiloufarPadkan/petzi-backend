@@ -5,14 +5,14 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { LessThan, Repository } from 'typeorm';
-import { SurgeryStatus } from '../../common/enums/owner-app.enums';
-import { decodeMultipartFilename } from '../../common/utils/multipart-filename';
-import { addDays, tehranToday } from '../../common/utils/tehran-time';
-import { removeUploadUrls } from '../../common/utils/upload-cleanup';
-import { PetDocument } from '../pets/entities/pet-document.entity';
-import { PetVaccine } from '../pets/entities/pet-vaccine.entity';
-import { Pet } from '../pets/entities/pet.entity';
-import { Reservation } from '../reservations/entities/reservation.entity';
+import { SurgeryStatus } from '../../common/enums/owner-app.enums.js';
+import { decodeMultipartFilename } from '../../common/utils/multipart-filename.js';
+import { addDays, tehranToday } from '../../common/utils/tehran-time.js';
+import { removeUploadUrls } from '../../common/utils/upload-cleanup.js';
+import { PetDocument } from '../pets/entities/pet-document.entity.js';
+import { PetVaccine } from '../pets/entities/pet-vaccine.entity.js';
+import { Pet } from '../pets/entities/pet.entity.js';
+import { Reservation } from '../reservations/entities/reservation.entity.js';
 import {
   CreateEventDto,
   CreateMedicationDto,
@@ -24,13 +24,13 @@ import {
   UpdateSurgeryDto,
   UpdateVaccineDto,
   WeightsQueryDto,
-} from './dto/pet-health.dto';
+} from './dto/pet-health.dto.js';
 import {
   PetEvent,
   PetMedication,
   PetSurgery,
   PetWeight,
-} from './entities/pet-health.entities';
+} from './entities/pet-health.entities.js';
 
 export type TimelineKind =
   | 'reservation'

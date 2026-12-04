@@ -4,8 +4,8 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { SettingsGroup } from '../../../common/enums/admin-panel.enums';
-import { SettingsService } from '../../settings/settings.service';
+import { SettingsGroup } from '../../../common/enums/admin-panel.enums.js';
+import { SettingsService } from '../../settings/settings.service.js';
 import type {
   GatewayInitiateInput,
   GatewayInitiateResult,
@@ -13,10 +13,10 @@ import type {
   GatewayVerifyInput,
   GatewayVerifyResult,
   PaymentGatewayProvider,
-} from './gateway.types';
-import { MockProvider } from './mock.provider';
-import { SandboxProvider } from './sandbox.provider';
-import { ZarinpalProvider } from './zarinpal.provider';
+} from './gateway.types.js';
+import { MockProvider } from './mock.provider.js';
+import { SandboxProvider } from './sandbox.provider.js';
+import { ZarinpalProvider } from './zarinpal.provider.js';
 
 /** Gateways that only exist for development and tests. */
 const DEV_ONLY_GATEWAYS = new Set(['sandbox', 'mock']);

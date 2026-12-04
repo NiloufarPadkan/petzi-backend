@@ -8,9 +8,9 @@ import {
   IsString,
   MaxLength,
 } from 'class-validator';
-import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto';
-import { DevicePlatform } from '../../../common/enums/owner-app.enums';
-import { toBoolean } from '../../../common/utils/transform';
+import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto.js';
+import { DevicePlatform } from '../../../common/enums/owner-app.enums.js';
+import { toBoolean } from '../../../common/utils/transform.js';
 
 export class QueryNotificationsDto extends PaginationQueryDto {
   @ApiPropertyOptional({ description: 'Only unread notifications' })

@@ -1,55 +1,55 @@
 import 'dotenv/config';
 import { join } from 'node:path';
 import { DataSource } from 'typeorm';
-import { User } from '../modules/users/entities/user.entity';
-import { Otp } from '../modules/otp/entities/otp.entity';
-import { Pet } from '../modules/pets/entities/pet.entity';
-import { PetVaccine } from '../modules/pets/entities/pet-vaccine.entity';
-import { PetDocument } from '../modules/pets/entities/pet-document.entity';
-import { Address } from '../modules/addresses/entities/address.entity';
-import { Subscription } from '../modules/subscriptions/entities/subscription.entity';
-import { UserNote } from '../modules/users/entities/user-note.entity';
-import { VetProfile } from '../modules/vets/entities/vet-profile.entity';
-import { VetDocument } from '../modules/vets/entities/vet-document.entity';
-import { VetClinicService } from '../modules/vets/entities/vet-clinic-service.entity';
-import { VetWorkingHour } from '../modules/vets/entities/vet-working-hour.entity';
-import { VetReview } from '../modules/vets/entities/vet-review.entity';
-import { VetStatusLog } from '../modules/vets/entities/vet-status-log.entity';
-import { Clinic } from '../modules/clinics/entities/clinic.entity';
-import { ClinicServiceItem } from '../modules/clinics/entities/clinic-service-item.entity';
-import { ClinicWorkingHour } from '../modules/clinics/entities/clinic-working-hour.entity';
-import { ClinicImage } from '../modules/clinics/entities/clinic-image.entity';
-import { ClinicReview } from '../modules/clinics/entities/clinic-review.entity';
-import { ClinicLog } from '../modules/clinics/entities/clinic-log.entity';
-import { OneTimeToken } from '../modules/auth/entities/one-time-token.entity';
-import { PremiumPlan } from '../modules/plans/entities/premium-plan.entity';
-import { SystemSetting } from '../modules/settings/entities/system-setting.entity';
-import { SupportTicket } from '../modules/support/entities/support-ticket.entity';
-import { FaqItem } from '../modules/support/entities/faq-item.entity';
-import { Conversation } from '../modules/messages/entities/conversation.entity';
-import { ChatMessage } from '../modules/messages/entities/chat-message.entity';
-import { Reservation } from '../modules/reservations/entities/reservation.entity';
-import { ReservationNote } from '../modules/reservations/entities/reservation-note.entity';
-import { ReservationEvent } from '../modules/reservations/entities/reservation-event.entity';
-import { Payment } from '../modules/payments/entities/payment.entity';
-import { Organization } from '../modules/organizations/entities/organization.entity';
-import { ClinicRole } from '../modules/clinic-panel/entities/clinic-role.entity';
-import { ClinicMember } from '../modules/clinic-panel/entities/clinic-member.entity';
-import { ClinicPatient } from '../modules/clinic-panel/entities/clinic-patient.entity';
-import { PatientRecord } from '../modules/clinic-panel/entities/patient-record.entity';
-import { FavoriteProvider } from '../modules/providers/entities/favorite.entity';
+import { User } from '../modules/users/entities/user.entity.js';
+import { Otp } from '../modules/otp/entities/otp.entity.js';
+import { Pet } from '../modules/pets/entities/pet.entity.js';
+import { PetVaccine } from '../modules/pets/entities/pet-vaccine.entity.js';
+import { PetDocument } from '../modules/pets/entities/pet-document.entity.js';
+import { Address } from '../modules/addresses/entities/address.entity.js';
+import { Subscription } from '../modules/subscriptions/entities/subscription.entity.js';
+import { UserNote } from '../modules/users/entities/user-note.entity.js';
+import { VetProfile } from '../modules/vets/entities/vet-profile.entity.js';
+import { VetDocument } from '../modules/vets/entities/vet-document.entity.js';
+import { VetClinicService } from '../modules/vets/entities/vet-clinic-service.entity.js';
+import { VetWorkingHour } from '../modules/vets/entities/vet-working-hour.entity.js';
+import { VetReview } from '../modules/vets/entities/vet-review.entity.js';
+import { VetStatusLog } from '../modules/vets/entities/vet-status-log.entity.js';
+import { Clinic } from '../modules/clinics/entities/clinic.entity.js';
+import { ClinicServiceItem } from '../modules/clinics/entities/clinic-service-item.entity.js';
+import { ClinicWorkingHour } from '../modules/clinics/entities/clinic-working-hour.entity.js';
+import { ClinicImage } from '../modules/clinics/entities/clinic-image.entity.js';
+import { ClinicReview } from '../modules/clinics/entities/clinic-review.entity.js';
+import { ClinicLog } from '../modules/clinics/entities/clinic-log.entity.js';
+import { OneTimeToken } from '../modules/auth/entities/one-time-token.entity.js';
+import { PremiumPlan } from '../modules/plans/entities/premium-plan.entity.js';
+import { SystemSetting } from '../modules/settings/entities/system-setting.entity.js';
+import { SupportTicket } from '../modules/support/entities/support-ticket.entity.js';
+import { FaqItem } from '../modules/support/entities/faq-item.entity.js';
+import { Conversation } from '../modules/messages/entities/conversation.entity.js';
+import { ChatMessage } from '../modules/messages/entities/chat-message.entity.js';
+import { Reservation } from '../modules/reservations/entities/reservation.entity.js';
+import { ReservationNote } from '../modules/reservations/entities/reservation-note.entity.js';
+import { ReservationEvent } from '../modules/reservations/entities/reservation-event.entity.js';
+import { Payment } from '../modules/payments/entities/payment.entity.js';
+import { Organization } from '../modules/organizations/entities/organization.entity.js';
+import { ClinicRole } from '../modules/clinic-panel/entities/clinic-role.entity.js';
+import { ClinicMember } from '../modules/clinic-panel/entities/clinic-member.entity.js';
+import { ClinicPatient } from '../modules/clinic-panel/entities/clinic-patient.entity.js';
+import { PatientRecord } from '../modules/clinic-panel/entities/patient-record.entity.js';
+import { FavoriteProvider } from '../modules/providers/entities/favorite.entity.js';
 import {
   PetWeight,
   PetEvent,
   PetMedication,
   PetSurgery,
-} from '../modules/pet-health/entities/pet-health.entities';
+} from '../modules/pet-health/entities/pet-health.entities.js';
 import {
   Notification,
   DeviceToken,
-} from '../modules/notifications/entities/notification.entities';
+} from '../modules/notifications/entities/notification.entities.js';
 
-const migrationsExtension = __filename.endsWith('.ts') ? 'ts' : 'js';
+const migrationsExtension = import.meta.filename.endsWith('.ts') ? 'ts' : 'js';
 
 export const AppDataSource = new DataSource({
   type: 'postgres',
@@ -103,6 +103,8 @@ export const AppDataSource = new DataSource({
     Notification,
     DeviceToken,
   ],
-  migrations: [join(__dirname, '..', 'migrations', `*.${migrationsExtension}`)],
+  migrations: [
+    join(import.meta.dirname, '..', 'migrations', `*.${migrationsExtension}`),
+  ],
   synchronize: false,
 });

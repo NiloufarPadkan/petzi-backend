@@ -11,8 +11,8 @@ import {
 import {
   PetEventType,
   SurgeryStatus,
-} from '../../../common/enums/owner-app.enums';
-import { Pet } from '../../pets/entities/pet.entity';
+} from '../../../common/enums/owner-app.enums.js';
+import { Pet } from '../../pets/entities/pet.entity.js';
 
 @Entity('pet_weights')
 @Index(['petId', 'measuredAt'])

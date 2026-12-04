@@ -7,8 +7,8 @@ import {
   Matches,
   MaxLength,
 } from 'class-validator';
-import { trim } from '../../../common/utils/transform';
-import { IsStrongPassword } from '../../../common/validators/is-strong-password.validator';
+import { trim } from '../../../common/utils/transform.js';
+import { IsStrongPassword } from '../../../common/validators/is-strong-password.validator.js';
 
 export class AdminForgotPasswordDto {
   @ApiProperty({

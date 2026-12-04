@@ -1,14 +1,14 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { SettingsModule } from '../settings/settings.module';
-import { FaqItem } from './entities/faq-item.entity';
-import { SupportTicket } from './entities/support-ticket.entity';
+import { SettingsModule } from '../settings/settings.module.js';
+import { FaqItem } from './entities/faq-item.entity.js';
+import { SupportTicket } from './entities/support-ticket.entity.js';
 import {
   AdminFaqController,
   AdminTicketsController,
   PublicSupportController,
-} from './support.controllers';
-import { SupportService } from './support.service';
+} from './support.controllers.js';
+import { SupportService } from './support.service.js';
 
 @Module({
   imports: [TypeOrmModule.forFeature([SupportTicket, FaqItem]), SettingsModule],

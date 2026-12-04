@@ -7,7 +7,7 @@ import {
   Unique,
   UpdateDateColumn,
 } from 'typeorm';
-import { Clinic } from './clinic.entity';
+import { Clinic } from './clinic.entity.js';
 
 /** `dayOfWeek` follows the Iranian week: 0 = Saturday … 6 = Friday. */
 @Entity('clinic_working_hours')

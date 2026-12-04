@@ -1,12 +1,12 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { ClinicImageCategory } from '../../common/enums/clinic-enums';
-import { removeUploadUrls } from '../../common/utils/upload-cleanup';
-import { ClinicImageResponseDto } from './dto/clinic-response.dto';
-import { UpdateClinicImageDto } from './dto/clinic-image.dto';
-import { ClinicImage } from './entities/clinic-image.entity';
-import { ClinicsService } from './clinics.service';
+import { ClinicImageCategory } from '../../common/enums/clinic-enums.js';
+import { removeUploadUrls } from '../../common/utils/upload-cleanup.js';
+import { ClinicImageResponseDto } from './dto/clinic-response.dto.js';
+import { UpdateClinicImageDto } from './dto/clinic-image.dto.js';
+import { ClinicImage } from './entities/clinic-image.entity.js';
+import { ClinicsService } from './clinics.service.js';
 
 @Injectable()
 export class ClinicImagesService {

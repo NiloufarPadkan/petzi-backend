@@ -1,18 +1,18 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Between, In, Repository } from 'typeorm';
-import { ReservationStatus } from '../../common/enums/admin-panel.enums';
+import { ReservationStatus } from '../../common/enums/admin-panel.enums.js';
 import {
   addDays,
   tehranDayRange,
   tehranToday,
-} from '../../common/utils/tehran-time';
-import { ClinicMember } from '../clinic-panel/entities/clinic-member.entity';
-import { ClinicWorkingHour } from '../clinics/entities/clinic-working-hour.entity';
-import { Clinic } from '../clinics/entities/clinic.entity';
-import { Reservation } from '../reservations/entities/reservation.entity';
-import { VetProfile } from '../vets/entities/vet-profile.entity';
-import { VetWorkingHour } from '../vets/entities/vet-working-hour.entity';
+} from '../../common/utils/tehran-time.js';
+import { ClinicMember } from '../clinic-panel/entities/clinic-member.entity.js';
+import { ClinicWorkingHour } from '../clinics/entities/clinic-working-hour.entity.js';
+import { Clinic } from '../clinics/entities/clinic.entity.js';
+import { Reservation } from '../reservations/entities/reservation.entity.js';
+import { VetProfile } from '../vets/entities/vet-profile.entity.js';
+import { VetWorkingHour } from '../vets/entities/vet-working-hour.entity.js';
 
 export const DEFAULT_SLOT_MINUTES = 30;
 const DEFAULT_CUTOFF_HOURS = 1;

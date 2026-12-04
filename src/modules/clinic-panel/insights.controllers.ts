@@ -3,17 +3,17 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import ExcelJS from 'exceljs';
 import type { Response } from 'express';
-import { ClinicAnalyticsService } from './clinic-analytics.service';
-import { ClinicPermission } from './clinic-panel.constants';
+import { ClinicAnalyticsService } from './clinic-analytics.service.js';
+import { ClinicPermission } from './clinic-panel.constants.js';
 import {
   ClinicPanel,
   CurrentClinic,
   RequirePermission,
-} from './clinic-panel.guard';
-import type { ClinicContext } from './clinic-panel.guard';
-import { ClinicRegistrationService } from './clinic-registration.service';
-import { RegisterClinicDto } from './dto/registration.dto';
-import { DashboardQueryDto, ReportRangeDto } from './dto/reports.dto';
+} from './clinic-panel.guard.js';
+import type { ClinicContext } from './clinic-panel.guard.js';
+import { ClinicRegistrationService } from './clinic-registration.service.js';
+import { RegisterClinicDto } from './dto/registration.dto.js';
+import { DashboardQueryDto, ReportRangeDto } from './dto/reports.dto.js';
 
 const STATUS_LABELS: Record<string, string> = {
   pending: 'در انتظار پرداخت',

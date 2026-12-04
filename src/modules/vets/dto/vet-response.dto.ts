@@ -1,9 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { ApprovalStatus } from '../../../common/enums/approval-status.enum';
-import { PersonGender } from '../../../common/enums/person-gender.enum';
-import { VetCollaborationStatus } from '../../../common/enums/vet-collaboration-status.enum';
-import { VetStatusLogType } from '../../../common/enums/vet-status-log-type.enum';
-import { NotificationPreferencesDto } from '../../users/dto/update-admin-user.dto';
+import { ApprovalStatus } from '../../../common/enums/approval-status.enum.js';
+import { PersonGender } from '../../../common/enums/person-gender.enum.js';
+import { VetCollaborationStatus } from '../../../common/enums/vet-collaboration-status.enum.js';
+import { VetStatusLogType } from '../../../common/enums/vet-status-log-type.enum.js';
+import { NotificationPreferencesDto } from '../../users/dto/update-admin-user.dto.js';
 
 export class VetListItemDto {
   @ApiProperty() id: string;

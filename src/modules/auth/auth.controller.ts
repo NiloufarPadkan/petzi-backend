@@ -29,25 +29,25 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { memoryStorage } from 'multer';
-import { hasExpectedFileSignature } from '../../common/utils/file-signature';
-import { imageUploadOptions, saveImage } from '../../common/utils/image-upload';
-import { removeUploadUrls } from '../../common/utils/upload-cleanup';
-import { AuthService } from './auth.service';
-import { RegisterDto } from './dto/register.dto';
-import { SendOtpDto, VerifyOtpDto } from './dto/phone-otp.dto';
-import { TwoFactorLoginDto, TwoFactorPasswordDto } from './dto/two-factor.dto';
-import { UpdateProfileDto } from './dto/update-profile.dto';
-import { ChangePasswordDto } from './dto/change-password.dto';
-import { DeleteAccountDto } from './dto/delete-account.dto';
-import { GoogleExchangeDto } from './dto/google-exchange.dto';
+import { hasExpectedFileSignature } from '../../common/utils/file-signature.js';
+import { imageUploadOptions, saveImage } from '../../common/utils/image-upload.js';
+import { removeUploadUrls } from '../../common/utils/upload-cleanup.js';
+import { AuthService } from './auth.service.js';
+import { RegisterDto } from './dto/register.dto.js';
+import { SendOtpDto, VerifyOtpDto } from './dto/phone-otp.dto.js';
+import { TwoFactorLoginDto, TwoFactorPasswordDto } from './dto/two-factor.dto.js';
+import { UpdateProfileDto } from './dto/update-profile.dto.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
+import { DeleteAccountDto } from './dto/delete-account.dto.js';
+import { GoogleExchangeDto } from './dto/google-exchange.dto.js';
 import {
   AdminForgotPasswordDto,
   AdminForgotPasswordVerifyDto,
   AdminResetPasswordDto,
-} from './dto/admin-password-reset.dto';
-import { AdminLoginDto } from './dto/admin-login.dto';
-import { GoogleAuthGuard, JwtAuthGuard } from './guards/auth.guards';
-import type { AuthenticatedRequest } from './interfaces/auth.interface';
+} from './dto/admin-password-reset.dto.js';
+import { AdminLoginDto } from './dto/admin-login.dto.js';
+import { GoogleAuthGuard, JwtAuthGuard } from './guards/auth.guards.js';
+import type { AuthenticatedRequest } from './interfaces/auth.interface.js';
 
 const PROFILE_MIME_EXTENSIONS: Record<string, string> = {
   'image/jpeg': '.jpg',

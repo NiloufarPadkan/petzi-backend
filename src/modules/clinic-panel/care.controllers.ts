@@ -22,40 +22,40 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
-import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto.js';
 import {
   IMAGE_MAX_BYTES,
   clinicImageUploadOptions,
   saveClinicImage,
-} from '../clinics/clinic-media';
+} from '../clinics/clinic-media.js';
 import {
   CancelReservationDto,
   ChangeReservationStatusDto,
   RescheduleReservationDto,
   ReservationNoteDto,
-} from '../reservations/dto/reservation.dto';
-import { ClinicPatientsService } from './clinic-patients.service';
-import { ClinicPermission } from './clinic-panel.constants';
+} from '../reservations/dto/reservation.dto.js';
+import { ClinicPatientsService } from './clinic-patients.service.js';
+import { ClinicPermission } from './clinic-panel.constants.js';
 import {
   ClinicPanel,
   CurrentClinic,
   RequirePermission,
-} from './clinic-panel.guard';
-import type { ClinicContext } from './clinic-panel.guard';
-import { ClinicReservationsService } from './clinic-reservations.service';
+} from './clinic-panel.guard.js';
+import type { ClinicContext } from './clinic-panel.guard.js';
+import { ClinicReservationsService } from './clinic-reservations.service.js';
 import {
   CalendarQueryDto,
   PanelCreateReservationDto,
   PanelQueryReservationsDto,
   PanelUpdateReservationDto,
-} from './dto/panel-reservations.dto';
+} from './dto/panel-reservations.dto.js';
 import {
   AddPatientDto,
   CreateRecordDto,
   QueryPatientsDto,
   UpdatePatientDto,
   UpdateRecordDto,
-} from './dto/patients.dto';
+} from './dto/patients.dto.js';
 
 const FILE_BODY = {
   schema: {

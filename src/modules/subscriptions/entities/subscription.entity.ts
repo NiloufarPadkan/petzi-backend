@@ -8,9 +8,9 @@ import {
   JoinColumn,
   Index,
 } from 'typeorm';
-import { SubscriptionPlan } from '../../../common/enums/subscription-plan.enum';
-import { SubscriptionStatus } from '../../../common/enums/subscription-status.enum';
-import { User } from '../../users/entities/user.entity';
+import { SubscriptionPlan } from '../../../common/enums/subscription-plan.enum.js';
+import { SubscriptionStatus } from '../../../common/enums/subscription-status.enum.js';
+import { User } from '../../users/entities/user.entity.js';
 
 @Entity('subscriptions')
 @Index(['userId'])

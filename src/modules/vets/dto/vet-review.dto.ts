@@ -10,8 +10,8 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { ApprovalStatus } from '../../../common/enums/approval-status.enum';
-import { trim } from '../../../common/utils/transform';
+import { ApprovalStatus } from '../../../common/enums/approval-status.enum.js';
+import { trim } from '../../../common/utils/transform.js';
 
 export class QueryVetReviewsDto {
   @ApiPropertyOptional({ enum: ApprovalStatus })

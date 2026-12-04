@@ -7,8 +7,8 @@ import {
   IsString,
   MaxLength,
 } from 'class-validator';
-import { ClinicImageCategory } from '../../../common/enums/clinic-enums';
-import { trim } from '../../../common/utils/transform';
+import { ClinicImageCategory } from '../../../common/enums/clinic-enums.js';
+import { trim } from '../../../common/utils/transform.js';
 
 export class UploadClinicImageDto {
   @ApiProperty({ example: 'ورودی اصلی و لابی کلینیک' })

@@ -1,25 +1,25 @@
 import { ConflictException, HttpException, Injectable } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { DataSource } from 'typeorm';
-import { ClinicLogType } from '../../common/enums/clinic-enums';
-import { UserRole } from '../../common/enums/user-role.enum';
-import { isUniqueViolation } from '../../common/utils/db-errors';
-import { normalizePhoneNumber } from '../../common/validators/is-iranian-phone.validator';
-import { AuthService } from '../auth/auth.service';
-import { ClinicLog } from '../clinics/entities/clinic-log.entity';
-import { Clinic } from '../clinics/entities/clinic.entity';
+import { ClinicLogType } from '../../common/enums/clinic-enums.js';
+import { UserRole } from '../../common/enums/user-role.enum.js';
+import { isUniqueViolation } from '../../common/utils/db-errors.js';
+import { normalizePhoneNumber } from '../../common/validators/is-iranian-phone.validator.js';
+import { AuthService } from '../auth/auth.service.js';
+import { ClinicLog } from '../clinics/entities/clinic-log.entity.js';
+import { Clinic } from '../clinics/entities/clinic.entity.js';
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   User,
-} from '../users/entities/user.entity';
-import { UsersService } from '../users/users.service';
-import { ClinicTeamService } from './clinic-team.service';
+} from '../users/entities/user.entity.js';
+import { UsersService } from '../users/users.service.js';
+import { ClinicTeamService } from './clinic-team.service.js';
 import {
   ALL_CLINIC_PERMISSIONS,
   DEFAULT_PANEL_NOTIFICATIONS,
-} from './clinic-panel.constants';
-import type { ClinicContext } from './clinic-panel.guard';
-import { RegisterClinicDto } from './dto/registration.dto';
+} from './clinic-panel.constants.js';
+import type { ClinicContext } from './clinic-panel.guard.js';
+import { RegisterClinicDto } from './dto/registration.dto.js';
 
 @Injectable()
 export class ClinicRegistrationService {

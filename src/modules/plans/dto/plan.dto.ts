@@ -14,7 +14,7 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import { toBoolean, trim } from '../../../common/utils/transform';
+import { toBoolean, trim } from '../../../common/utils/transform.js';
 
 export class PlanPeriodDto {
   @ApiProperty({ example: 3, description: 'Billing period in months' })

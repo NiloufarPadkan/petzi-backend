@@ -5,8 +5,8 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Paginated, paginated } from '../../common/dto/pagination-query.dto';
-import { TicketStatus } from '../../common/enums/admin-panel.enums';
+import { Paginated, paginated } from '../../common/dto/pagination-query.dto.js';
+import { TicketStatus } from '../../common/enums/admin-panel.enums.js';
 import {
   CreateFaqDto,
   CreateTicketDto,
@@ -14,14 +14,14 @@ import {
   QueryTicketsDto,
   UpdateFaqDto,
   UpdateTicketDto,
-} from './dto/support.dto';
-import { FaqItem } from './entities/faq-item.entity';
-import { removeUploadUrls } from '../../common/utils/upload-cleanup';
+} from './dto/support.dto.js';
+import { FaqItem } from './entities/faq-item.entity.js';
+import { removeUploadUrls } from '../../common/utils/upload-cleanup.js';
 import {
   SupportTicket,
   TicketAttachment,
-} from './entities/support-ticket.entity';
-import { MAX_TICKET_ATTACHMENTS } from './support.constants';
+} from './entities/support-ticket.entity.js';
+import { MAX_TICKET_ATTACHMENTS } from './support.constants.js';
 
 export interface TicketView {
   id: string;

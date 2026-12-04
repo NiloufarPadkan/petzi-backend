@@ -1,13 +1,13 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { User } from '../users/entities/user.entity';
-import { ChatMessage } from './entities/chat-message.entity';
-import { Conversation } from './entities/conversation.entity';
+import { User } from '../users/entities/user.entity.js';
+import { ChatMessage } from './entities/chat-message.entity.js';
+import { Conversation } from './entities/conversation.entity.js';
 import {
   AdminMessagesController,
   UserMessagesController,
-} from './messages.controllers';
-import { MessagesService } from './messages.service';
+} from './messages.controllers.js';
+import { MessagesService } from './messages.service.js';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Conversation, ChatMessage, User])],

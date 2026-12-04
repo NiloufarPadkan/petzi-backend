@@ -19,17 +19,17 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
-import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
-import { FavoriteType } from '../../common/enums/owner-app.enums';
-import { JwtAuthGuard } from '../auth/guards/auth.guards';
-import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface';
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto.js';
+import { FavoriteType } from '../../common/enums/owner-app.enums.js';
+import { JwtAuthGuard } from '../auth/guards/auth.guards.js';
+import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface.js';
 import {
   AvailabilityQueryDto,
   FavoriteDto,
   QueryClinicsDto,
   QueryVetsDto,
-} from './dto/providers.dto';
-import { ProvidersService } from './providers.service';
+} from './dto/providers.dto.js';
+import { ProvidersService } from './providers.service.js';
 
 @ApiTags('Providers')
 @ApiBearerAuth('JWT')

@@ -13,10 +13,10 @@ import {
   IsString,
   IsUUID,
 } from 'class-validator';
-import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto';
-import { ReservationStatus } from '../../../common/enums/admin-panel.enums';
-import { trim } from '../../../common/utils/transform';
-import { CreateReservationDto } from '../../reservations/dto/reservation.dto';
+import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto.js';
+import { ReservationStatus } from '../../../common/enums/admin-panel.enums.js';
+import { trim } from '../../../common/utils/transform.js';
+import { CreateReservationDto } from '../../reservations/dto/reservation.dto.js';
 
 export class PanelQueryReservationsDto extends PaginationQueryDto {
   @ApiPropertyOptional({ enum: ['all', 'today'], default: 'all' })

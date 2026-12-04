@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { User } from '../users/entities/user.entity';
-import { DeviceToken, Notification } from './entities/notification.entities';
-import { NotificationsController } from './notifications.controller';
-import { NotificationsService } from './notifications.service';
-import { RemindersService } from './reminders.service';
+import { User } from '../users/entities/user.entity.js';
+import { DeviceToken, Notification } from './entities/notification.entities.js';
+import { NotificationsController } from './notifications.controller.js';
+import { NotificationsService } from './notifications.service.js';
+import { RemindersService } from './reminders.service.js';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Notification, DeviceToken, User])],

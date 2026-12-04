@@ -11,7 +11,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { stripHtmlTags } from '../../../common/utils/sanitize';
+import { stripHtmlTags } from '../../../common/utils/sanitize.js';
 
 const trimAndStrip = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? stripHtmlTags(value).trim() : value;

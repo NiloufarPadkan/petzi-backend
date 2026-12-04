@@ -7,7 +7,7 @@ import {
   JoinColumn,
   Index,
 } from 'typeorm';
-import { Pet } from './pet.entity';
+import { Pet } from './pet.entity.js';
 
 @Entity('pet_documents')
 @Index(['petId'])

@@ -2,8 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import { Repository } from 'typeorm';
-import { OneTimeTokenPurpose } from '../../common/enums/one-time-token-purpose.enum';
-import { OneTimeToken } from './entities/one-time-token.entity';
+import { OneTimeTokenPurpose } from '../../common/enums/one-time-token-purpose.enum.js';
+import { OneTimeToken } from './entities/one-time-token.entity.js';
 
 @Injectable()
 export class OneTimeTokenService {

@@ -28,23 +28,23 @@ import {
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
-import { Roles } from '../../common/decorators/roles.decorator';
-import { ClinicImageCategory } from '../../common/enums/clinic-enums';
-import { UserRole } from '../../common/enums/user-role.enum';
-import { RolesGuard } from '../../common/guards/roles.guard';
-import { JwtAuthGuard } from '../auth/guards/auth.guards';
+import { Roles } from '../../common/decorators/roles.decorator.js';
+import { ClinicImageCategory } from '../../common/enums/clinic-enums.js';
+import { UserRole } from '../../common/enums/user-role.enum.js';
+import { RolesGuard } from '../../common/guards/roles.guard.js';
+import { JwtAuthGuard } from '../auth/guards/auth.guards.js';
 import {
   IMAGE_MAX_BYTES,
   clinicImageUploadOptions,
   saveClinicImage,
-} from './clinic-media';
-import { ClinicImagesService } from './clinic-images.service';
+} from './clinic-media.js';
+import { ClinicImagesService } from './clinic-images.service.js';
 import {
   UpdateClinicImageDto,
   UploadClinicImageDto,
-} from './dto/clinic-image.dto';
-import { ClinicImageResponseDto } from './dto/clinic-response.dto';
-import { ClinicsService } from './clinics.service';
+} from './dto/clinic-image.dto.js';
+import { ClinicImageResponseDto } from './dto/clinic-response.dto.js';
+import { ClinicsService } from './clinics.service.js';
 
 @ApiTags('Admin Clinics')
 @ApiBearerAuth('JWT')

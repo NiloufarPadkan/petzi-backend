@@ -1,16 +1,16 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
-import { ApprovalStatus } from '../../common/enums/approval-status.enum';
-import { decodeMultipartFilename } from '../../common/utils/multipart-filename';
-import { removeUploadUrls } from '../../common/utils/upload-cleanup';
+import { ApprovalStatus } from '../../common/enums/approval-status.enum.js';
+import { decodeMultipartFilename } from '../../common/utils/multipart-filename.js';
+import { removeUploadUrls } from '../../common/utils/upload-cleanup.js';
 import {
   RejectVetDocumentsDto,
   SetVetDocumentStatusDto,
   VetDocumentResponseDto,
-} from './dto/vet-document.dto';
-import { VetDocument } from './entities/vet-document.entity';
-import { VetsService } from './vets.service';
+} from './dto/vet-document.dto.js';
+import { VetDocument } from './entities/vet-document.entity.js';
+import { VetsService } from './vets.service.js';
 
 @Injectable()
 export class VetDocumentsService {

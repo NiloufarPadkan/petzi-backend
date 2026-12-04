@@ -1,4 +1,4 @@
-import { SettingsGroup } from '../../common/enums/admin-panel.enums';
+import { SettingsGroup } from '../../common/enums/admin-panel.enums.js';
 
 export type SettingType = 'boolean' | 'string' | 'number' | 'array';
 

@@ -3,7 +3,7 @@ import {
   SetVetWorkingDayDto,
   ShiftDto,
   VetWorkingDayResponseDto,
-} from '../../modules/vets/dto/vet-working-hours.dto';
+} from '../../modules/vets/dto/vet-working-hours.dto.js';
 
 /** The weekly-schedule columns shared by vet and clinic working-hour rows. */
 export interface WorkingHourColumns {

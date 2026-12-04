@@ -2,10 +2,10 @@ import { ConflictException } from '@nestjs/common';
 import {
   PaymentStatus,
   ReservationStatus,
-} from '../../common/enums/admin-panel.enums';
-import type { Payment } from '../payments/entities/payment.entity';
-import type { Reservation } from '../reservations/entities/reservation.entity';
-import { ReservationPaymentsService } from './reservation-payments.service';
+} from '../../common/enums/admin-panel.enums.js';
+import type { Payment } from '../payments/entities/payment.entity.js';
+import type { Reservation } from '../reservations/entities/reservation.entity.js';
+import { ReservationPaymentsService } from './reservation-payments.service.js';
 
 const minutesAgo = (n: number) => new Date(Date.now() - n * 60_000);
 const reservation = (overrides: Partial<Reservation> = {}) =>
@@ -24,11 +24,11 @@ const payment = (status: PaymentStatus, createdAt: Date) =>
 function service(payments: Payment[], found?: Reservation) {
   const paymentsRepository = {
     // The service asks for newest first.
-    find: jest.fn().mockResolvedValue(
+    find: vi.fn().mockResolvedValue(
       [...payments].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()),
     ),
   };
-  const reservationsRepository = { findOne: jest.fn().mockResolvedValue(found) };
+  const reservationsRepository = { findOne: vi.fn().mockResolvedValue(found) };
   return new ReservationPaymentsService(
     paymentsRepository as never,
     reservationsRepository as never,

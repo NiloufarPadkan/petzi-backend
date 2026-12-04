@@ -17,11 +17,11 @@ import {
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
-import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto';
-import { PetGender } from '../../../common/enums/pet-gender.enum';
-import { PetType } from '../../../common/enums/pet-type.enum';
-import { trim } from '../../../common/utils/transform';
-import { IsIranianPhone } from '../../../common/validators/is-iranian-phone.validator';
+import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto.js';
+import { PetGender } from '../../../common/enums/pet-gender.enum.js';
+import { PetType } from '../../../common/enums/pet-type.enum.js';
+import { trim } from '../../../common/utils/transform.js';
+import { IsIranianPhone } from '../../../common/validators/is-iranian-phone.validator.js';
 
 export class QueryPatientsDto extends PaginationQueryDto {
   @ApiPropertyOptional({ description: 'Pet name, owner name/phone, microchip' })

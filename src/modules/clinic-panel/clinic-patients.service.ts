@@ -10,31 +10,31 @@ import {
   Paginated,
   PaginationQueryDto,
   paginated,
-} from '../../common/dto/pagination-query.dto';
-import { ReservationStatus } from '../../common/enums/admin-panel.enums';
-import { PetStatus } from '../../common/enums/pet-status.enum';
-import { UserRole } from '../../common/enums/user-role.enum';
-import { isUniqueViolation } from '../../common/utils/db-errors';
-import { removeUploadUrls } from '../../common/utils/upload-cleanup';
-import { normalizePhoneNumber } from '../../common/validators/is-iranian-phone.validator';
-import { Pet } from '../pets/entities/pet.entity';
-import { Reservation } from '../reservations/entities/reservation.entity';
+} from '../../common/dto/pagination-query.dto.js';
+import { ReservationStatus } from '../../common/enums/admin-panel.enums.js';
+import { PetStatus } from '../../common/enums/pet-status.enum.js';
+import { UserRole } from '../../common/enums/user-role.enum.js';
+import { isUniqueViolation } from '../../common/utils/db-errors.js';
+import { removeUploadUrls } from '../../common/utils/upload-cleanup.js';
+import { normalizePhoneNumber } from '../../common/validators/is-iranian-phone.validator.js';
+import { Pet } from '../pets/entities/pet.entity.js';
+import { Reservation } from '../reservations/entities/reservation.entity.js';
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   User,
-} from '../users/entities/user.entity';
-import { MAX_RECORD_IMAGES } from './clinic-panel.constants';
-import type { ClinicContext } from './clinic-panel.guard';
+} from '../users/entities/user.entity.js';
+import { MAX_RECORD_IMAGES } from './clinic-panel.constants.js';
+import type { ClinicContext } from './clinic-panel.guard.js';
 import {
   AddPatientDto,
   CreateRecordDto,
   QueryPatientsDto,
   UpdatePatientDto,
   UpdateRecordDto,
-} from './dto/patients.dto';
-import { ClinicMember } from './entities/clinic-member.entity';
-import { ClinicPatient } from './entities/clinic-patient.entity';
-import { PatientRecord } from './entities/patient-record.entity';
+} from './dto/patients.dto.js';
+import { ClinicMember } from './entities/clinic-member.entity.js';
+import { ClinicPatient } from './entities/clinic-patient.entity.js';
+import { PatientRecord } from './entities/patient-record.entity.js';
 
 const VISIT_STATUSES = [
   ReservationStatus.PENDING,

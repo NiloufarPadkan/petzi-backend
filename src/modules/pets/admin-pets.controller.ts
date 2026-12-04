@@ -28,19 +28,19 @@ import {
 import { createReadStream } from 'node:fs';
 import { access } from 'node:fs/promises';
 import { join } from 'node:path';
-import { Roles } from '../../common/decorators/roles.decorator';
-import { PetStatus } from '../../common/enums/pet-status.enum';
-import { UserRole } from '../../common/enums/user-role.enum';
-import { RolesGuard } from '../../common/guards/roles.guard';
-import { decodeMultipartFilename } from '../../common/utils/multipart-filename';
-import { JwtAuthGuard } from '../auth/guards/auth.guards';
-import { CreatePetDto, UpdatePetDto } from './dto/update-pet.dto';
+import { Roles } from '../../common/decorators/roles.decorator.js';
+import { PetStatus } from '../../common/enums/pet-status.enum.js';
+import { UserRole } from '../../common/enums/user-role.enum.js';
+import { RolesGuard } from '../../common/guards/roles.guard.js';
+import { decodeMultipartFilename } from '../../common/utils/multipart-filename.js';
+import { JwtAuthGuard } from '../auth/guards/auth.guards.js';
+import { CreatePetDto, UpdatePetDto } from './dto/update-pet.dto.js';
 import {
   PetDeleteResponseDto,
   PetResponseDto,
   PetUpdateResponseDto,
-} from './dto/pet-response.dto';
-import { PetsService } from './pets.service';
+} from './dto/pet-response.dto.js';
+import { PetsService } from './pets.service.js';
 
 @ApiTags('Admin Pets')
 @ApiBearerAuth('JWT')

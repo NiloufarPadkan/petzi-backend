@@ -1,13 +1,13 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Reservation } from '../reservations/entities/reservation.entity';
-import { User } from '../users/entities/user.entity';
-import { Pet } from './entities/pet.entity';
-import { PetVaccine } from './entities/pet-vaccine.entity';
-import { PetDocument } from './entities/pet-document.entity';
-import { AdminPetsController } from './admin-pets.controller';
-import { PetsController } from './pets.controller';
-import { PetsService } from './pets.service';
+import { Reservation } from '../reservations/entities/reservation.entity.js';
+import { User } from '../users/entities/user.entity.js';
+import { Pet } from './entities/pet.entity.js';
+import { PetVaccine } from './entities/pet-vaccine.entity.js';
+import { PetDocument } from './entities/pet-document.entity.js';
+import { AdminPetsController } from './admin-pets.controller.js';
+import { PetsController } from './pets.controller.js';
+import { PetsService } from './pets.service.js';
 
 @Module({
   imports: [

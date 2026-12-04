@@ -1,19 +1,19 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, Repository } from 'typeorm';
-import { Paginated, paginated } from '../../common/dto/pagination-query.dto';
-import { NotificationType } from '../../common/enums/owner-app.enums';
+import { Paginated, paginated } from '../../common/dto/pagination-query.dto.js';
+import { NotificationType } from '../../common/enums/owner-app.enums.js';
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   NotificationPreferences,
   User,
-} from '../users/entities/user.entity';
+} from '../users/entities/user.entity.js';
 import {
   QueryNotificationsDto,
   RegisterDeviceDto,
   UpdateNotificationSettingsDto,
-} from './dto/notification.dto';
-import { DeviceToken, Notification } from './entities/notification.entities';
+} from './dto/notification.dto.js';
+import { DeviceToken, Notification } from './entities/notification.entities.js';
 
 export interface NotifyInput {
   type: NotificationType;

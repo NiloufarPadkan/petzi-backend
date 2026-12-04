@@ -12,7 +12,7 @@ import type { Response } from 'express';
 import {
   SandboxProvider,
   type SandboxSession,
-} from './gateways/sandbox.provider';
+} from './gateways/sandbox.provider.js';
 
 const escapeHtml = (value: string) =>
   value.replace(

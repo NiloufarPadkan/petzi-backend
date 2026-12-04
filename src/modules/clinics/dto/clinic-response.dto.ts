@@ -5,9 +5,9 @@ import {
   ClinicLogType,
   ClinicType,
   ClinicVerificationStatus,
-} from '../../../common/enums/clinic-enums';
-import { NotificationPreferencesDto } from '../../users/dto/update-admin-user.dto';
-import { VetRatingDto } from '../../vets/dto/vet-response.dto';
+} from '../../../common/enums/clinic-enums.js';
+import { NotificationPreferencesDto } from '../../users/dto/update-admin-user.dto.js';
+import { VetRatingDto } from '../../vets/dto/vet-response.dto.js';
 
 export class ClinicListItemDto {
   @ApiProperty() id: string;

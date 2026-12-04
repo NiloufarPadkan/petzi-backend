@@ -8,9 +8,9 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { Clinic } from '../../clinics/entities/clinic.entity';
-import { Pet } from '../../pets/entities/pet.entity';
-import { User } from '../../users/entities/user.entity';
+import { Clinic } from '../../clinics/entities/clinic.entity.js';
+import { Pet } from '../../pets/entities/pet.entity.js';
+import { User } from '../../users/entities/user.entity.js';
 
 export interface Prescription {
   name: string;

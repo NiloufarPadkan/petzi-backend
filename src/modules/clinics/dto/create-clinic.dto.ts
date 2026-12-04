@@ -16,10 +16,10 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import { ClinicType } from '../../../common/enums/clinic-enums';
-import { trim } from '../../../common/utils/transform';
-import { IsIranianPhone } from '../../../common/validators/is-iranian-phone.validator';
-import { NotificationPreferencesDto } from '../../users/dto/update-admin-user.dto';
+import { ClinicType } from '../../../common/enums/clinic-enums.js';
+import { trim } from '../../../common/utils/transform.js';
+import { IsIranianPhone } from '../../../common/validators/is-iranian-phone.validator.js';
+import { NotificationPreferencesDto } from '../../users/dto/update-admin-user.dto.js';
 
 const LANDLINE_PATTERN = /^[0-9+\-\s]{5,20}$/;
 

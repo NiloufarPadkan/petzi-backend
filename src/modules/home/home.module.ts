@@ -1,18 +1,18 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Notification } from '../notifications/entities/notification.entities';
+import { Notification } from '../notifications/entities/notification.entities.js';
 import {
   PetMedication,
   PetWeight,
-} from '../pet-health/entities/pet-health.entities';
-import { PetHealthModule } from '../pet-health/pet-health.module';
-import { PetVaccine } from '../pets/entities/pet-vaccine.entity';
-import { Pet } from '../pets/entities/pet.entity';
-import { ProvidersModule } from '../providers/providers.module';
-import { Reservation } from '../reservations/entities/reservation.entity';
-import { Subscription } from '../subscriptions/entities/subscription.entity';
-import { HomeController } from './home.controller';
-import { HomeService } from './home.service';
+} from '../pet-health/entities/pet-health.entities.js';
+import { PetHealthModule } from '../pet-health/pet-health.module.js';
+import { PetVaccine } from '../pets/entities/pet-vaccine.entity.js';
+import { Pet } from '../pets/entities/pet.entity.js';
+import { ProvidersModule } from '../providers/providers.module.js';
+import { Reservation } from '../reservations/entities/reservation.entity.js';
+import { Subscription } from '../subscriptions/entities/subscription.entity.js';
+import { HomeController } from './home.controller.js';
+import { HomeService } from './home.service.js';
 
 @Module({
   imports: [

@@ -11,9 +11,9 @@ import {
   MaxLength,
   ValidateNested,
 } from 'class-validator';
-import { SubscriptionPlan } from '../../../common/enums/subscription-plan.enum';
-import { SubscriptionStatus } from '../../../common/enums/subscription-status.enum';
-import { IsIranianPhone } from '../../../common/validators/is-iranian-phone.validator';
+import { SubscriptionPlan } from '../../../common/enums/subscription-plan.enum.js';
+import { SubscriptionStatus } from '../../../common/enums/subscription-status.enum.js';
+import { IsIranianPhone } from '../../../common/validators/is-iranian-phone.validator.js';
 
 const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;

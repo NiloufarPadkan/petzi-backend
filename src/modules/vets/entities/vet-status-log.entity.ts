@@ -7,9 +7,9 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { VetStatusLogType } from '../../../common/enums/vet-status-log-type.enum';
-import { User } from '../../users/entities/user.entity';
-import { VetProfile } from './vet-profile.entity';
+import { VetStatusLogType } from '../../../common/enums/vet-status-log-type.enum.js';
+import { User } from '../../users/entities/user.entity.js';
+import { VetProfile } from './vet-profile.entity.js';
 
 @Entity('vet_status_logs')
 @Index(['vetId', 'createdAt'])

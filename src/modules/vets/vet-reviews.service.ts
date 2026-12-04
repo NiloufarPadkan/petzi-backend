@@ -1,15 +1,15 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { ApprovalStatus } from '../../common/enums/approval-status.enum';
+import { ApprovalStatus } from '../../common/enums/approval-status.enum.js';
 import {
   QueryVetReviewsDto,
   VetReviewListResponseDto,
   VetReviewResponseDto,
   VetReviewSummaryDto,
-} from './dto/vet-review.dto';
-import { VetReview } from './entities/vet-review.entity';
-import { VetsService } from './vets.service';
+} from './dto/vet-review.dto.js';
+import { VetReview } from './entities/vet-review.entity.js';
+import { VetsService } from './vets.service.js';
 
 @Injectable()
 export class VetReviewsService {

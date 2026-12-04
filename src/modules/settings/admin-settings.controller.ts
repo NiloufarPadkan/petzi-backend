@@ -27,11 +27,11 @@ import {
   IsUUID,
   MaxLength,
 } from 'class-validator';
-import { AdminOnly } from '../../common/decorators/admin-only.decorator';
-import { SettingsGroup } from '../../common/enums/admin-panel.enums';
-import { IsIranianPhone } from '../../common/validators/is-iranian-phone.validator';
-import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface';
-import { SettingsService } from './settings.service';
+import { AdminOnly } from '../../common/decorators/admin-only.decorator.js';
+import { SettingsGroup } from '../../common/enums/admin-panel.enums.js';
+import { IsIranianPhone } from '../../common/validators/is-iranian-phone.validator.js';
+import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface.js';
+import { SettingsService } from './settings.service.js';
 
 class TestSmsDto {
   @IsIranianPhone()

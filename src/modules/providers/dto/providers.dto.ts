@@ -13,9 +13,9 @@ import {
   Max,
   Min,
 } from 'class-validator';
-import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto';
-import { FavoriteType } from '../../../common/enums/owner-app.enums';
-import { toBoolean, trim } from '../../../common/utils/transform';
+import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto.js';
+import { FavoriteType } from '../../../common/enums/owner-app.enums.js';
+import { toBoolean, trim } from '../../../common/utils/transform.js';
 
 export const PROVIDER_SORTS = [
   'rating',

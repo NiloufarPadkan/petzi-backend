@@ -4,9 +4,9 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { ROLES_KEY } from '../decorators/roles.decorator';
-import { UserRole } from '../enums/user-role.enum';
-import type { AuthenticatedRequest } from '../../modules/auth/interfaces/auth.interface';
+import { ROLES_KEY } from '../decorators/roles.decorator.js';
+import { UserRole } from '../enums/user-role.enum.js';
+import type { AuthenticatedRequest } from '../../modules/auth/interfaces/auth.interface.js';
 
 @Injectable()
 export class RolesGuard {

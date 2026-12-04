@@ -12,8 +12,8 @@ import {
 import {
   TicketPriority,
   TicketStatus,
-} from '../../../common/enums/admin-panel.enums';
-import { User } from '../../users/entities/user.entity';
+} from '../../../common/enums/admin-panel.enums.js';
+import { User } from '../../users/entities/user.entity.js';
 
 export interface TicketAttachment {
   url: string;

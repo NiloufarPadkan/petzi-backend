@@ -5,37 +5,37 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, Repository } from 'typeorm';
-import { ApprovalStatus } from '../../common/enums/approval-status.enum';
+import { ApprovalStatus } from '../../common/enums/approval-status.enum.js';
 import {
   ClinicActivityStatus,
   ClinicLogType,
   ClinicVerificationStatus,
-} from '../../common/enums/clinic-enums';
-import { UserRole } from '../../common/enums/user-role.enum';
-import { isUniqueViolation } from '../../common/utils/db-errors';
-import { removeUploadUrls } from '../../common/utils/upload-cleanup';
-import { normalizePhoneNumber } from '../../common/validators/is-iranian-phone.validator';
+} from '../../common/enums/clinic-enums.js';
+import { UserRole } from '../../common/enums/user-role.enum.js';
+import { isUniqueViolation } from '../../common/utils/db-errors.js';
+import { removeUploadUrls } from '../../common/utils/upload-cleanup.js';
+import { normalizePhoneNumber } from '../../common/validators/is-iranian-phone.validator.js';
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   User,
-} from '../users/entities/user.entity';
-import { UsersService } from '../users/users.service';
-import { VetProfile } from '../vets/entities/vet-profile.entity';
+} from '../users/entities/user.entity.js';
+import { UsersService } from '../users/users.service.js';
+import { VetProfile } from '../vets/entities/vet-profile.entity.js';
 import {
   ClinicDetailDto,
   ClinicListItemDto,
   ClinicListResponseDto,
   ClinicLogDto,
   ClinicStatsDto,
-} from './dto/clinic-response.dto';
-import { CreateClinicDto } from './dto/create-clinic.dto';
-import { QueryClinicsDto } from './dto/query-clinics.dto';
-import { UpdateClinicDto } from './dto/update-clinic.dto';
-import { ClinicImage } from './entities/clinic-image.entity';
-import { ClinicLog } from './entities/clinic-log.entity';
-import { ClinicReview } from './entities/clinic-review.entity';
-import { ClinicServiceItem } from './entities/clinic-service-item.entity';
-import { Clinic } from './entities/clinic.entity';
+} from './dto/clinic-response.dto.js';
+import { CreateClinicDto } from './dto/create-clinic.dto.js';
+import { QueryClinicsDto } from './dto/query-clinics.dto.js';
+import { UpdateClinicDto } from './dto/update-clinic.dto.js';
+import { ClinicImage } from './entities/clinic-image.entity.js';
+import { ClinicLog } from './entities/clinic-log.entity.js';
+import { ClinicReview } from './entities/clinic-review.entity.js';
+import { ClinicServiceItem } from './entities/clinic-service-item.entity.js';
+import { Clinic } from './entities/clinic.entity.js';
 
 export interface ClinicStatusChange {
   verificationStatus?: ClinicVerificationStatus;

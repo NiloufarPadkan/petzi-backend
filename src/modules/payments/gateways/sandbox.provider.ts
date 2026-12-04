@@ -12,7 +12,7 @@ import type {
   GatewayVerifyInput,
   GatewayVerifyResult,
   PaymentGatewayProvider,
-} from './gateway.types';
+} from './gateway.types.js';
 
 export type SandboxDecision = 'pending' | 'paid' | 'cancelled';
 

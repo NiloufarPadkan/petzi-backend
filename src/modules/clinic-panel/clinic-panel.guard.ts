@@ -12,17 +12,17 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { Repository } from 'typeorm';
-import { ClinicActivityStatus } from '../../common/enums/clinic-enums';
-import { UserRole } from '../../common/enums/user-role.enum';
-import { Clinic } from '../clinics/entities/clinic.entity';
-import { JwtAuthGuard } from '../auth/guards/auth.guards';
-import type { JwtPayload } from '../auth/interfaces/auth.interface';
+import { ClinicActivityStatus } from '../../common/enums/clinic-enums.js';
+import { UserRole } from '../../common/enums/user-role.enum.js';
+import { Clinic } from '../clinics/entities/clinic.entity.js';
+import { JwtAuthGuard } from '../auth/guards/auth.guards.js';
+import type { JwtPayload } from '../auth/interfaces/auth.interface.js';
 import {
   ALL_CLINIC_PERMISSIONS,
   CLINIC_PANEL_PERMISSION_KEY,
   ClinicPermission,
-} from './clinic-panel.constants';
-import { ClinicMember } from './entities/clinic-member.entity';
+} from './clinic-panel.constants.js';
+import { ClinicMember } from './entities/clinic-member.entity.js';
 
 /** Who is acting inside a clinic, resolved from the access token. */
 export interface ClinicContext {

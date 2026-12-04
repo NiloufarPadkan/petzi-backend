@@ -34,19 +34,19 @@ import {
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
-import { hasExpectedFileSignature } from '../../common/utils/file-signature';
-import { UserRole } from '../../common/enums/user-role.enum';
-import { Roles } from '../../common/decorators/roles.decorator';
-import { RolesGuard } from '../../common/guards/roles.guard';
-import { JwtAuthGuard } from '../auth/guards/auth.guards';
-import { AdminUsersService } from './admin-users.service';
+import { hasExpectedFileSignature } from '../../common/utils/file-signature.js';
+import { UserRole } from '../../common/enums/user-role.enum.js';
+import { Roles } from '../../common/decorators/roles.decorator.js';
+import { RolesGuard } from '../../common/guards/roles.guard.js';
+import { JwtAuthGuard } from '../auth/guards/auth.guards.js';
+import { AdminUsersService } from './admin-users.service.js';
 import {
   AdminUserResponseDto,
   AdminUsersListResponseDto,
-} from './dto/admin-user-response.dto';
-import { CreateAdminUserDto } from './dto/create-admin-user.dto';
-import { QueryAdminUsersDto } from './dto/query-admin-users.dto';
-import { UpdateAdminUserDto } from './dto/update-admin-user.dto';
+} from './dto/admin-user-response.dto.js';
+import { CreateAdminUserDto } from './dto/create-admin-user.dto.js';
+import { QueryAdminUsersDto } from './dto/query-admin-users.dto.js';
+import { UpdateAdminUserDto } from './dto/update-admin-user.dto.js';
 
 const PROFILE_MIME_EXTENSIONS: Record<string, string> = {
   'image/jpeg': '.jpg',

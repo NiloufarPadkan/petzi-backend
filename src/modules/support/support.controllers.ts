@@ -26,13 +26,13 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
-import { AdminOnly } from '../../common/decorators/admin-only.decorator';
-import { imageUploadOptions, saveImage } from '../../common/utils/image-upload';
-import { decodeMultipartFilename } from '../../common/utils/multipart-filename';
-import { removeUploadUrls } from '../../common/utils/upload-cleanup';
-import { SettingsGroup } from '../../common/enums/admin-panel.enums';
-import { JwtAuthGuard } from '../auth/guards/auth.guards';
-import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface';
+import { AdminOnly } from '../../common/decorators/admin-only.decorator.js';
+import { imageUploadOptions, saveImage } from '../../common/utils/image-upload.js';
+import { decodeMultipartFilename } from '../../common/utils/multipart-filename.js';
+import { removeUploadUrls } from '../../common/utils/upload-cleanup.js';
+import { SettingsGroup } from '../../common/enums/admin-panel.enums.js';
+import { JwtAuthGuard } from '../auth/guards/auth.guards.js';
+import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface.js';
 import {
   CreateFaqDto,
   CreateTicketDto,
@@ -40,15 +40,15 @@ import {
   QueryTicketsDto,
   UpdateFaqDto,
   UpdateTicketDto,
-} from './dto/support.dto';
-import { SettingsService } from '../settings/settings.service';
-import type { TicketAttachment } from './entities/support-ticket.entity';
+} from './dto/support.dto.js';
+import { SettingsService } from '../settings/settings.service.js';
+import type { TicketAttachment } from './entities/support-ticket.entity.js';
 import {
   ATTACHMENT_MAX_BYTES,
   MAX_TICKET_ATTACHMENTS,
   SUPPORT_ATTACHMENT_DIRECTORY,
-} from './support.constants';
-import { SupportService } from './support.service';
+} from './support.constants.js';
+import { SupportService } from './support.service.js';
 
 @ApiTags('Admin Support')
 @AdminOnly()

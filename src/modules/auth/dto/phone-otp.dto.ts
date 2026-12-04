@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsString, Length, Matches } from 'class-validator';
-import { IsIranianPhone } from '../../../common/validators/is-iranian-phone.validator';
+import { IsIranianPhone } from '../../../common/validators/is-iranian-phone.validator.js';
 
 export class SendOtpDto {
   @ApiProperty({

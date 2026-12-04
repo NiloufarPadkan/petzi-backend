@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { SubscriptionPlan } from '../../../common/enums/subscription-plan.enum';
-import { SubscriptionStatus } from '../../../common/enums/subscription-status.enum';
-import { NotificationPreferencesDto } from './update-admin-user.dto';
+import { SubscriptionPlan } from '../../../common/enums/subscription-plan.enum.js';
+import { SubscriptionStatus } from '../../../common/enums/subscription-status.enum.js';
+import { NotificationPreferencesDto } from './update-admin-user.dto.js';
 
 export class AdminUserResponseDto {
   @ApiProperty({ example: '550e8400-e29b-41d4-a716-446655440000' })

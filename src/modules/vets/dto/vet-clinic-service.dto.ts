@@ -10,7 +10,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { trim } from '../../../common/utils/transform';
+import { trim } from '../../../common/utils/transform.js';
 
 export class CreateVetClinicServiceDto {
   @ApiProperty({ example: 'ویزیت و چکاپ کامل حیوانی' })

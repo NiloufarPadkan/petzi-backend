@@ -1,14 +1,14 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Clinic } from '../clinics/entities/clinic.entity';
-import { NotificationsModule } from '../notifications/notifications.module';
-import { Pet } from '../pets/entities/pet.entity';
-import { User } from '../users/entities/user.entity';
-import { AdminReservationsController } from './admin-reservations.controller';
-import { ReservationEvent } from './entities/reservation-event.entity';
-import { ReservationNote } from './entities/reservation-note.entity';
-import { Reservation } from './entities/reservation.entity';
-import { ReservationsService } from './reservations.service';
+import { Clinic } from '../clinics/entities/clinic.entity.js';
+import { NotificationsModule } from '../notifications/notifications.module.js';
+import { Pet } from '../pets/entities/pet.entity.js';
+import { User } from '../users/entities/user.entity.js';
+import { AdminReservationsController } from './admin-reservations.controller.js';
+import { ReservationEvent } from './entities/reservation-event.entity.js';
+import { ReservationNote } from './entities/reservation-note.entity.js';
+import { Reservation } from './entities/reservation.entity.js';
+import { ReservationsService } from './reservations.service.js';
 
 @Module({
   imports: [

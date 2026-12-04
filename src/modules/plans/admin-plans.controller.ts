@@ -18,15 +18,15 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
-import { AdminOnly } from '../../common/decorators/admin-only.decorator';
+import { AdminOnly } from '../../common/decorators/admin-only.decorator.js';
 import {
   CreatePlanDto,
   PlanResponseDto,
   PlansOverviewDto,
   QueryPlansDto,
   UpdatePlanDto,
-} from './dto/plan.dto';
-import { PlansService } from './plans.service';
+} from './dto/plan.dto.js';
+import { PlansService } from './plans.service.js';
 
 @ApiTags('Admin Premium Plans')
 @AdminOnly()

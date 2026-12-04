@@ -20,8 +20,8 @@ import {
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
-import { JwtAuthGuard } from '../auth/guards/auth.guards';
-import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface';
+import { JwtAuthGuard } from '../auth/guards/auth.guards.js';
+import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface.js';
 import {
   CreateEventDto,
   CreateMedicationDto,
@@ -33,8 +33,8 @@ import {
   UpdateSurgeryDto,
   UpdateVaccineDto,
   WeightsQueryDto,
-} from './dto/pet-health.dto';
-import { PetHealthService } from './pet-health.service';
+} from './dto/pet-health.dto.js';
+import { PetHealthService } from './pet-health.service.js';
 
 @ApiTags('Pet Health')
 @ApiBearerAuth('JWT')

@@ -16,15 +16,15 @@ import {
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
-import { Roles } from '../../common/decorators/roles.decorator';
-import { UserRole } from '../../common/enums/user-role.enum';
-import { RolesGuard } from '../../common/guards/roles.guard';
-import { JwtAuthGuard } from '../auth/guards/auth.guards';
+import { Roles } from '../../common/decorators/roles.decorator.js';
+import { UserRole } from '../../common/enums/user-role.enum.js';
+import { RolesGuard } from '../../common/guards/roles.guard.js';
+import { JwtAuthGuard } from '../auth/guards/auth.guards.js';
 import {
   SetVetWorkingDayDto,
   VetWorkingDayResponseDto,
-} from './dto/vet-working-hours.dto';
-import { VetWorkingHoursService } from './vet-working-hours.service';
+} from './dto/vet-working-hours.dto.js';
+import { VetWorkingHoursService } from './vet-working-hours.service.js';
 
 @ApiTags('Admin Vets')
 @ApiBearerAuth('JWT')

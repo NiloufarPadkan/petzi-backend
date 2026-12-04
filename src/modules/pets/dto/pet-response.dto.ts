@@ -1,12 +1,12 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { PetStatus } from '../../../common/enums/pet-status.enum';
-import { PetType } from '../../../common/enums/pet-type.enum';
-import { PetGender } from '../../../common/enums/pet-gender.enum';
-import { ApproximateAge } from '../../../common/enums/approximate-age.enum';
-import { HealthStatus } from '../../../common/enums/health-status.enum';
-import { VaccinationStatus } from '../../../common/enums/vaccination-status.enum';
-import { FoodType } from '../../../common/enums/food-type.enum';
-import { MealsPerDay } from '../../../common/enums/meals-per-day.enum';
+import { PetStatus } from '../../../common/enums/pet-status.enum.js';
+import { PetType } from '../../../common/enums/pet-type.enum.js';
+import { PetGender } from '../../../common/enums/pet-gender.enum.js';
+import { ApproximateAge } from '../../../common/enums/approximate-age.enum.js';
+import { HealthStatus } from '../../../common/enums/health-status.enum.js';
+import { VaccinationStatus } from '../../../common/enums/vaccination-status.enum.js';
+import { FoodType } from '../../../common/enums/food-type.enum.js';
+import { MealsPerDay } from '../../../common/enums/meals-per-day.enum.js';
 
 export class PetVaccineResponseDto {
   @ApiProperty({ example: '550e8400-e29b-41d4-a716-446655440000' })

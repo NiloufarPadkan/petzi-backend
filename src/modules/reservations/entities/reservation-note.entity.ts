@@ -7,8 +7,8 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { User } from '../../users/entities/user.entity';
-import { Reservation } from './reservation.entity';
+import { User } from '../../users/entities/user.entity.js';
+import { Reservation } from './reservation.entity.js';
 
 @Entity('reservation_notes')
 @Index(['reservationId', 'createdAt'])

@@ -37,21 +37,21 @@ import {
   ApiProduces,
   ApiTags,
 } from '@nestjs/swagger';
-import { Roles } from '../../common/decorators/roles.decorator';
-import { decodeMultipartFilename } from '../../common/utils/multipart-filename';
-import { UserRole } from '../../common/enums/user-role.enum';
-import { RolesGuard } from '../../common/guards/roles.guard';
-import { fileHasExpectedSignature } from '../../common/utils/file-signature';
-import { removeUploadedFiles } from '../../common/utils/upload-cleanup';
-import { JwtAuthGuard } from '../auth/guards/auth.guards';
-import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface';
+import { Roles } from '../../common/decorators/roles.decorator.js';
+import { decodeMultipartFilename } from '../../common/utils/multipart-filename.js';
+import { UserRole } from '../../common/enums/user-role.enum.js';
+import { RolesGuard } from '../../common/guards/roles.guard.js';
+import { fileHasExpectedSignature } from '../../common/utils/file-signature.js';
+import { removeUploadedFiles } from '../../common/utils/upload-cleanup.js';
+import { JwtAuthGuard } from '../auth/guards/auth.guards.js';
+import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface.js';
 import {
   RejectVetDocumentsDto,
   SetVetDocumentStatusDto,
   UploadVetDocumentDto,
   VetDocumentResponseDto,
-} from './dto/vet-document.dto';
-import { VetDocumentsService } from './vet-documents.service';
+} from './dto/vet-document.dto.js';
+import { VetDocumentsService } from './vet-documents.service.js';
 
 const DOCUMENT_MIME_EXTENSIONS: Record<string, string> = {
   'image/png': '.png',

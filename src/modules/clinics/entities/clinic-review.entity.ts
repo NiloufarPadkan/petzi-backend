@@ -8,9 +8,9 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { ApprovalStatus } from '../../../common/enums/approval-status.enum';
-import { User } from '../../users/entities/user.entity';
-import { Clinic } from './clinic.entity';
+import { ApprovalStatus } from '../../../common/enums/approval-status.enum.js';
+import { User } from '../../users/entities/user.entity.js';
+import { Clinic } from './clinic.entity.js';
 
 @Entity('clinic_reviews')
 @Index(['clinicId', 'status'])

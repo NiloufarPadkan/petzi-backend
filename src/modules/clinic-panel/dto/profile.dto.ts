@@ -1,6 +1,6 @@
 import { ApiPropertyOptional, PickType } from '@nestjs/swagger';
 import { IsBoolean, IsOptional } from 'class-validator';
-import { UpdateClinicDto } from '../../clinics/dto/update-clinic.dto';
+import { UpdateClinicDto } from '../../clinics/dto/update-clinic.dto.js';
 
 /**
  * What a clinic may change about itself. Legal identifiers (license and

@@ -5,20 +5,20 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Paginated, paginated } from '../../common/dto/pagination-query.dto';
-import { PaymentStatus } from '../../common/enums/admin-panel.enums';
-import { Clinic } from '../clinics/entities/clinic.entity';
-import { PremiumPlan } from '../plans/entities/premium-plan.entity';
-import { Reservation } from '../reservations/entities/reservation.entity';
-import { User } from '../users/entities/user.entity';
+import { Paginated, paginated } from '../../common/dto/pagination-query.dto.js';
+import { PaymentStatus } from '../../common/enums/admin-panel.enums.js';
+import { Clinic } from '../clinics/entities/clinic.entity.js';
+import { PremiumPlan } from '../plans/entities/premium-plan.entity.js';
+import { Reservation } from '../reservations/entities/reservation.entity.js';
+import { User } from '../users/entities/user.entity.js';
 import {
   CreatePaymentDto,
   PaymentStatsQueryDto,
   QueryPaymentsDto,
   RefundPaymentDto,
   UpdatePaymentDto,
-} from './dto/payment.dto';
-import { Payment, PaymentTimelineEntry } from './entities/payment.entity';
+} from './dto/payment.dto.js';
+import { Payment, PaymentTimelineEntry } from './entities/payment.entity.js';
 
 const STATUS_LABELS: Record<PaymentStatus, string> = {
   [PaymentStatus.PENDING]: 'در انتظار پرداخت',

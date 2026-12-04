@@ -6,28 +6,28 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, In, Repository } from 'typeorm';
-import { Paginated, paginated } from '../../common/dto/pagination-query.dto';
+import { Paginated, paginated } from '../../common/dto/pagination-query.dto.js';
 import {
   PaymentStatus,
   ReservationStatus,
-} from '../../common/enums/admin-panel.enums';
-import { UserRole } from '../../common/enums/user-role.enum';
-import { Clinic } from '../clinics/entities/clinic.entity';
-import { NotificationsService } from '../notifications/notifications.service';
-import { NotificationType } from '../../common/enums/owner-app.enums';
-import { Payment } from '../payments/entities/payment.entity';
-import { Pet } from '../pets/entities/pet.entity';
-import { User } from '../users/entities/user.entity';
+} from '../../common/enums/admin-panel.enums.js';
+import { UserRole } from '../../common/enums/user-role.enum.js';
+import { Clinic } from '../clinics/entities/clinic.entity.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
+import { NotificationType } from '../../common/enums/owner-app.enums.js';
+import { Payment } from '../payments/entities/payment.entity.js';
+import { Pet } from '../pets/entities/pet.entity.js';
+import { User } from '../users/entities/user.entity.js';
 import {
   CreateReservationDto,
   QueryReservationsDto,
   ReservationPaymentStatus,
   RescheduleReservationDto,
   UpdateReservationDto,
-} from './dto/reservation.dto';
-import { ReservationEvent } from './entities/reservation-event.entity';
-import { ReservationNote } from './entities/reservation-note.entity';
-import { Reservation } from './entities/reservation.entity';
+} from './dto/reservation.dto.js';
+import { ReservationEvent } from './entities/reservation-event.entity.js';
+import { ReservationNote } from './entities/reservation-note.entity.js';
+import { Reservation } from './entities/reservation.entity.js';
 
 const ACTIVE_STATUSES = [
   ReservationStatus.PENDING,

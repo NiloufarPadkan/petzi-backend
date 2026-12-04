@@ -7,8 +7,8 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { MessageSenderRole } from '../../../common/enums/admin-panel.enums';
-import { Conversation } from './conversation.entity';
+import { MessageSenderRole } from '../../../common/enums/admin-panel.enums.js';
+import { Conversation } from './conversation.entity.js';
 
 @Entity('chat_messages')
 @Index(['conversationId', 'createdAt'])

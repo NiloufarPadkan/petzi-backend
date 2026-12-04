@@ -20,14 +20,14 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
-import { JwtAuthGuard } from '../auth/guards/auth.guards';
-import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface';
+import { JwtAuthGuard } from '../auth/guards/auth.guards.js';
+import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface.js';
 import {
   QueryNotificationsDto,
   RegisterDeviceDto,
   UpdateNotificationSettingsDto,
-} from './dto/notification.dto';
-import { NotificationsService } from './notifications.service';
+} from './dto/notification.dto.js';
+import { NotificationsService } from './notifications.service.js';
 
 @ApiTags('Notifications')
 @ApiBearerAuth('JWT')

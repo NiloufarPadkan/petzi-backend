@@ -17,8 +17,8 @@ import {
 import {
   PetEventType,
   SurgeryStatus,
-} from '../../../common/enums/owner-app.enums';
-import { trim } from '../../../common/utils/transform';
+} from '../../../common/enums/owner-app.enums.js';
+import { trim } from '../../../common/utils/transform.js';
 
 export class CreateWeightDto {
   @ApiProperty({ example: 4.2, description: 'kg' })

@@ -7,9 +7,9 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { ClinicLogType } from '../../../common/enums/clinic-enums';
-import { User } from '../../users/entities/user.entity';
-import { Clinic } from './clinic.entity';
+import { ClinicLogType } from '../../../common/enums/clinic-enums.js';
+import { User } from '../../users/entities/user.entity.js';
+import { Clinic } from './clinic.entity.js';
 
 /** Status changes and schedule edits, newest first in the admin panel. */
 @Entity('clinic_logs')

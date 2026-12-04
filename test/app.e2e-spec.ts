@@ -1,10 +1,10 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { App } from 'supertest/types';
+import { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
-import { AppController } from './../src/app.controller';
-import { AppService } from './../src/app.service';
+import { AppController } from './../src/app.controller.js';
+import { AppService } from './../src/app.service.js';
 
 describe('AppController (e2e)', () => {
   let app: INestApplication<App>;
@@ -16,7 +16,7 @@ describe('AppController (e2e)', () => {
         AppService,
         {
           provide: DataSource,
-          useValue: { query: jest.fn().mockResolvedValue([{ '?column?': 1 }]) },
+          useValue: { query: vi.fn().mockResolvedValue([{ '?column?': 1 }]) },
         },
       ],
     }).compile();

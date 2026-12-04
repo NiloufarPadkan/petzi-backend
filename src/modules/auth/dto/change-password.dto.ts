@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
-import { IsStrongPassword } from '../../../common/validators/is-strong-password.validator';
+import { IsStrongPassword } from '../../../common/validators/is-strong-password.validator.js';
 
 export class ChangePasswordDto {
   @ApiProperty({ example: 'OldPass1!' })

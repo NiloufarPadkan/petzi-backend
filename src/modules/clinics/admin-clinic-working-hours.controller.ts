@@ -17,16 +17,16 @@ import {
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
-import { Roles } from '../../common/decorators/roles.decorator';
-import { UserRole } from '../../common/enums/user-role.enum';
-import { RolesGuard } from '../../common/guards/roles.guard';
-import { JwtAuthGuard } from '../auth/guards/auth.guards';
-import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface';
+import { Roles } from '../../common/decorators/roles.decorator.js';
+import { UserRole } from '../../common/enums/user-role.enum.js';
+import { RolesGuard } from '../../common/guards/roles.guard.js';
+import { JwtAuthGuard } from '../auth/guards/auth.guards.js';
+import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface.js';
 import {
   SetVetWorkingDayDto,
   VetWorkingDayResponseDto,
-} from '../vets/dto/vet-working-hours.dto';
-import { ClinicWorkingHoursService } from './clinic-working-hours.service';
+} from '../vets/dto/vet-working-hours.dto.js';
+import { ClinicWorkingHoursService } from './clinic-working-hours.service.js';
 
 @ApiTags('Admin Clinics')
 @ApiBearerAuth('JWT')

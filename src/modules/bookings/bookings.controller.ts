@@ -12,17 +12,17 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { JwtAuthGuard } from '../auth/guards/auth.guards';
-import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface';
-import { BookingsService } from './bookings.service';
+import { JwtAuthGuard } from '../auth/guards/auth.guards.js';
+import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface.js';
+import { BookingsService } from './bookings.service.js';
 import {
   CancelBookingDto,
   CreateBookingDto,
   CreateReviewDto,
   QueryMyReservationsDto,
   ReservationCheckoutDto,
-} from './dto/booking.dto';
-import { ReservationPaymentsService } from './reservation-payments.service';
+} from './dto/booking.dto.js';
+import { ReservationPaymentsService } from './reservation-payments.service.js';
 
 @ApiTags('My Reservations')
 @ApiBearerAuth('JWT')

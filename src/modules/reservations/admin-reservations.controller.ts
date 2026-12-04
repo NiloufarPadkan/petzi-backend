@@ -16,8 +16,8 @@ import {
 import { ApiNoContentResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import ExcelJS from 'exceljs';
-import { AdminOnly } from '../../common/decorators/admin-only.decorator';
-import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface';
+import { AdminOnly } from '../../common/decorators/admin-only.decorator.js';
+import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface.js';
 import {
   CancelReservationDto,
   ChangeReservationStatusDto,
@@ -26,8 +26,8 @@ import {
   RescheduleReservationDto,
   ReservationNoteDto,
   UpdateReservationDto,
-} from './dto/reservation.dto';
-import { ReservationsService } from './reservations.service';
+} from './dto/reservation.dto.js';
+import { ReservationsService } from './reservations.service.js';
 
 @ApiTags('Admin Reservations')
 @AdminOnly()

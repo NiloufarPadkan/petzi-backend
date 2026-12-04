@@ -1,4 +1,4 @@
-import { imageUploadOptions, saveImage } from '../../common/utils/image-upload';
+import { imageUploadOptions, saveImage } from '../../common/utils/image-upload.js';
 
 export const CLINIC_MEDIA_DIRECTORY = 'clinic-media';
 export const LOGO_MAX_BYTES = 2 * 1024 * 1024;

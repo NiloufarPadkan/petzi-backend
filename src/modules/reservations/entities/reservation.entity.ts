@@ -9,9 +9,9 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { ReservationStatus } from '../../../common/enums/admin-panel.enums';
-import { Pet } from '../../pets/entities/pet.entity';
-import { User } from '../../users/entities/user.entity';
+import { ReservationStatus } from '../../../common/enums/admin-panel.enums.js';
+import { Pet } from '../../pets/entities/pet.entity.js';
+import { User } from '../../users/entities/user.entity.js';
 
 @Entity('reservations')
 @Index(['ownerId'])

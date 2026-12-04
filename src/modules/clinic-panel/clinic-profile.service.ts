@@ -1,15 +1,15 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { ClinicsService } from '../clinics/clinics.service';
-import { Clinic } from '../clinics/entities/clinic.entity';
-import { User } from '../users/entities/user.entity';
-import { DEFAULT_PANEL_NOTIFICATIONS } from './clinic-panel.constants';
-import type { ClinicContext } from './clinic-panel.guard';
+import { ClinicsService } from '../clinics/clinics.service.js';
+import { Clinic } from '../clinics/entities/clinic.entity.js';
+import { User } from '../users/entities/user.entity.js';
+import { DEFAULT_PANEL_NOTIFICATIONS } from './clinic-panel.constants.js';
+import type { ClinicContext } from './clinic-panel.guard.js';
 import {
   PanelUpdateClinicDto,
   UpdatePanelNotificationsDto,
-} from './dto/profile.dto';
+} from './dto/profile.dto.js';
 
 @Injectable()
 export class ClinicProfileService {
