@@ -91,6 +91,11 @@ export class UpdateTicketDto {
 }
 
 export class QueryTicketsDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ description: 'Only tickets opened by this user' })
+  @IsOptional()
+  @IsString()
+  creatorId?: string;
+
   @ApiPropertyOptional({ description: 'Only tickets about this app section' })
   @IsOptional()
   @IsString()

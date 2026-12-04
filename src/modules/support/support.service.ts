@@ -63,6 +63,11 @@ export class SupportService {
       .createQueryBuilder('ticket')
       .leftJoinAndSelect('ticket.creator', 'creator');
 
+    if (query.creatorId) {
+      qb.andWhere('ticket.creatorId = :creatorId', {
+        creatorId: query.creatorId,
+      });
+    }
     if (query.search) {
       qb.andWhere(
         `(ticket.subject ILIKE :search OR creator.fullName ILIKE :search OR creator.phoneNumber ILIKE :search OR CAST(ticket.number AS text) = :exact)`,

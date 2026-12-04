@@ -1,8 +1,9 @@
 /**
  * Development seed: clinics, vets, services, hours, gallery images, approved
  * reviews, demo/reviewer pets with weight/vaccine/med/event history,
- * reservations, and support conversations for Admin Messages, so every
- * owner-app / admin screen (including charts) has real API data.
+ * reservations, support conversations for Admin Messages, support tickets
+ * and FAQ for Admin Help, so every owner-app / admin screen (including charts)
+ * has real API data.
  * Idempotent (fixed ids, ON CONFLICT DO NOTHING).
  *
  *   npm run seed:dev                      # from source (needs DB access)
@@ -936,6 +937,179 @@ async function main() {
         }),
       );
     }
+
+    // ---- support tickets + FAQ (Admin Help / Support) ----
+    await insert(runner, 'support_tickets', [
+      {
+        id: id(22, 1),
+        creatorId: owner,
+        subject: 'مشکل در پرداخت آنلاین',
+        category: 'payment',
+        description:
+          'سلام، هنگام پرداخت آنلاین برای رزرو نوبت، خطای عدم اتصال به درگاه پرداخت دریافت می‌کنم. لطفاً بررسی کنید.',
+        relatedSection: 'payments',
+        priority: 'high',
+        status: 'in_progress',
+        adminResponse:
+          'سلام، مشکل شما ثبت شد. در حال بررسی وضعیت درگاه پرداخت هستیم.',
+        attachments: [],
+        occurredAt: days(-4),
+        resolvedAt: null,
+        createdAt: days(-4, 14),
+        updatedAt: days(-1, 11),
+      },
+      {
+        id: id(22, 2),
+        creatorId: vets[0],
+        subject: 'عدم نمایش نوبت‌های کلینیک',
+        category: 'reservations',
+        description:
+          'نوبت‌های امروز در پنل دامپزشک لود نمی‌شوند و صفحه سفید می‌ماند.',
+        relatedSection: 'reservations',
+        priority: 'normal',
+        status: 'open',
+        adminResponse: null,
+        attachments: [],
+        occurredAt: days(-2),
+        resolvedAt: null,
+        createdAt: days(-2, 9),
+        updatedAt: days(-2, 9),
+      },
+      {
+        id: id(22, 3),
+        creatorId: reviewers[1],
+        subject: 'درخواست حذف حساب کاربری',
+        category: 'account',
+        description: 'لطفاً حساب من را برای همیشه حذف کنید.',
+        relatedSection: 'profile',
+        priority: 'low',
+        status: 'resolved',
+        adminResponse: 'درخواست حذف حساب انجام شد.',
+        attachments: [],
+        occurredAt: days(-10),
+        resolvedAt: days(-8),
+        createdAt: days(-10, 16),
+        updatedAt: days(-8, 12),
+      },
+      {
+        id: id(22, 4),
+        creatorId: clinicUsers[0],
+        subject: 'خطا در بارگذاری مدارک',
+        category: 'documents',
+        description: 'آپلود تصویر پروانه کسب با خطای حجم فایل مواجه می‌شود.',
+        relatedSection: 'documents',
+        priority: 'high',
+        status: 'open',
+        adminResponse: null,
+        attachments: [],
+        occurredAt: days(-1),
+        resolvedAt: null,
+        createdAt: days(-1, 18),
+        updatedAt: days(-1, 18),
+      },
+      {
+        id: id(22, 5),
+        creatorId: vets[0],
+        subject: 'سوال درباره ساعات کاری',
+        category: 'general',
+        description: 'چگونه می‌توانم یک روز خاص را تعطیل اعلام کنم؟',
+        relatedSection: 'hours',
+        priority: 'normal',
+        status: 'closed',
+        adminResponse: 'از تب ساعات کاری می‌توانید روز را غیرفعال کنید.',
+        attachments: [],
+        occurredAt: days(-20),
+        resolvedAt: null,
+        createdAt: days(-20, 10),
+        updatedAt: days(-18, 15),
+      },
+    ]);
+
+    await insert(runner, 'faq_items', [
+      {
+        id: id(23, 1),
+        question: 'چگونه نوبت دامپزشکی رزرو کنم؟',
+        answer:
+          'از صفحه اصلی اپلیکیشن روی «رزرو نوبت» بزنید، کلینیک یا دامپزشک مورد نظر را انتخاب کنید و زمان مناسب را تأیید کنید.',
+        sortOrder: 0,
+        isPublished: true,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: id(23, 2),
+        question: 'چگونه پرداخت آنلاین انجام دهم؟',
+        answer:
+          'پس از تأیید رزرو به درگاه امن هدایت می‌شوید. در صورت خطا، چند دقیقه بعد دوباره تلاش کنید یا با پشتیبانی تماس بگیرید.',
+        sortOrder: 1,
+        isPublished: true,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: id(23, 3),
+        question: 'چگونه پت جدید اضافه کنم؟',
+        answer:
+          'از بخش پروفایل وارد «پت‌های من» شوید و روی افزودن پت بزنید. اطلاعات پایه و مدارک پزشکی را تکمیل کنید.',
+        sortOrder: 2,
+        isPublished: true,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: id(23, 4),
+        question: 'چگونه پروفایل دامپزشک را ویرایش کنم؟',
+        answer:
+          'دامپزشکان از پنل خود می‌توانند اطلاعات عمومی، خدمات و ساعات کاری را به‌روز کنند. تغییرات پس از ذخیره اعمال می‌شود.',
+        sortOrder: 3,
+        isPublished: true,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: id(23, 5),
+        question: 'چگونه تیکت پشتیبانی ثبت کنم؟',
+        answer:
+          'از بخش پشتیبانی در اپ، موضوع و شرح مشکل را بنویسید. در صورت نیاز تصویر پیوست کنید تا سریع‌تر بررسی شود.',
+        sortOrder: 4,
+        isPublished: true,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: id(23, 6),
+        question: 'ساعات پاسخگویی پشتیبانی چیست؟',
+        answer:
+          'پشتیبانی در روزهای کاری از ۹ تا ۱۸ پاسخگو است. خارج از این ساعات تیکت‌ها در صف بررسی روز بعد قرار می‌گیرند.',
+        sortOrder: 5,
+        isPublished: false,
+        createdAt: now,
+        updatedAt: now,
+      },
+    ]);
+
+    // Seed support contact + legal copy used by the Help section.
+    await runner.query(
+      `INSERT INTO "system_settings" ("group", "values", "updatedAt")
+       VALUES ('general', $1::jsonb, $2)
+       ON CONFLICT ("group") DO UPDATE
+       SET "values" = "system_settings"."values" || EXCLUDED."values",
+           "updatedAt" = EXCLUDED."updatedAt"`,
+      [
+        JSON.stringify({
+          supportPhone: '۰۲۱-۴۴۴۴۵۶۷۸',
+          supportEmail: 'support@petzi.app',
+          supportHours: 'شنبه تا چهارشنبه ۹ تا ۱۸',
+          termsText:
+            'با استفاده از پتزی، کاربر قوانین رزرو، لغو و پرداخت را می‌پذیرد.',
+          privacyText:
+            'اطلاعات شخصی کاربران فقط برای ارائه خدمات پتزی پردازش می‌شود.',
+          aboutText:
+            'پتزی سامانه مدیریت خدمات دامپزشکی و مراقبت از حیوانات خانگی است.',
+        }),
+        now,
+      ],
+    );
 
     // ---- approved reviews ----
     const vetReviews: [number, string, string | null, number, string, string | null][] = [
