@@ -46,38 +46,27 @@ export class PaymentsService {
 
   async findAll(
     query: QueryPaymentsDto,
-  ): Promise<Paginated<ReturnType<PaymentsService['toListItem']>>> {
-    const qb = this.baseQuery();
-
-    if (query.search) {
-      qb.andWhere(
-        `(CAST(p.number AS text) = :code OR p.gatewayReference ILIKE :s OR p.rrn ILIKE :s OR user.fullName ILIKE :s OR user.phoneNumber ILIKE :s)`,
-        { code: query.search.replace(/^TX-/i, ''), s: `%${query.search}%` },
-      );
-    }
-    for (const key of [
-      'status',
-      'method',
-      'purpose',
-      'gateway',
-      'userId',
-      'reservationId',
-    ] as const) {
-      if (query[key]) qb.andWhere(`p.${key} = :${key}`, { [key]: query[key] });
-    }
-    if (query.from) qb.andWhere('p.createdAt >= :from', { from: query.from });
-    if (query.to) qb.andWhere('p.createdAt < :to::date + 1', { to: query.to });
-
+  ): Promise<Paginated<Awaited<ReturnType<PaymentsService['toListItem']>>>> {
+    const qb = this.applyListFilters(this.baseQuery(), query);
     const [payments, total] = await qb
       .orderBy('p.createdAt', 'DESC')
       .skip((query.page - 1) * query.limit)
       .take(query.limit)
       .getManyAndCount();
+    const clinics = await this.loadClinics(payments);
     return paginated(
-      payments.map((p) => this.toListItem(p)),
+      payments.map((p) => this.toListItem(p, clinics)),
       total,
       query,
     );
+  }
+
+  /** Unpaginated list for Excel export (capped). */
+  async findAllForExport(query: QueryPaymentsDto) {
+    const qb = this.applyListFilters(this.baseQuery(), query);
+    const payments = await qb.orderBy('p.createdAt', 'DESC').take(10_000).getMany();
+    const clinics = await this.loadClinics(payments);
+    return payments.map((p) => this.toListItem(p, clinics));
   }
 
   async getStats(query: PaymentStatsQueryDto) {
@@ -104,6 +93,8 @@ export class PaymentsService {
       failedCount: 0,
       pendingCount: 0,
       refundedCount: 0,
+      /** Figma «نیازمند بررسی» — refunded payments awaiting ops follow-up. */
+      needsReview: 0,
       netRevenue: 0,
       refundedAmount: 0,
     };
@@ -116,6 +107,7 @@ export class PaymentsService {
         stats.netRevenue += Number(row.gross) - Number(row.refunded);
       } else if (row.status === PaymentStatus.REFUNDED) {
         stats.refundedCount = count;
+        stats.needsReview = count;
         stats.netRevenue += Number(row.gross) - Number(row.refunded);
       } else if (row.status === PaymentStatus.FAILED) {
         stats.failedCount = count;
@@ -132,6 +124,7 @@ export class PaymentsService {
       .getOne();
     if (!payment) throw new NotFoundException('پرداخت یافت نشد');
 
+    const clinics = await this.loadClinics([payment]);
     const reservation = payment.reservation
       ? await this.describeReservation(payment.reservation)
       : null;
@@ -139,8 +132,7 @@ export class PaymentsService {
       ? await this.plansRepository.findOne({ where: { id: payment.planId } })
       : null;
     return {
-      ...this.toListItem(payment),
-      statusLabel: STATUS_LABELS[payment.status],
+      ...this.toListItem(payment, clinics),
       gatewayReference: payment.gatewayReference,
       rrn: payment.rrn,
       isSettled: payment.isSettled,
@@ -149,12 +141,16 @@ export class PaymentsService {
       gatewayFee: payment.gatewayFee,
       refundedAt: payment.refundedAt,
       refundReason: payment.refundReason,
+      /** Remaining amount that can still be refunded. */
+      refundableAmount: Math.max(0, payment.finalAmount - payment.refundedAmount),
+      canRefund: payment.status === PaymentStatus.SUCCESS,
       payer: payment.user
         ? {
             id: payment.user.id,
             fullName: payment.user.fullName,
             phoneNumber: payment.user.phoneNumber,
             email: payment.user.email,
+            profilePictureUrl: payment.user.profilePictureUrl ?? null,
           }
         : null,
       reservation,
@@ -297,6 +293,47 @@ export class PaymentsService {
       .leftJoinAndSelect('p.reservation', 'reservation');
   }
 
+  private applyListFilters(
+    qb: ReturnType<PaymentsService['baseQuery']>,
+    query: QueryPaymentsDto,
+  ) {
+    if (query.search) {
+      qb.andWhere(
+        `(CAST(p.number AS text) = :code OR p.gatewayReference ILIKE :s OR p.rrn ILIKE :s OR user.fullName ILIKE :s OR user.phoneNumber ILIKE :s)`,
+        { code: query.search.replace(/^TX-/i, ''), s: `%${query.search}%` },
+      );
+    }
+    for (const key of [
+      'status',
+      'method',
+      'purpose',
+      'gateway',
+      'userId',
+      'reservationId',
+    ] as const) {
+      if (query[key]) qb.andWhere(`p.${key} = :${key}`, { [key]: query[key] });
+    }
+    if (query.from) qb.andWhere('p.createdAt >= :from', { from: query.from });
+    if (query.to) qb.andWhere('p.createdAt < :to::date + 1', { to: query.to });
+    return qb;
+  }
+
+  private async loadClinics(payments: Payment[]) {
+    const clinicIds = [
+      ...new Set(
+        payments
+          .map((p) => p.reservation?.clinicId)
+          .filter((id): id is string => Boolean(id)),
+      ),
+    ];
+    if (clinicIds.length === 0) return new Map<string, Clinic>();
+    const clinics = await this.clinicsRepository
+      .createQueryBuilder('c')
+      .where('c.userId IN (:...ids)', { ids: clinicIds })
+      .getMany();
+    return new Map(clinics.map((c) => [c.userId, c]));
+  }
+
   private async getOrThrow(id: string): Promise<Payment> {
     const payment = await this.paymentsRepository.findOne({ where: { id } });
     if (!payment) throw new NotFoundException('پرداخت یافت نشد');
@@ -367,11 +404,15 @@ export class PaymentsService {
     };
   }
 
-  private toListItem(p: Payment) {
+  private toListItem(p: Payment, clinics = new Map<string, Clinic>()) {
+    const clinic = p.reservation?.clinicId
+      ? clinics.get(p.reservation.clinicId)
+      : undefined;
     return {
       id: p.id,
       code: paymentCode(p.number),
       status: p.status,
+      statusLabel: STATUS_LABELS[p.status],
       purpose: p.purpose,
       method: p.method,
       gateway: p.gateway,
@@ -383,6 +424,7 @@ export class PaymentsService {
             id: p.user.id,
             fullName: p.user.fullName,
             phoneNumber: p.user.phoneNumber,
+            profilePictureUrl: p.user.profilePictureUrl ?? null,
           }
         : null,
       reservation: p.reservation
@@ -390,6 +432,7 @@ export class PaymentsService {
             id: p.reservation.id,
             code: `BK-${p.reservation.number}`,
             serviceName: p.reservation.serviceName,
+            clinicName: clinic?.name ?? null,
           }
         : null,
       createdAt: p.createdAt,
