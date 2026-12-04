@@ -8,6 +8,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
 import {
   PetEventType,
   SurgeryStatus,
@@ -25,7 +26,7 @@ export class PetWeight {
 
   @ManyToOne(() => Pet, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'petId' })
-  pet: Pet;
+  pet: Relation<Pet>;
 
   @Column({ type: 'float' })
   weightKg: number;
@@ -51,7 +52,7 @@ export class PetEvent {
 
   @ManyToOne(() => Pet, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'petId' })
-  pet: Pet;
+  pet: Relation<Pet>;
 
   @Column({
     type: 'enum',
@@ -87,7 +88,7 @@ export class PetMedication {
 
   @ManyToOne(() => Pet, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'petId' })
-  pet: Pet;
+  pet: Relation<Pet>;
 
   @Column({ length: 150 })
   name: string;
@@ -128,7 +129,7 @@ export class PetSurgery {
 
   @ManyToOne(() => Pet, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'petId' })
-  pet: Pet;
+  pet: Relation<Pet>;
 
   @Column({ length: 150 })
   name: string;

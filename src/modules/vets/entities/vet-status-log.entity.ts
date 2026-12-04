@@ -7,6 +7,7 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
 import { VetStatusLogType } from '../../../common/enums/vet-status-log-type.enum.js';
 import { User } from '../../users/entities/user.entity.js';
 import { VetProfile } from './vet-profile.entity.js';
@@ -22,7 +23,7 @@ export class VetStatusLog {
 
   @ManyToOne(() => VetProfile, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'vetId' })
-  vet: VetProfile;
+  vet: Relation<VetProfile>;
 
   @Column({ type: 'enum', enum: VetStatusLogType })
   type: VetStatusLogType;
@@ -40,7 +41,7 @@ export class VetStatusLog {
 
   @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'actorId' })
-  actor: User | null;
+  actor: Relation<User | null>;
 
   @CreateDateColumn()
   createdAt: Date;

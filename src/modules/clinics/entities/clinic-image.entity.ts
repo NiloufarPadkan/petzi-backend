@@ -7,6 +7,7 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
 import { ClinicImageCategory } from '../../../common/enums/clinic-enums.js';
 import { Clinic } from './clinic.entity.js';
 
@@ -21,7 +22,7 @@ export class ClinicImage {
 
   @ManyToOne(() => Clinic, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'clinicId' })
-  clinic: Clinic;
+  clinic: Relation<Clinic>;
 
   @Column({ length: 150 })
   title: string;

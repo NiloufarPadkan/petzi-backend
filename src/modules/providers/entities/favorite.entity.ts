@@ -7,6 +7,7 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
 import { FavoriteType } from '../../../common/enums/owner-app.enums.js';
 import { User } from '../../users/entities/user.entity.js';
 
@@ -22,7 +23,7 @@ export class FavoriteProvider {
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'userId' })
-  user: User;
+  user: Relation<User>;
 
   @Column({
     type: 'enum',

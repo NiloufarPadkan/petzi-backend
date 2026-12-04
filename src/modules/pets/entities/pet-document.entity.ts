@@ -7,6 +7,7 @@ import {
   JoinColumn,
   Index,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
 import { Pet } from './pet.entity.js';
 
 @Entity('pet_documents')
@@ -20,7 +21,7 @@ export class PetDocument {
 
   @ManyToOne(() => Pet, (pet) => pet.documents, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'petId' })
-  pet: Pet;
+  pet: Relation<Pet>;
 
   @Column()
   originalName: string;

@@ -9,6 +9,7 @@ import {
   PrimaryColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
 import { ApprovalStatus } from '../../../common/enums/approval-status.enum.js';
 import { PersonGender } from '../../../common/enums/person-gender.enum.js';
 import { VetCollaborationStatus } from '../../../common/enums/vet-collaboration-status.enum.js';
@@ -26,7 +27,7 @@ export class VetProfile {
 
   @OneToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'userId' })
-  user: User;
+  user: Relation<User>;
 
   @Column({ unique: true })
   medicalCouncilNumber: string;
@@ -67,7 +68,7 @@ export class VetProfile {
 
   @ManyToOne(() => Clinic, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'clinicId' })
-  clinic: Clinic | null;
+  clinic: Relation<Clinic | null>;
 
   /** Free-text fallbacks for vets whose clinic is not registered. */
   @Column({ type: 'varchar', length: 150, nullable: true })

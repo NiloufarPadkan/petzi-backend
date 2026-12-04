@@ -8,6 +8,7 @@ import {
   JoinColumn,
   Index,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
 import { SubscriptionPlan } from '../../../common/enums/subscription-plan.enum.js';
 import { SubscriptionStatus } from '../../../common/enums/subscription-status.enum.js';
 import { User } from '../../users/entities/user.entity.js';
@@ -23,7 +24,7 @@ export class Subscription {
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'userId' })
-  user: User;
+  user: Relation<User>;
 
   @Column({
     type: 'enum',

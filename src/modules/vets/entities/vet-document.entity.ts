@@ -8,6 +8,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
 import { ApprovalStatus } from '../../../common/enums/approval-status.enum.js';
 import { VetProfile } from './vet-profile.entity.js';
 
@@ -22,7 +23,7 @@ export class VetDocument {
 
   @ManyToOne(() => VetProfile, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'vetId' })
-  vet: VetProfile;
+  vet: Relation<VetProfile>;
 
   @Column({ length: 150 })
   title: string;

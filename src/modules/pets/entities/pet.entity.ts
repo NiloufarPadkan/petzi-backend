@@ -9,6 +9,7 @@ import {
   JoinColumn,
   Index,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
 import { PetType } from '../../../common/enums/pet-type.enum.js';
 import { PetGender } from '../../../common/enums/pet-gender.enum.js';
 import { ApproximateAge } from '../../../common/enums/approximate-age.enum.js';
@@ -32,7 +33,7 @@ export class Pet {
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'ownerId' })
-  owner: User;
+  owner: Relation<User>;
 
   @Column({ type: 'enum', enum: PetStatus, default: PetStatus.DRAFT })
   status: PetStatus;
@@ -122,10 +123,10 @@ export class Pet {
   photoUrl: string | null;
 
   @OneToMany(() => PetVaccine, (vaccine) => vaccine.pet, { cascade: true })
-  vaccines: PetVaccine[];
+  vaccines: Relation<PetVaccine[]>;
 
   @OneToMany(() => PetDocument, (document) => document.pet, { cascade: true })
-  documents: PetDocument[];
+  documents: Relation<PetDocument[]>;
 
   @CreateDateColumn()
   createdAt: Date;

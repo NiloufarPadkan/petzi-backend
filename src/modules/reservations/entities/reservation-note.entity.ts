@@ -7,6 +7,7 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
 import { User } from '../../users/entities/user.entity.js';
 import { Reservation } from './reservation.entity.js';
 
@@ -21,14 +22,14 @@ export class ReservationNote {
 
   @ManyToOne(() => Reservation, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'reservationId' })
-  reservation: Reservation;
+  reservation: Relation<Reservation>;
 
   @Column({ type: 'uuid', nullable: true })
   authorId: string | null;
 
   @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'authorId' })
-  author: User | null;
+  author: Relation<User | null>;
 
   @Column({ type: 'text' })
   text: string;

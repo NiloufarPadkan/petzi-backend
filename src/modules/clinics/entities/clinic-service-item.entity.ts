@@ -8,6 +8,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
 import { Clinic } from './clinic.entity.js';
 
 @Entity('clinic_services')
@@ -21,7 +22,7 @@ export class ClinicServiceItem {
 
   @ManyToOne(() => Clinic, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'clinicId' })
-  clinic: Clinic;
+  clinic: Relation<Clinic>;
 
   @Column({ length: 150 })
   name: string;

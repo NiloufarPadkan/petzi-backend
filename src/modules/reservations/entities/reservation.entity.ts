@@ -9,6 +9,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
 import { ReservationStatus } from '../../../common/enums/admin-panel.enums.js';
 import { Pet } from '../../pets/entities/pet.entity.js';
 import { User } from '../../users/entities/user.entity.js';
@@ -31,14 +32,14 @@ export class Reservation {
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'ownerId' })
-  owner: User;
+  owner: Relation<User>;
 
   @Column({ type: 'uuid', nullable: true })
   petId: string | null;
 
   @ManyToOne(() => Pet, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'petId' })
-  pet: Pet | null;
+  pet: Relation<Pet | null>;
 
   /** Vet account (users.id of a `vet`). */
   @Column({ type: 'uuid', nullable: true })
@@ -46,7 +47,7 @@ export class Reservation {
 
   @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'vetId' })
-  vet: User | null;
+  vet: Relation<User | null>;
 
   /** Clinic account (users.id of a `clinic`). */
   @Column({ type: 'uuid', nullable: true })
@@ -54,7 +55,7 @@ export class Reservation {
 
   @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'clinicId' })
-  clinic: User | null;
+  clinic: Relation<User | null>;
 
   @Column({ length: 150 })
   serviceName: string;

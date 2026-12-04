@@ -8,6 +8,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
 import { VetProfile } from './vet-profile.entity.js';
 
 @Entity('vet_services')
@@ -21,7 +22,7 @@ export class VetClinicService {
 
   @ManyToOne(() => VetProfile, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'vetId' })
-  vet: VetProfile;
+  vet: Relation<VetProfile>;
 
   @Column({ length: 150 })
   name: string;

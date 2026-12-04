@@ -8,6 +8,7 @@ import {
   PrimaryColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
 import { OrganizationKind } from '../../../common/enums/admin-panel.enums.js';
 import {
   ClinicActivityStatus,
@@ -52,7 +53,7 @@ export class Organization {
 
   @OneToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'userId' })
-  user: User;
+  user: Relation<User>;
 
   @Column({
     type: 'enum',

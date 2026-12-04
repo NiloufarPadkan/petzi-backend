@@ -7,6 +7,7 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
 import { ClinicLogType } from '../../../common/enums/clinic-enums.js';
 import { User } from '../../users/entities/user.entity.js';
 import { Clinic } from './clinic.entity.js';
@@ -23,7 +24,7 @@ export class ClinicLog {
 
   @ManyToOne(() => Clinic, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'clinicId' })
-  clinic: Clinic;
+  clinic: Relation<Clinic>;
 
   @Column({ type: 'enum', enum: ClinicLogType })
   type: ClinicLogType;
@@ -41,7 +42,7 @@ export class ClinicLog {
 
   @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'actorId' })
-  actor: User | null;
+  actor: Relation<User | null>;
 
   @CreateDateColumn()
   createdAt: Date;

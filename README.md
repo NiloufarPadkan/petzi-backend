@@ -61,6 +61,15 @@ Hot-reload development stack:
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
 ```
 
+The first start (and any later `package-lock.json` change) runs `npm ci` inside the container so Linux-native packages like `@swc/core` stay in sync. File watching uses polling so edits on the Windows/macOS host reload correctly.
+
+If `start:dev` still complains about missing `@swc/*` after a dependency upgrade, reset the dev node_modules volume:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml down
+docker volume rm petzi-backend_petzi_node_modules
+```
+
 Stop containers:
 
 ```bash

@@ -2,11 +2,13 @@
  * Admin accounts for Admin Dashboard e2e (PETZI `e2e/admin`).
  * Idempotent; dev only.
  *
- *   docker exec petzi-backend-api-1 npx ts-node -r tsconfig-paths/register src/seeds/admin-auth-seed.ts
+ *   npm run seed:admin-auth
+ *   docker compose exec api npm run seed:admin-auth:dist
  *
  * - `e2eadmin` / `E2eAdmin!2026` — shared session for login/dashboard/lists
  * - `e2eresetadmin` / `E2eAdmin!2026` — forgot-password only (reset bumps tokenVersion)
  */
+import 'reflect-metadata';
 import * as bcrypt from 'bcrypt';
 import { AppDataSource } from '../config/data-source.js';
 

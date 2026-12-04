@@ -9,6 +9,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
 import { Clinic } from '../../clinics/entities/clinic.entity.js';
 import { User } from '../../users/entities/user.entity.js';
 import { ClinicMemberType, MemberWorkingDay } from '../clinic-panel.constants.js';
@@ -29,21 +30,21 @@ export class ClinicMember {
 
   @ManyToOne(() => Clinic, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'clinicId' })
-  clinic: Clinic;
+  clinic: Relation<Clinic>;
 
   @Column({ unique: true })
   userId: string;
 
   @OneToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'userId' })
-  user: User;
+  user: Relation<User>;
 
   @Column({ type: 'uuid', nullable: true })
   roleId: string | null;
 
   @ManyToOne(() => ClinicRole, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'roleId' })
-  role: ClinicRole | null;
+  role: Relation<ClinicRole | null>;
 
   @Column({
     type: 'enum',

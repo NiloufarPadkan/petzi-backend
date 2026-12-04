@@ -8,6 +8,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
 import { Clinic } from '../../clinics/entities/clinic.entity.js';
 import { Pet } from '../../pets/entities/pet.entity.js';
 import { User } from '../../users/entities/user.entity.js';
@@ -28,14 +29,14 @@ export class ClinicPatient {
 
   @ManyToOne(() => Clinic, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'clinicId' })
-  clinic: Clinic;
+  clinic: Relation<Clinic>;
 
   @Column()
   petId: string;
 
   @ManyToOne(() => Pet, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'petId' })
-  pet: Pet;
+  pet: Relation<Pet>;
 
   /** Primary vet for this patient. */
   @Column({ type: 'uuid', nullable: true })
@@ -43,7 +44,7 @@ export class ClinicPatient {
 
   @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'vetId' })
-  vet: User | null;
+  vet: Relation<User | null>;
 
   @Column({ type: 'timestamptz', default: () => 'now()' })
   firstVisitAt: Date;

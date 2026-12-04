@@ -7,6 +7,7 @@ import {
   Unique,
   UpdateDateColumn,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
 import { VetProfile } from './vet-profile.entity.js';
 
 /** `dayOfWeek` follows the Iranian week: 0 = Saturday … 6 = Friday. */
@@ -21,7 +22,7 @@ export class VetWorkingHour {
 
   @ManyToOne(() => VetProfile, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'vetId' })
-  vet: VetProfile;
+  vet: Relation<VetProfile>;
 
   @Column({ type: 'smallint' })
   dayOfWeek: number;

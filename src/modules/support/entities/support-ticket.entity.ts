@@ -9,6 +9,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
 import {
   TicketPriority,
   TicketStatus,
@@ -38,7 +39,7 @@ export class SupportTicket {
 
   @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'creatorId' })
-  creator: User | null;
+  creator: Relation<User | null>;
 
   @Column({ length: 200 })
   subject: string;

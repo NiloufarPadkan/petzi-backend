@@ -7,6 +7,7 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
 import { Reservation } from './reservation.entity.js';
 
 /** Timeline entry shown under "reservation history". */
@@ -21,7 +22,7 @@ export class ReservationEvent {
 
   @ManyToOne(() => Reservation, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'reservationId' })
-  reservation: Reservation;
+  reservation: Relation<Reservation>;
 
   @Column({ length: 50 })
   type: string;

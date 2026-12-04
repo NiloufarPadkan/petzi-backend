@@ -6,8 +6,16 @@ services:
     environment:
       NODE_ENV: development
       DB_SYNCHRONIZE: "true"
+      # Docker Desktop (esp. Windows/macOS bind mounts) needs polling for
+      # Nest/SWC --watch to see host file changes.
+      CHOKIDAR_USEPOLLING: "true"
+      CHOKIDAR_INTERVAL: "1000"
     volumes:
       - .:/app
-      - /app/node_modules
+      # Keep Linux-native deps (SWC/bcrypt) out of the Windows bind mount.
+      - petzi_node_modules:/app/node_modules
       - petzi_uploads:/app/uploads
     command: npm run start:dev
+
+volumes:
+  petzi_node_modules:

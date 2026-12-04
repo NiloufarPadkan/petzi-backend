@@ -1,3 +1,4 @@
+import 'reflect-metadata';
 import 'dotenv/config';
 import { join } from 'node:path';
 import { DataSource } from 'typeorm';

@@ -8,6 +8,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
 import { ApprovalStatus } from '../../../common/enums/approval-status.enum.js';
 import { User } from '../../users/entities/user.entity.js';
 import { VetProfile } from './vet-profile.entity.js';
@@ -23,14 +24,14 @@ export class VetReview {
 
   @ManyToOne(() => VetProfile, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'vetId' })
-  vet: VetProfile;
+  vet: Relation<VetProfile>;
 
   @Column({ type: 'uuid', nullable: true })
   authorId: string | null;
 
   @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'authorId' })
-  author: User | null;
+  author: Relation<User | null>;
 
   /** The completed reservation this review is about (one review each). */
   @Column({ type: 'uuid', nullable: true, unique: true })

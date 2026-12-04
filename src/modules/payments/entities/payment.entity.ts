@@ -9,6 +9,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
 import {
   PaymentMethod,
   PaymentPurpose,
@@ -39,14 +40,14 @@ export class Payment {
 
   @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'userId' })
-  user: User | null;
+  user: Relation<User | null>;
 
   @Column({ type: 'uuid', nullable: true })
   reservationId: string | null;
 
   @ManyToOne(() => Reservation, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'reservationId' })
-  reservation: Reservation | null;
+  reservation: Relation<Reservation | null>;
 
   @Column({ type: 'uuid', nullable: true })
   planId: string | null;

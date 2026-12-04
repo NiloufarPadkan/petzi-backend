@@ -7,6 +7,7 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
 import { MessageSenderRole } from '../../../common/enums/admin-panel.enums.js';
 import { Conversation } from './conversation.entity.js';
 
@@ -21,7 +22,7 @@ export class ChatMessage {
 
   @ManyToOne(() => Conversation, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'conversationId' })
-  conversation: Conversation;
+  conversation: Relation<Conversation>;
 
   @Column({ type: 'enum', enum: MessageSenderRole })
   senderRole: MessageSenderRole;

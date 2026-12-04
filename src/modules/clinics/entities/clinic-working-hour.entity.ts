@@ -7,6 +7,7 @@ import {
   Unique,
   UpdateDateColumn,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
 import { Clinic } from './clinic.entity.js';
 
 /** `dayOfWeek` follows the Iranian week: 0 = Saturday … 6 = Friday. */
@@ -21,7 +22,7 @@ export class ClinicWorkingHour {
 
   @ManyToOne(() => Clinic, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'clinicId' })
-  clinic: Clinic;
+  clinic: Relation<Clinic>;
 
   @Column({ type: 'smallint' })
   dayOfWeek: number;
