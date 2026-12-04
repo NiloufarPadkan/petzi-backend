@@ -9,6 +9,7 @@ import { randomUUID } from 'node:crypto';
 import { DataSource, Repository } from 'typeorm';
 import { Paginated, paginated } from '../../common/dto/pagination-query.dto';
 import { OrganizationKind } from '../../common/enums/admin-panel.enums';
+import { ApprovalStatus } from '../../common/enums/approval-status.enum';
 import {
   ClinicActivityStatus,
   ClinicVerificationStatus,
@@ -23,6 +24,12 @@ import {
 } from '../users/entities/user.entity';
 import { UsersService } from '../users/users.service';
 import {
+  QueryVetReviewsDto,
+  VetReviewListResponseDto,
+  VetReviewResponseDto,
+  VetReviewSummaryDto,
+} from '../vets/dto/vet-review.dto';
+import {
   AnimalDto,
   ChangeOrganizationStatusDto,
   CreateOrganizationDto,
@@ -34,6 +41,24 @@ import {
   UpdateServiceItemDto,
 } from './dto/organization.dto';
 import { Organization } from './entities/organization.entity';
+
+/** In-memory mock reviews for petshop/shelter Admin detail tabs (no DB table yet). */
+interface MockOrgReview {
+  id: string;
+  rating: number;
+  comment: string;
+  reply: string | null;
+  repliedAt: Date | null;
+  status: ApprovalStatus;
+  author: {
+    id: string;
+    fullName: string | null;
+    profilePictureUrl: string | null;
+  } | null;
+  createdAt: Date;
+}
+
+const mockOrgReviews = new Map<string, MockOrgReview[]>();
 
 const ROLE_BY_KIND: Record<OrganizationKind, UserRole> = {
   [OrganizationKind.PETSHOP]: UserRole.PETSHOP,
@@ -420,7 +445,164 @@ export class OrganizationsService {
     return this.findOne(kind, id);
   }
 
+  // ---- mock reviews (Admin Provider detail tabs) ----
+
+  async findReviews(
+    kind: OrganizationKind,
+    id: string,
+    query: QueryVetReviewsDto,
+  ): Promise<VetReviewListResponseDto> {
+    await this.getOrThrow(kind, id);
+    const all = this.ensureMockReviews(id);
+    const filtered = query.status
+      ? all.filter((review) => review.status === query.status)
+      : all;
+    const start = (query.page - 1) * query.limit;
+    const items = filtered.slice(start, start + query.limit).map((review) =>
+      this.toReviewResponse(review),
+    );
+    return {
+      items,
+      total: filtered.length,
+      page: query.page,
+      limit: query.limit,
+    };
+  }
+
+  async getReviewSummary(
+    kind: OrganizationKind,
+    id: string,
+  ): Promise<VetReviewSummaryDto> {
+    await this.getOrThrow(kind, id);
+    const all = this.ensureMockReviews(id);
+    const approved = all.filter(
+      (review) => review.status === ApprovalStatus.APPROVED,
+    );
+    const pending = all.filter(
+      (review) => review.status === ApprovalStatus.PENDING,
+    );
+    const averageRating =
+      approved.length === 0
+        ? 0
+        : approved.reduce((sum, review) => sum + review.rating, 0) /
+          approved.length;
+    const satisfactionPercent =
+      approved.length === 0
+        ? 0
+        : Math.round(
+            (approved.filter((review) => review.rating >= 4).length /
+              approved.length) *
+              100,
+          );
+    return {
+      averageRating: Math.round(averageRating * 10) / 10,
+      totalReviews: approved.length,
+      satisfactionPercent,
+      pendingReviews: pending.length,
+    };
+  }
+
+  async replyToReview(
+    kind: OrganizationKind,
+    id: string,
+    reviewId: string,
+    reply: string,
+  ): Promise<VetReviewResponseDto> {
+    const review = await this.getMockReviewOrThrow(kind, id, reviewId);
+    review.reply = reply;
+    review.repliedAt = new Date();
+    return this.toReviewResponse(review);
+  }
+
+  async setReviewStatus(
+    kind: OrganizationKind,
+    id: string,
+    reviewId: string,
+    status: ApprovalStatus,
+  ): Promise<VetReviewResponseDto> {
+    const review = await this.getMockReviewOrThrow(kind, id, reviewId);
+    review.status = status;
+    return this.toReviewResponse(review);
+  }
+
+  async removeReview(
+    kind: OrganizationKind,
+    id: string,
+    reviewId: string,
+  ): Promise<void> {
+    await this.getOrThrow(kind, id);
+    const all = this.ensureMockReviews(id);
+    const next = all.filter((review) => review.id !== reviewId);
+    if (next.length === all.length) {
+      throw new NotFoundException('نظر یافت نشد');
+    }
+    mockOrgReviews.set(id, next);
+  }
+
   // ---- helpers ----
+
+  private ensureMockReviews(orgId: string): MockOrgReview[] {
+    const existing = mockOrgReviews.get(orgId);
+    if (existing) return existing;
+    const seeded: MockOrgReview[] = [
+      {
+        id: randomUUID(),
+        rating: 5,
+        comment: 'خدمات عالی و پرسنل مهربان بودند.',
+        reply: null,
+        repliedAt: null,
+        status: ApprovalStatus.APPROVED,
+        author: {
+          id: randomUUID(),
+          fullName: 'کاربر نمونه',
+          profilePictureUrl: null,
+        },
+        createdAt: new Date(),
+      },
+      {
+        id: randomUUID(),
+        rating: 4,
+        comment: 'تجربه خوبی داشتم؛ منتظر تایید ادمین.',
+        reply: null,
+        repliedAt: null,
+        status: ApprovalStatus.PENDING,
+        author: {
+          id: randomUUID(),
+          fullName: 'صاحب پت نمونه',
+          profilePictureUrl: null,
+        },
+        createdAt: new Date(),
+      },
+    ];
+    mockOrgReviews.set(orgId, seeded);
+    return seeded;
+  }
+
+  private async getMockReviewOrThrow(
+    kind: OrganizationKind,
+    orgId: string,
+    reviewId: string,
+  ): Promise<MockOrgReview> {
+    await this.getOrThrow(kind, orgId);
+    const review = this.ensureMockReviews(orgId).find(
+      (item) => item.id === reviewId,
+    );
+    if (!review) throw new NotFoundException('نظر یافت نشد');
+    return review;
+  }
+
+  private toReviewResponse(review: MockOrgReview): VetReviewResponseDto {
+    return {
+      id: review.id,
+      rating: review.rating,
+      comment: review.comment,
+      reply: review.reply,
+      repliedAt: review.repliedAt,
+      status: review.status,
+      author: review.author,
+      createdAt: review.createdAt,
+    };
+  }
 
   private assertShelter(kind: OrganizationKind) {
     if (kind !== OrganizationKind.SHELTER) {
