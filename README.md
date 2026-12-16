@@ -101,7 +101,7 @@ See `.env.example` for all options. Key variables:
 | `GOOGLE_CLIENT_ID` | Google OAuth client ID |
 | `GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
 | `NODE_ENV` | `development` enables the mock SMS provider and the sandbox payment gateway |
-| `APP_URL` | Public URL of this API as the browser reaches it (payment callbacks, sandbox page). With Docker: `http://localhost:4000` |
+| `APP_URL` | Public URL of this API as the browser reaches it (payment callbacks, sandbox page). Must use the same host port as `PORT` (default `http://localhost:3000`) |
 | `PUBLIC_SITE_URL` | Frontend base for share links and the payment result redirect; falls back to the origin of `FRONTEND_REDIRECT_URL`, then the first `CORS_ORIGINS` entry |
 
 ## Development seed
