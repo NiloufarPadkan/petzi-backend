@@ -679,16 +679,16 @@ async function main() {
         icon: 'shield-check',
         badge: null,
         basePrice: 199_000,
-        periods: [
+        periods: JSON.stringify([
           { months: 1, discountPercent: 0 },
           { months: 3, discountPercent: 5 },
           { months: 12, discountPercent: 10 },
-        ],
-        features: [
+        ]),
+        features: JSON.stringify([
           featureCatalog.reservations5,
           featureCatalog.vetProfile,
           featureCatalog.supportNormal,
-        ],
+        ]),
         sortOrder: 0,
         adminNotes: null,
         createdAt: now,
@@ -704,19 +704,19 @@ async function main() {
         icon: 'star',
         badge: 'محبوب‌ترین',
         basePrice: 499_000,
-        periods: [
+        periods: JSON.stringify([
           { months: 1, discountPercent: 0 },
           { months: 3, discountPercent: 7 },
           { months: 12, discountPercent: 16 },
-        ],
-        features: [
+        ]),
+        features: JSON.stringify([
           featureCatalog.reservations20,
           featureCatalog.vetProfile,
           featureCatalog.supportPriority,
           featureCatalog.history,
           featureCatalog.discount10,
           featureCatalog.notifications,
-        ],
+        ]),
         sortOrder: 1,
         adminNotes:
           'نیاز به بازنگری قیمت سه‌ماهه در کمپین زمستانه سال آینده وجود دارد.',
@@ -732,12 +732,12 @@ async function main() {
         icon: 'crown',
         badge: null,
         basePrice: 1_249_000,
-        periods: [
+        periods: JSON.stringify([
           { months: 1, discountPercent: 0 },
           { months: 3, discountPercent: 10 },
           { months: 12, discountPercent: 20 },
-        ],
-        features: [
+        ]),
+        features: JSON.stringify([
           featureCatalog.reservationsUnlimited,
           featureCatalog.vetProfile,
           featureCatalog.support247,
@@ -746,7 +746,7 @@ async function main() {
           featureCatalog.reports,
           featureCatalog.notifications,
           featureCatalog.consult,
-        ],
+        ]),
         sortOrder: 2,
         adminNotes: null,
         createdAt: now,
