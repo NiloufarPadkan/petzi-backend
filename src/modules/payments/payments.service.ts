@@ -20,7 +20,7 @@ import {
 } from './dto/payment.dto.js';
 import { Payment, PaymentTimelineEntry } from './entities/payment.entity.js';
 
-const STATUS_LABELS: Record<PaymentStatus, string> = {
+export const PAYMENT_LABELS: Record<PaymentStatus, string> = {
   [PaymentStatus.PENDING]: 'در انتظار پرداخت',
   [PaymentStatus.SUCCESS]: 'پرداخت موفق',
   [PaymentStatus.FAILED]: 'پرداخت ناموفق',
@@ -73,18 +73,31 @@ export class PaymentsService {
     const qb = this.paymentsRepository.createQueryBuilder('p');
     if (query.from) qb.andWhere('p.createdAt >= :from', { from: query.from });
     if (query.to) qb.andWhere('p.createdAt < :to::date + 1', { to: query.to });
+    if (query.userId) {
+      qb.andWhere('p.userId = :userId', { userId: query.userId });
+    }
+    if (query.clinicId) {
+      qb.innerJoin('p.reservation', 'r').andWhere('r.clinicId = :clinicId', {
+        clinicId: query.clinicId,
+      });
+    }
 
     const rows = await qb
       .select('p.status', 'status')
       .addSelect('COUNT(*)', 'count')
       .addSelect('COALESCE(SUM(p.finalAmount), 0)', 'gross')
       .addSelect('COALESCE(SUM(p.refundedAmount), 0)', 'refunded')
+      .addSelect(
+        'COALESCE(SUM(p.finalAmount - p.refundedAmount) FILTER (WHERE p.isSettled = false), 0)',
+        'unsettled',
+      )
       .groupBy('p.status')
       .getRawMany<{
         status: PaymentStatus;
         count: string;
         gross: string;
         refunded: string;
+        unsettled: string;
       }>();
 
     const stats = {
@@ -97,6 +110,8 @@ export class PaymentsService {
       needsReview: 0,
       netRevenue: 0,
       refundedAmount: 0,
+      /** Successful payments not yet settled (Figma «در انتظار تسویه»). */
+      unsettledAmount: 0,
     };
     for (const row of rows) {
       const count = Number(row.count);
@@ -104,6 +119,7 @@ export class PaymentsService {
       stats.refundedAmount += Number(row.refunded);
       if (row.status === PaymentStatus.SUCCESS) {
         stats.successCount = count;
+        stats.unsettledAmount = Number(row.unsettled);
         stats.netRevenue += Number(row.gross) - Number(row.refunded);
       } else if (row.status === PaymentStatus.REFUNDED) {
         stats.refundedCount = count;
@@ -210,7 +226,7 @@ export class PaymentsService {
       timeline: [this.entry('پرداخت توسط ادمین ثبت شد')],
     });
     if (status !== PaymentStatus.PENDING) {
-      payment.timeline.push(this.entry(STATUS_LABELS[status]));
+      payment.timeline.push(this.entry(PAYMENT_LABELS[status]));
     }
     const saved = await this.paymentsRepository.save(payment);
     return this.findOne(saved.id);
@@ -237,7 +253,7 @@ export class PaymentsService {
       payment.status = status;
       payment.timeline = [
         ...payment.timeline,
-        this.entry(STATUS_LABELS[status]),
+        this.entry(PAYMENT_LABELS[status]),
       ];
       if (status === PaymentStatus.SUCCESS && !payment.paidAt) {
         payment.paidAt = new Date();
@@ -290,7 +306,8 @@ export class PaymentsService {
     return this.paymentsRepository
       .createQueryBuilder('p')
       .leftJoinAndSelect('p.user', 'user')
-      .leftJoinAndSelect('p.reservation', 'reservation');
+      .leftJoinAndSelect('p.reservation', 'reservation')
+      .leftJoinAndSelect('reservation.pet', 'pet');
   }
 
   private applyListFilters(
@@ -312,6 +329,11 @@ export class PaymentsService {
       'reservationId',
     ] as const) {
       if (query[key]) qb.andWhere(`p.${key} = :${key}`, { [key]: query[key] });
+    }
+    if (query.clinicId) {
+      qb.andWhere('reservation.clinicId = :clinicId', {
+        clinicId: query.clinicId,
+      });
     }
     if (query.from) qb.andWhere('p.createdAt >= :from', { from: query.from });
     if (query.to) qb.andWhere('p.createdAt < :to::date + 1', { to: query.to });
@@ -412,7 +434,7 @@ export class PaymentsService {
       id: p.id,
       code: paymentCode(p.number),
       status: p.status,
-      statusLabel: STATUS_LABELS[p.status],
+      statusLabel: PAYMENT_LABELS[p.status],
       purpose: p.purpose,
       method: p.method,
       gateway: p.gateway,
@@ -433,6 +455,16 @@ export class PaymentsService {
             code: `BK-${p.reservation.number}`,
             serviceName: p.reservation.serviceName,
             clinicName: clinic?.name ?? null,
+            scheduledAt: p.reservation.scheduledAt,
+            pet: p.reservation.pet
+              ? {
+                  id: p.reservation.pet.id,
+                  name: p.reservation.pet.name,
+                  type: p.reservation.pet.type,
+                  breed: p.reservation.pet.breed,
+                  photoUrl: p.reservation.pet.photoUrl ?? null,
+                }
+              : null,
           }
         : null,
       createdAt: p.createdAt,

@@ -21,6 +21,7 @@ import { UpdatePetDto, validateAgeFields } from './dto/update-pet.dto.js';
 import { Pet } from './entities/pet.entity.js';
 import { PetVaccine } from './entities/pet-vaccine.entity.js';
 import { PetDocument } from './entities/pet-document.entity.js';
+import { PetImage } from './entities/pet-image.entity.js';
 import { paginated } from '../../common/dto/pagination-query.dto.js';
 import {
   AdminPetListItemDto,
@@ -50,6 +51,11 @@ const PET_STATUS_LABELS: Record<PetStatus, string> = {
   [PetStatus.DRAFT]: 'پیش‌نویس',
 };
 
+/** Planned and cancelled doses (admin only) are not part of the pet's history. */
+function isGivenVaccine(vaccine: PetVaccine): boolean {
+  return vaccine.status !== 'pending' && vaccine.status !== 'cancelled';
+}
+
 @Injectable()
 export class PetsService {
   private readonly logger = new Logger(PetsService.name);
@@ -65,6 +71,8 @@ export class PetsService {
     private readonly usersRepository: Repository<User>,
     @InjectRepository(Reservation)
     private readonly reservationsRepository: Repository<Reservation>,
+    @InjectRepository(PetImage)
+    private readonly imagesRepository: Repository<PetImage>,
   ) {}
 
   async createDraft(ownerId: string, dto?: UpdatePetDto) {
@@ -277,16 +285,24 @@ export class PetsService {
     return document;
   }
 
-  async submit(ownerId: string, petId: string) {
+  /**
+   * `allowUnknownCare`: an Admin may not know the health, vaccination and food
+   * answers, so those stay empty instead of being guessed.
+   */
+  async submit(
+    ownerId: string,
+    petId: string,
+    { allowUnknownCare = false } = {},
+  ) {
     const pet = await this.getOwnedPet(ownerId, petId, true);
 
     if (pet.status === PetStatus.ACTIVE) {
       throw new BadRequestException('این حیوان خانگی قبلاً ثبت شده است');
     }
 
-    this.validateReadyForSubmit(pet);
+    this.validateReadyForSubmit(pet, allowUnknownCare);
 
-    const result = await this.petsRepository
+    const query = this.petsRepository
       .createQueryBuilder()
       .update(Pet)
       .set({ status: PetStatus.ACTIVE })
@@ -298,19 +314,22 @@ export class PetsService {
       .andWhere('"gender" IS NOT NULL')
       .andWhere('("birthDate" IS NOT NULL OR "approximateAge" IS NOT NULL)')
       .andWhere('"weight" IS NOT NULL')
-      .andWhere('"height" IS NOT NULL')
-      .andWhere('"healthStatus" IS NOT NULL')
-      .andWhere('"vaccinationStatus" IS NOT NULL')
-      .andWhere('"foodType" IS NOT NULL')
-      .andWhere('"mealsPerDay" IS NOT NULL')
-      .execute();
+      .andWhere('"height" IS NOT NULL');
+    if (!allowUnknownCare) {
+      query
+        .andWhere('"healthStatus" IS NOT NULL')
+        .andWhere('"vaccinationStatus" IS NOT NULL')
+        .andWhere('"foodType" IS NOT NULL')
+        .andWhere('"mealsPerDay" IS NOT NULL');
+    }
+    const result = await query.execute();
 
     if (result.affected !== 1) {
       const current = await this.getOwnedPet(ownerId, petId, true);
       if (current.status === PetStatus.ACTIVE) {
         throw new BadRequestException('این حیوان خانگی قبلاً ثبت شده است');
       }
-      this.validateReadyForSubmit(current);
+      this.validateReadyForSubmit(current, allowUnknownCare);
       throw new BadRequestException('ثبت حیوان خانگی انجام نشد');
     }
     const saved = await this.getOwnedPet(ownerId, petId, true);
@@ -428,7 +447,9 @@ export class PetsService {
     await this.assertPetOwnerExists(userId);
     const draft = await this.createDraft(userId, dto);
     try {
-      const { pet } = await this.submit(userId, draft.id);
+      const { pet } = await this.submit(userId, draft.id, {
+        allowUnknownCare: true,
+      });
       return this.withAdminDocumentUrls(userId, pet);
     } catch (error) {
       await this.petsRepository.delete({ id: draft.id, ownerId: userId });
@@ -460,11 +481,16 @@ export class PetsService {
   }
 
   private async removePet(pet: Pet) {
+    // Read before the delete: the gallery rows cascade away with the pet.
+    const images = await this.imagesRepository.find({
+      where: { petId: pet.id },
+    });
     await this.petsRepository.remove(pet);
     await this.removeFilesQuietly(
       [
         ...(pet.documents?.map((document) => document.fileUrl) ?? []),
         ...(pet.photoUrl ? [pet.photoUrl] : []),
+        ...images.map((image) => image.url),
       ],
       pet.id,
     );
@@ -579,7 +605,7 @@ export class PetsService {
     return pet;
   }
 
-  private validateReadyForSubmit(pet: Pet) {
+  private validateReadyForSubmit(pet: Pet, allowUnknownCare: boolean) {
     const missing: string[] = [];
 
     if (!pet.name) missing.push('name');
@@ -590,10 +616,12 @@ export class PetsService {
     }
     if (pet.weight == null) missing.push('weight');
     if (pet.height == null) missing.push('height');
-    if (!pet.healthStatus) missing.push('healthStatus');
-    if (!pet.vaccinationStatus) missing.push('vaccinationStatus');
-    if (!pet.foodType) missing.push('foodType');
-    if (!pet.mealsPerDay) missing.push('mealsPerDay');
+    if (!allowUnknownCare) {
+      if (!pet.healthStatus) missing.push('healthStatus');
+      if (!pet.vaccinationStatus) missing.push('vaccinationStatus');
+      if (!pet.foodType) missing.push('foodType');
+      if (!pet.mealsPerDay) missing.push('mealsPerDay');
+    }
 
     if (missing.length) {
       throw new BadRequestException(
@@ -602,7 +630,7 @@ export class PetsService {
     }
   }
 
-  private formatPetResponse(pet: Pet) {
+  formatPetResponse(pet: Pet) {
     return {
       id: pet.id,
       status: pet.status,
@@ -628,7 +656,7 @@ export class PetsService {
       vaccinationStatus: pet.vaccinationStatus,
       lastDewormingDate: pet.lastDewormingDate,
       dewormingType: pet.dewormingType,
-      vaccines: pet.vaccines?.map((v) => ({
+      vaccines: pet.vaccines?.filter(isGivenVaccine).map((v) => ({
         id: v.id,
         vaccineName: v.vaccineName,
         vaccineDate: v.vaccineDate,

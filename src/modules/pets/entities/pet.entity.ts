@@ -122,6 +122,10 @@ export class Pet {
   @Column({ type: 'varchar', nullable: true })
   photoUrl: string | null;
 
+  /** `null` means nobody has said yet. */
+  @Column({ type: 'boolean', nullable: true })
+  isNeutered: boolean | null;
+
   @OneToMany(() => PetVaccine, (vaccine) => vaccine.pet, { cascade: true })
   vaccines: Relation<PetVaccine[]>;
 

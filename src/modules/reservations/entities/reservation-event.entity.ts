@@ -30,6 +30,13 @@ export class ReservationEvent {
   @Column({ type: 'text' })
   message: string;
 
+  /** Why and how staff changed the time. Not part of the owner's history. */
+  @Column({ type: 'varchar', length: 200, nullable: true })
+  reason: string | null;
+
+  @Column({ type: 'text', nullable: true })
+  notes: string | null;
+
   @Column({ type: 'uuid', nullable: true })
   actorId: string | null;
 

@@ -6,6 +6,12 @@ export enum ReservationStatus {
   NO_SHOW = 'no_show',
 }
 
+export enum ReservationPriority {
+  NORMAL = 'normal',
+  URGENT = 'urgent',
+  EMERGENCY = 'emergency',
+}
+
 export enum PaymentStatus {
   PENDING = 'pending',
   SUCCESS = 'success',
@@ -35,6 +41,14 @@ export enum TicketPriority {
   LOW = 'low',
   NORMAL = 'normal',
   HIGH = 'high',
+}
+
+export enum FaqCategory {
+  ACCOUNT = 'account',
+  CLINICS = 'clinics',
+  PETS = 'pets',
+  PAYMENT = 'payment',
+  RESERVATION = 'reservation',
 }
 
 export enum MessageSenderRole {

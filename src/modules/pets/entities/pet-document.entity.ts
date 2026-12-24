@@ -8,6 +8,7 @@ import {
   Index,
 } from 'typeorm';
 import type { Relation } from 'typeorm';
+import { User } from '../../users/entities/user.entity.js';
 import { Pet } from './pet.entity.js';
 
 @Entity('pet_documents')
@@ -34,6 +35,28 @@ export class PetDocument {
 
   @Column({ type: 'int' })
   sizeBytes: number;
+
+  @Column({ type: 'varchar', length: 30, nullable: true })
+  type: string | null;
+
+  @Column({ type: 'varchar', length: 200, nullable: true })
+  title: string | null;
+
+  @Column({ type: 'date', nullable: true })
+  documentDate: string | null;
+
+  @Column({ type: 'uuid', nullable: true })
+  vetId: string | null;
+
+  @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({
+    name: 'vetId',
+    foreignKeyConstraintName: 'FK_pet_documents_vetId',
+  })
+  vet: Relation<User | null>;
+
+  @Column({ type: 'text', nullable: true })
+  notes: string | null;
 
   @CreateDateColumn()
   createdAt: Date;
