@@ -155,6 +155,13 @@ export class QueryPaymentsDto extends PaginationQueryDto {
   @IsUUID()
   reservationId?: string;
 
+  @ApiPropertyOptional({
+    description: 'Clinic account UUID (of the paid reservation)',
+  })
+  @IsOptional()
+  @IsUUID()
+  clinicId?: string;
+
   @ApiPropertyOptional({ example: '2026-12-01' })
   @IsOptional()
   @IsDateString()
@@ -167,6 +174,18 @@ export class QueryPaymentsDto extends PaginationQueryDto {
 }
 
 export class PaymentStatsQueryDto {
+  @ApiPropertyOptional({ description: 'Only payments by this user' })
+  @IsOptional()
+  @IsUUID()
+  userId?: string;
+
+  @ApiPropertyOptional({
+    description: 'Clinic account UUID (of the paid reservation)',
+  })
+  @IsOptional()
+  @IsUUID()
+  clinicId?: string;
+
   @ApiPropertyOptional({ example: '2026-12-01' })
   @IsOptional()
   @IsDateString()

@@ -8,11 +8,14 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  IsUUID,
   MaxLength,
   Min,
+  ValidateIf,
 } from 'class-validator';
 import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto.js';
 import {
+  FaqCategory,
   TicketPriority,
   TicketStatus,
 } from '../../../common/enums/admin-panel.enums.js';
@@ -64,7 +67,31 @@ export class CreateTicketDto {
   occurredAt?: string;
 }
 
+/** A ticket the Admin opens on behalf of a user. */
+export class AdminCreateTicketDto extends CreateTicketDto {
+  @ApiProperty({ description: 'The user the ticket belongs to' })
+  @IsUUID(undefined, { message: 'کاربر معتبر نیست' })
+  userId: string;
+}
+
 export class UpdateTicketDto {
+  @ApiPropertyOptional()
+  // Omit to leave it alone; null or blank is refused.
+  @ValidateIf((_, value) => value !== undefined)
+  @Transform(trim)
+  @IsString()
+  @IsNotEmpty({ message: 'موضوع الزامی است' })
+  @MaxLength(200)
+  subject?: string;
+
+  @ApiPropertyOptional()
+  @ValidateIf((_, value) => value !== undefined)
+  @Transform(trim)
+  @IsString()
+  @IsNotEmpty({ message: 'شرح مشکل الزامی است' })
+  @MaxLength(5000)
+  description?: string;
+
   @ApiPropertyOptional({ enum: TicketStatus })
   @IsOptional()
   @IsEnum(TicketStatus)
@@ -148,6 +175,18 @@ export class CreateFaqDto {
   @MaxLength(5000)
   answer: string;
 
+  @ApiPropertyOptional({ enum: FaqCategory, nullable: true })
+  @IsOptional()
+  @IsEnum(FaqCategory, { message: 'دسته‌بندی معتبر نیست' })
+  category?: FaqCategory | null;
+
+  @ApiPropertyOptional({ example: 'رزرو، نوبت', nullable: true })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(300)
+  keywords?: string | null;
+
   @ApiPropertyOptional({ default: 0 })
   @IsOptional()
   @IsInt()
@@ -163,6 +202,11 @@ export class CreateFaqDto {
 export class UpdateFaqDto extends PartialType(CreateFaqDto) {}
 
 export class QueryFaqDto {
+  @ApiPropertyOptional({ enum: FaqCategory })
+  @IsOptional()
+  @IsEnum(FaqCategory)
+  category?: FaqCategory;
+
   @ApiPropertyOptional()
   @IsOptional()
   @Transform(trim)

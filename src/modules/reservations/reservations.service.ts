@@ -9,6 +9,7 @@ import { DataSource, In, Repository } from 'typeorm';
 import { Paginated, paginated } from '../../common/dto/pagination-query.dto.js';
 import {
   PaymentStatus,
+  ReservationPriority,
   ReservationStatus,
 } from '../../common/enums/admin-panel.enums.js';
 import { UserRole } from '../../common/enums/user-role.enum.js';
@@ -35,7 +36,7 @@ const ACTIVE_STATUSES = [
   ReservationStatus.CONFIRMED,
 ];
 
-const STATUS_LABELS: Record<ReservationStatus, string> = {
+export const RESERVATION_STATUS_LABELS: Record<ReservationStatus, string> = {
   [ReservationStatus.PENDING]: 'در انتظار تایید',
   [ReservationStatus.CONFIRMED]: 'تایید شده',
   [ReservationStatus.COMPLETED]: 'انجام شده',
@@ -43,12 +44,43 @@ const STATUS_LABELS: Record<ReservationStatus, string> = {
   [ReservationStatus.NO_SHOW]: 'عدم مراجعه',
 };
 
-const PAYMENT_STATUS_LABELS: Record<ReservationPaymentStatus, string> = {
+export const PAYMENT_STATUS_LABELS: Record<ReservationPaymentStatus, string> = {
   [ReservationPaymentStatus.UNPAID]: 'پرداخت نشده',
   [ReservationPaymentStatus.PENDING]: 'در انتظار پرداخت',
   [ReservationPaymentStatus.PAID]: 'پرداخت شده',
   [ReservationPaymentStatus.REFUNDED]: 'مسترد شده',
 };
+
+export const PRIORITY_LABELS: Record<ReservationPriority, string> = {
+  [ReservationPriority.NORMAL]: 'عادی',
+  [ReservationPriority.URGENT]: 'فوری',
+  [ReservationPriority.EMERGENCY]: 'اورژانسی',
+};
+
+/** The one payment state shown for a reservation, from all its payments. */
+export function summarizePayments(payments: Payment[]): {
+  status: ReservationPaymentStatus;
+  paidAmount: number;
+} {
+  const paid = payments.filter(
+    (p) =>
+      p.status === PaymentStatus.SUCCESS ||
+      p.status === PaymentStatus.REFUNDED,
+  );
+  const paidAmount = paid.reduce(
+    (sum, p) => sum + p.finalAmount - p.refundedAmount,
+    0,
+  );
+  let status = ReservationPaymentStatus.UNPAID;
+  if (paid.some((p) => p.status === PaymentStatus.SUCCESS)) {
+    status = ReservationPaymentStatus.PAID;
+  } else if (paid.length > 0) {
+    status = ReservationPaymentStatus.REFUNDED;
+  } else if (payments.some((p) => p.status === PaymentStatus.PENDING)) {
+    status = ReservationPaymentStatus.PENDING;
+  }
+  return { status, paidAmount };
+}
 
 const PET_TYPE_LABELS: Record<PetType, string> = {
   [PetType.CAT]: 'گربه',
@@ -85,6 +117,8 @@ export interface ReservationListItem {
   scheduledAt: Date;
   durationMinutes: number;
   price: number;
+  priority: ReservationPriority;
+  priorityLabel: string;
   paymentStatus: ReservationPaymentStatus;
   paymentStatusLabel: string;
   owner: PersonView & { profilePictureUrl?: string | null };
@@ -210,7 +244,7 @@ export class ReservationsService {
     const clinicProfile = reservation.clinicId
       ? clinics.get(reservation.clinicId)
       : undefined;
-    const paymentSummary = this.summarizePayments(payments);
+    const paymentSummary = summarizePayments(payments);
     const listItem = this.toListItem(reservation, clinics, paymentSummary);
     return {
       ...listItem,
@@ -273,6 +307,8 @@ export class ReservationsService {
       })),
       notes: notes.map((n) => ({
         id: n.id,
+        title: n.title,
+        category: n.category,
         text: n.text,
         author: n.author
           ? { id: n.author.id, fullName: n.author.fullName }
@@ -283,6 +319,8 @@ export class ReservationsService {
         id: e.id,
         type: e.type,
         message: e.message,
+        reason: e.reason,
+        notes: e.notes,
         createdAt: e.createdAt,
       })),
       updatedAt: reservation.updatedAt,
@@ -355,7 +393,7 @@ export class ReservationsService {
       await this.addEvent(
         id,
         'status',
-        `وضعیت رزرو به «${STATUS_LABELS[status]}» تغییر کرد`,
+        `وضعیت رزرو به «${RESERVATION_STATUS_LABELS[status]}» تغییر کرد`,
         actorId,
       );
     }
@@ -382,7 +420,10 @@ export class ReservationsService {
       scheduledAt,
       durationMinutes,
     });
-    await this.addEvent(id, 'rescheduled', 'زمان رزرو تغییر کرد', actorId);
+    await this.addEvent(id, 'rescheduled', 'زمان رزرو تغییر کرد', actorId, {
+      reason: dto.reason || null,
+      notes: dto.notes || null,
+    });
     await this.notifyOwner(
       reservation,
       'تغییر زمان نوبت',
@@ -414,7 +455,7 @@ export class ReservationsService {
       await this.addEvent(
         id,
         'status',
-        `وضعیت رزرو به «${STATUS_LABELS[status]}» تغییر کرد`,
+        `وضعیت رزرو به «${RESERVATION_STATUS_LABELS[status]}» تغییر کرد`,
         actorId,
       );
       await this.notifyOwner(
@@ -422,7 +463,7 @@ export class ReservationsService {
         'تغییر وضعیت نوبت',
         status === ReservationStatus.COMPLETED
           ? `نوبت «${reservation.serviceName}» انجام شد؛ نظر خود را ثبت کنید.`
-          : `نوبت «${reservation.serviceName}» ${STATUS_LABELS[status]} شد.`,
+          : `نوبت «${reservation.serviceName}» ${RESERVATION_STATUS_LABELS[status]} شد.`,
       );
     }
     return this.findOne(id);
@@ -451,10 +492,21 @@ export class ReservationsService {
     await this.reservationsRepository.remove(await this.getOrThrow(id));
   }
 
-  async addNote(id: string, text: string, authorId: string) {
+  async addNote(
+    id: string,
+    text: string,
+    authorId: string,
+    extra: { title?: string; category?: string } = {},
+  ) {
     await this.getOrThrow(id);
     await this.notesRepository.save(
-      this.notesRepository.create({ reservationId: id, text, authorId }),
+      this.notesRepository.create({
+        reservationId: id,
+        text,
+        authorId,
+        title: extra.title || null,
+        category: extra.category || null,
+      }),
     );
     return (await this.findOne(id)).notes;
   }
@@ -565,12 +617,14 @@ export class ReservationsService {
     type: string,
     message: string,
     actorId: string,
+    extra: { reason?: string | null; notes?: string | null } = {},
   ): Promise<void> {
     await this.eventsRepository.insert({
       reservationId,
       type,
       message,
       actorId,
+      ...extra,
     });
   }
 
@@ -585,30 +639,6 @@ export class ReservationsService {
       where: { userId: In(ids) },
     });
     return new Map(clinics.map((clinic) => [clinic.userId, clinic]));
-  }
-
-  private summarizePayments(payments: Payment[]): {
-    status: ReservationPaymentStatus;
-    paidAmount: number;
-  } {
-    const paid = payments.filter(
-      (p) =>
-        p.status === PaymentStatus.SUCCESS ||
-        p.status === PaymentStatus.REFUNDED,
-    );
-    const paidAmount = paid.reduce(
-      (sum, p) => sum + p.finalAmount - p.refundedAmount,
-      0,
-    );
-    let status = ReservationPaymentStatus.UNPAID;
-    if (paid.some((p) => p.status === PaymentStatus.SUCCESS)) {
-      status = ReservationPaymentStatus.PAID;
-    } else if (paid.length > 0) {
-      status = ReservationPaymentStatus.REFUNDED;
-    } else if (payments.some((p) => p.status === PaymentStatus.PENDING)) {
-      status = ReservationPaymentStatus.PENDING;
-    }
-    return { status, paidAmount };
   }
 
   /** Admin cancel ignores owner ADR-0004 lead time; any active reservation is cancellable. */
@@ -711,7 +741,7 @@ export class ReservationsService {
       byReservation.set(payment.reservationId, list);
     }
     for (const id of ids) {
-      map.set(id, this.summarizePayments(byReservation.get(id) ?? []));
+      map.set(id, summarizePayments(byReservation.get(id) ?? []));
     }
     return map;
   }
@@ -727,11 +757,13 @@ export class ReservationsService {
       id: r.id,
       code: reservationCode(r.number),
       status: r.status,
-      statusLabel: STATUS_LABELS[r.status],
+      statusLabel: RESERVATION_STATUS_LABELS[r.status],
       serviceName: r.serviceName,
       scheduledAt: r.scheduledAt,
       durationMinutes: r.durationMinutes,
       price: r.price,
+      priority: r.priority,
+      priorityLabel: PRIORITY_LABELS[r.priority],
       paymentStatus,
       paymentStatusLabel:
         PAYMENT_STATUS_LABELS[paymentStatus] ??

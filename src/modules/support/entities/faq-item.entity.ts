@@ -5,6 +5,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import type { FaqCategory } from '../../../common/enums/admin-panel.enums.js';
 
 @Entity('faq_items')
 export class FaqItem {
@@ -16,6 +17,13 @@ export class FaqItem {
 
   @Column({ type: 'text' })
   answer: string;
+
+  @Column({ type: 'varchar', length: 30, nullable: true })
+  category: FaqCategory | null;
+
+  /** Extra search words, as the admin typed them. */
+  @Column({ type: 'varchar', length: 300, nullable: true })
+  keywords: string | null;
 
   @Column({ type: 'int', default: 0 })
   sortOrder: number;
