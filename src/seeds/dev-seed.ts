@@ -13,7 +13,13 @@
  * Demo owner login: 09120000000 (OTP is logged by the mock SMS provider).
  * Refuses to run when NODE_ENV=production.
  */
-import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import type { QueryRunner } from 'typeorm';
 import { AppDataSource } from '../config/data-source.js';
@@ -30,7 +36,15 @@ const ASSETS = join(import.meta.dirname, 'assets');
 const UPLOADS = join(process.cwd(), 'uploads');
 
 /** Copies a seed image into an uploads folder and returns its public URL. */
-function upload(file: string, folder: 'clinic-media' | 'profile-pictures') {
+function upload(
+  file: string,
+  folder:
+    | 'clinic-media'
+    | 'profile-pictures'
+    | 'pet-photos'
+    | 'pet-gallery'
+    | 'pet-documents',
+) {
   const source = join(ASSETS, file);
   if (!existsSync(source)) return null;
   const dir = join(UPLOADS, folder);
@@ -1428,6 +1442,13 @@ async function main() {
       user,
     });
 
+    await seedPetFile(runner, {
+      now,
+      petId: pets[0],
+      vetId: vets[0],
+      ymd,
+    });
+
     await runner.commitTransaction();
     console.log('dev-seed: done. Demo owner phone: 09120000000');
   } catch (error) {
@@ -1436,6 +1457,136 @@ async function main() {
   } finally {
     await runner.release();
     await AppDataSource.destroy();
+  }
+}
+
+/** A one-page PDF with no text, so the seed needs no binary asset for it. */
+const BLANK_PDF =
+  '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n' +
+  '2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n' +
+  '3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]>>endobj\n' +
+  'trailer<</Root 1 0 R>>\n%%EOF\n';
+
+/**
+ * Fills one demo pet for the Admin Dashboard's pet file: every basic field, a
+ * gallery, vaccines in all three states and three documents. Only empty fields
+ * are written, so it is safe on a database that was seeded before.
+ */
+async function seedPetFile(
+  runner: QueryRunner,
+  input: {
+    now: string;
+    petId: string;
+    vetId: string;
+    ymd: (daysAgo: number) => string;
+  },
+) {
+  const { now, petId, vetId, ymd } = input;
+
+  await runner.query(
+    `UPDATE "pets" SET
+       "color" = COALESCE("color", 'خاکستری و سفید'),
+       "microchipNumber" = COALESCE("microchipNumber", '985123456789001'),
+       "isNeutered" = COALESCE("isNeutered", true),
+       "additionalNotes" = COALESCE("additionalNotes", 'گربه‌ای آرام و اجتماعی است و به محیط‌های آرام علاقه دارد. پرونده برای پیگیری قطره چشمی فعال است.'),
+       "allergies" = CASE WHEN "allergies" IN ('ندارد', 'None') THEN 'حساسیت به غلات خشک' ELSE "allergies" END,
+       "underlyingDiseases" = CASE WHEN "underlyingDiseases" IN ('ندارد', 'None') THEN 'نیاز به قطره چشمی روزانه' ELSE "underlyingDiseases" END,
+       "photoUrl" = COALESCE("photoUrl", $2)
+     WHERE "id" = $1`,
+    [petId, upload('gallery-1.png', 'pet-photos')],
+  );
+
+  const gallery = [
+    'gallery-1.png',
+    'gallery-3.png',
+    'gallery-4.png',
+    'hero.png',
+    'reviewer.png',
+    'vet-hero.png',
+  ];
+  for (const [i, file] of gallery.entries()) {
+    const url = upload(file, 'pet-gallery');
+    if (!url) continue;
+    await insert(runner, 'pet_images', [
+      { id: id(40, i + 1), petId, url, createdAt: now },
+    ]);
+  }
+
+  for (const [n, batchNumber] of [
+    [1, 'BN-2025-4567'],
+    [2, 'BN-2025-4568'],
+  ] as const) {
+    await runner.query(
+      `UPDATE "pet_vaccines" SET "type" = 'mandatory', "vetId" = $2, "batchNumber" = $3, "place" = 'کلینیک دامپزشکی آوا'
+       WHERE "id" = $1 AND "type" IS NULL`,
+      [id(15, n), vetId, batchNumber],
+    );
+  }
+  await insert(runner, 'pet_vaccines', [
+    {
+      id: id(15, 20),
+      petId,
+      vaccineName: 'کزاز و عفونی سالانه',
+      type: 'booster',
+      vaccineDate: ymd(-14),
+      vetId,
+      status: 'pending',
+      createdAt: now,
+    },
+    {
+      id: id(15, 21),
+      petId,
+      vaccineName: 'لوکمی گربه',
+      type: 'optional',
+      vaccineDate: ymd(30),
+      vetId,
+      status: 'cancelled',
+      notes: 'به تشخیص دامپزشک انجام نشد.',
+      createdAt: now,
+    },
+  ]);
+
+  const documentsDir = join(UPLOADS, 'pet-documents');
+  mkdirSync(documentsDir, { recursive: true });
+  writeFileSync(join(documentsDir, 'seed-prescription.pdf'), BLANK_PDF);
+  const documents = [
+    {
+      fileUrl: upload('gallery-3.png', 'pet-documents'),
+      originalName: 'نتیجه آزمایش خون.png',
+      mimeType: 'image/png',
+      type: 'lab_result',
+      title: 'آزمایش خون سالانه',
+      documentDate: ymd(40),
+    },
+    {
+      fileUrl: upload('gallery-4.png', 'pet-documents'),
+      originalName: 'تصویر رادیولوژی.png',
+      mimeType: 'image/png',
+      type: 'imaging',
+      title: 'رادیوگرافی قفسه سینه',
+      documentDate: ymd(100),
+    },
+    {
+      fileUrl: '/uploads/pet-documents/seed-prescription.pdf',
+      originalName: 'نسخه دارویی.pdf',
+      mimeType: 'application/pdf',
+      type: 'prescription',
+      title: 'نسخه قطره چشمی',
+      documentDate: ymd(130),
+    },
+  ];
+  for (const [i, document] of documents.entries()) {
+    if (!document.fileUrl) continue;
+    await insert(runner, 'pet_documents', [
+      {
+        id: id(41, i + 1),
+        petId,
+        ...document,
+        sizeBytes: statSync(join(process.cwd(), document.fileUrl)).size,
+        vetId,
+        createdAt: now,
+      },
+    ]);
   }
 }
 

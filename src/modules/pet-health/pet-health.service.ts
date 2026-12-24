@@ -116,7 +116,10 @@ export class PetHealthService {
       surgeries,
       vaccines: vaccines.map((v) => ({
         ...v,
-        isOverdue: v.nextDueDate !== null && v.nextDueDate < today,
+        isOverdue:
+          v.status !== 'cancelled' &&
+          v.nextDueDate !== null &&
+          v.nextDueDate < today,
       })),
       documentCount: documents,
     };
@@ -392,7 +395,10 @@ export class PetHealthService {
     });
     return vaccines.map((v) => ({
       ...v,
-      isOverdue: v.nextDueDate !== null && v.nextDueDate < today,
+      isOverdue:
+        v.status !== 'cancelled' &&
+        v.nextDueDate !== null &&
+        v.nextDueDate < today,
     }));
   }
 
@@ -485,6 +491,7 @@ export class PetHealthService {
           petId,
           d: beforeDate,
         })
+        .andWhere(`v.status = 'done'`)
         .orderBy('v.vaccineDate', 'DESC')
         .take(take)
         .getMany();

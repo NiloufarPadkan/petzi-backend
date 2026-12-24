@@ -324,7 +324,14 @@ export class ReservationsService {
       clinicId:
         dto.clinicId === undefined ? reservation.clinicId : dto.clinicId,
     };
-    await this.assertParties(merged);
+    // A transferred pet stays on its old reservations: check ownership only
+    // when this edit changes the pet or the owner.
+    const relinked =
+      merged.petId !== reservation.petId ||
+      merged.ownerId !== reservation.ownerId;
+    await this.assertParties(
+      relinked ? merged : { ...merged, petId: undefined },
+    );
 
     const { scheduledAt: scheduledRaw, status, ...rest } = dto;
     const scheduledAt = scheduledRaw

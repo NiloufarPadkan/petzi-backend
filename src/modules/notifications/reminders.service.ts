@@ -96,6 +96,7 @@ export class RemindersService implements OnModuleInit, OnModuleDestroy {
       .innerJoinAndSelect('v.pet', 'pet')
       .where('pet.status = :active', { active: PetStatus.ACTIVE })
       .andWhere('v.nextDueDate IS NOT NULL')
+      .andWhere(`v.status != 'cancelled'`)
       .andWhere('v.nextDueDate <= :until AND v.nextDueDate >= :since', {
         until: addDays(today, VACCINE_LEAD_DAYS),
         since: addDays(today, -30),

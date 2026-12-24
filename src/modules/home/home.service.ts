@@ -198,6 +198,7 @@ export class HomeService {
       .andWhere('v.nextDueDate IS NOT NULL AND v.nextDueDate <= :until', {
         until: addDays(today, VACCINE_LEAD_DAYS),
       })
+      .andWhere(`v.status != 'cancelled'`)
       .orderBy('v.nextDueDate', 'ASC')
       .limit(10)
       .getMany();

@@ -18,6 +18,8 @@ import { Otp } from './modules/otp/entities/otp.entity.js';
 import { Pet } from './modules/pets/entities/pet.entity.js';
 import { PetVaccine } from './modules/pets/entities/pet-vaccine.entity.js';
 import { PetDocument } from './modules/pets/entities/pet-document.entity.js';
+import { PetImage } from './modules/pets/entities/pet-image.entity.js';
+import { PetTransfer } from './modules/pets/entities/pet-transfer.entity.js';
 import { Address } from './modules/addresses/entities/address.entity.js';
 import { Subscription } from './modules/subscriptions/entities/subscription.entity.js';
 import { UserNote } from './modules/users/entities/user-note.entity.js';
@@ -106,6 +108,8 @@ import { VetPanelModule } from './modules/vet-panel/vet-panel.module.js';
           Pet,
           PetVaccine,
           PetDocument,
+          PetImage,
+          PetTransfer,
           Address,
           Subscription,
           UserNote,
