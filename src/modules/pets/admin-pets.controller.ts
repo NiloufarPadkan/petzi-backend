@@ -67,7 +67,7 @@ export class AdminPetsController {
   @ApiOperation({
     summary: 'Add a pet to a pet owner',
     description:
-      'Creates an active pet in one step. Same schema as PATCH /pets/{id}; the required submit fields (name, type, gender, birthDate|approximateAge, weight, height, healthStatus, vaccinationStatus, foodType, mealsPerDay) must be present.',
+      'Creates an active pet in one step. Same schema as PATCH /pets/{id}; the required submit fields (name, type, gender, birthDate|approximateAge, weight, height) must be present. healthStatus, vaccinationStatus, foodType and mealsPerDay may be left out; they stay empty.',
   })
   @ApiCreatedResponse({ type: PetResponseDto })
   create(

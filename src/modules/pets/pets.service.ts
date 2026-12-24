@@ -285,16 +285,24 @@ export class PetsService {
     return document;
   }
 
-  async submit(ownerId: string, petId: string) {
+  /**
+   * `allowUnknownCare`: an Admin may not know the health, vaccination and food
+   * answers, so those stay empty instead of being guessed.
+   */
+  async submit(
+    ownerId: string,
+    petId: string,
+    { allowUnknownCare = false } = {},
+  ) {
     const pet = await this.getOwnedPet(ownerId, petId, true);
 
     if (pet.status === PetStatus.ACTIVE) {
       throw new BadRequestException('این حیوان خانگی قبلاً ثبت شده است');
     }
 
-    this.validateReadyForSubmit(pet);
+    this.validateReadyForSubmit(pet, allowUnknownCare);
 
-    const result = await this.petsRepository
+    const query = this.petsRepository
       .createQueryBuilder()
       .update(Pet)
       .set({ status: PetStatus.ACTIVE })
@@ -306,19 +314,22 @@ export class PetsService {
       .andWhere('"gender" IS NOT NULL')
       .andWhere('("birthDate" IS NOT NULL OR "approximateAge" IS NOT NULL)')
       .andWhere('"weight" IS NOT NULL')
-      .andWhere('"height" IS NOT NULL')
-      .andWhere('"healthStatus" IS NOT NULL')
-      .andWhere('"vaccinationStatus" IS NOT NULL')
-      .andWhere('"foodType" IS NOT NULL')
-      .andWhere('"mealsPerDay" IS NOT NULL')
-      .execute();
+      .andWhere('"height" IS NOT NULL');
+    if (!allowUnknownCare) {
+      query
+        .andWhere('"healthStatus" IS NOT NULL')
+        .andWhere('"vaccinationStatus" IS NOT NULL')
+        .andWhere('"foodType" IS NOT NULL')
+        .andWhere('"mealsPerDay" IS NOT NULL');
+    }
+    const result = await query.execute();
 
     if (result.affected !== 1) {
       const current = await this.getOwnedPet(ownerId, petId, true);
       if (current.status === PetStatus.ACTIVE) {
         throw new BadRequestException('این حیوان خانگی قبلاً ثبت شده است');
       }
-      this.validateReadyForSubmit(current);
+      this.validateReadyForSubmit(current, allowUnknownCare);
       throw new BadRequestException('ثبت حیوان خانگی انجام نشد');
     }
     const saved = await this.getOwnedPet(ownerId, petId, true);
@@ -436,7 +447,9 @@ export class PetsService {
     await this.assertPetOwnerExists(userId);
     const draft = await this.createDraft(userId, dto);
     try {
-      const { pet } = await this.submit(userId, draft.id);
+      const { pet } = await this.submit(userId, draft.id, {
+        allowUnknownCare: true,
+      });
       return this.withAdminDocumentUrls(userId, pet);
     } catch (error) {
       await this.petsRepository.delete({ id: draft.id, ownerId: userId });
@@ -592,7 +605,7 @@ export class PetsService {
     return pet;
   }
 
-  private validateReadyForSubmit(pet: Pet) {
+  private validateReadyForSubmit(pet: Pet, allowUnknownCare: boolean) {
     const missing: string[] = [];
 
     if (!pet.name) missing.push('name');
@@ -603,10 +616,12 @@ export class PetsService {
     }
     if (pet.weight == null) missing.push('weight');
     if (pet.height == null) missing.push('height');
-    if (!pet.healthStatus) missing.push('healthStatus');
-    if (!pet.vaccinationStatus) missing.push('vaccinationStatus');
-    if (!pet.foodType) missing.push('foodType');
-    if (!pet.mealsPerDay) missing.push('mealsPerDay');
+    if (!allowUnknownCare) {
+      if (!pet.healthStatus) missing.push('healthStatus');
+      if (!pet.vaccinationStatus) missing.push('vaccinationStatus');
+      if (!pet.foodType) missing.push('foodType');
+      if (!pet.mealsPerDay) missing.push('mealsPerDay');
+    }
 
     if (missing.length) {
       throw new BadRequestException(
