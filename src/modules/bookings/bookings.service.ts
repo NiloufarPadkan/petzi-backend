@@ -270,8 +270,14 @@ export class BookingsService {
     }
     const services = await this.providersService.getVetServices(vet);
     const service = services.find((s) => s.name === reservation.serviceName);
+    // The pet may have been transferred to someone else since this booking.
+    const stillOwned =
+      !!reservation.petId &&
+      (await this.petsRepository.exists({
+        where: { id: reservation.petId, ownerId },
+      }));
     return {
-      petId: reservation.petId,
+      petId: stillOwned ? reservation.petId : null,
       vetId: vet.userId,
       clinicId: vet.clinicId,
       serviceId: service?.id ?? null,
