@@ -31,6 +31,12 @@ export class ReservationNote {
   @JoinColumn({ name: 'authorId' })
   author: Relation<User | null>;
 
+  @Column({ type: 'varchar', length: 120, nullable: true })
+  title: string | null;
+
+  @Column({ type: 'varchar', length: 50, nullable: true })
+  category: string | null;
+
   @Column({ type: 'text' })
   text: string;
 

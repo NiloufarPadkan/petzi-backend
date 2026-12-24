@@ -67,6 +67,7 @@ export class AdminReservationsController {
       { header: 'وضعیت رزرو', key: 'status', width: 16 },
       { header: 'وضعیت پرداخت', key: 'payment', width: 16 },
       { header: 'مبلغ', key: 'price', width: 12 },
+      { header: 'اولویت', key: 'priority', width: 12 },
     ];
     for (const item of items) {
       sheet.addRow({
@@ -80,6 +81,7 @@ export class AdminReservationsController {
         status: item.statusLabel,
         payment: item.paymentStatusLabel,
         price: item.price,
+        priority: item.priorityLabel,
       });
     }
     res.setHeader(
@@ -151,7 +153,7 @@ export class AdminReservationsController {
     @Body() dto: ReservationNoteDto,
     @Req() req: AuthenticatedRequest,
   ) {
-    return this.reservationsService.addNote(id, dto.text, req.user.sub);
+    return this.reservationsService.addNote(id, dto.text, req.user.sub, dto);
   }
 
   @Delete(':id/notes/:noteId')

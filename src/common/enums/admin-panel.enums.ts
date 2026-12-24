@@ -6,6 +6,12 @@ export enum ReservationStatus {
   NO_SHOW = 'no_show',
 }
 
+export enum ReservationPriority {
+  NORMAL = 'normal',
+  URGENT = 'urgent',
+  EMERGENCY = 'emergency',
+}
+
 export enum PaymentStatus {
   PENDING = 'pending',
   SUCCESS = 'success',
