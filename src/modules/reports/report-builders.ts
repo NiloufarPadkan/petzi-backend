@@ -1,5 +1,6 @@
 import { Between, EntityManager, In } from 'typeorm';
 import {
+  PaymentMethod,
   PaymentPurpose,
   PaymentStatus,
   ReservationStatus,
@@ -163,6 +164,12 @@ async function reservationsSheet(
   };
 }
 
+const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
+  [PaymentMethod.ONLINE]: 'آنلاین',
+  [PaymentMethod.CASH]: 'نقدی',
+  [PaymentMethod.WALLET]: 'کیف پول',
+};
+
 async function revenueSheet(
   dataSource: Database,
   range: ReportRange,
@@ -210,7 +217,7 @@ async function revenueSheet(
       service: p.reservation?.serviceName ?? '',
       clinic:
         (p.reservation?.clinicId && clinics.get(p.reservation.clinicId)) || '',
-      method: p.method,
+      method: PAYMENT_METHOD_LABELS[p.method],
       gateway: p.gateway ?? '',
       status: PAYMENT_LABELS[p.status],
       paidAt: at(p.paidAt),
