@@ -15,8 +15,8 @@ import {
 } from '@nestjs/common';
 import { ApiNoContentResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
-import ExcelJS from 'exceljs';
 import { AdminOnly } from '../../common/decorators/admin-only.decorator.js';
+import { buildXlsx, sendXlsx } from '../../common/utils/excel.js';
 import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface.js';
 import {
   CancelReservationDto,
@@ -54,9 +54,7 @@ export class AdminReservationsController {
   @ApiOperation({ summary: 'Export the filtered reservation list as Excel' })
   async export(@Query() query: QueryReservationsDto, @Res() res: Response) {
     const items = await this.reservationsService.findAllForExport(query);
-    const workbook = new ExcelJS.Workbook();
-    const sheet = workbook.addWorksheet('Reservations');
-    sheet.columns = [
+    const columns = [
       { header: 'شناسه رزرو', key: 'code', width: 14 },
       { header: 'صاحب پت', key: 'owner', width: 22 },
       { header: 'موبایل', key: 'phone', width: 16 },
@@ -69,8 +67,7 @@ export class AdminReservationsController {
       { header: 'مبلغ', key: 'price', width: 12 },
       { header: 'اولویت', key: 'priority', width: 12 },
     ];
-    for (const item of items) {
-      sheet.addRow({
+    const rows = items.map((item) => ({
         code: item.code,
         owner: item.owner.fullName ?? '',
         phone: item.owner.phoneNumber,
@@ -82,18 +79,12 @@ export class AdminReservationsController {
         payment: item.paymentStatusLabel,
         price: item.price,
         priority: item.priorityLabel,
-      });
-    }
-    res.setHeader(
-      'Content-Type',
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    }));
+    sendXlsx(
+      res,
+      'reservations.xlsx',
+      await buildXlsx('Reservations', columns, rows),
     );
-    res.setHeader(
-      'Content-Disposition',
-      'attachment; filename="reservations.xlsx"',
-    );
-    await workbook.xlsx.write(res);
-    res.end();
   }
 
   @Get(':id')

@@ -14,8 +14,8 @@ import {
 } from '@nestjs/common';
 import { ApiNoContentResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
-import ExcelJS from 'exceljs';
 import { AdminOnly } from '../../common/decorators/admin-only.decorator.js';
+import { buildXlsx, sendXlsx } from '../../common/utils/excel.js';
 import {
   CreatePaymentDto,
   PaymentStatsQueryDto,
@@ -49,9 +49,7 @@ export class AdminPaymentsController {
   @ApiOperation({ summary: 'Export the filtered payment list as Excel' })
   async export(@Query() query: QueryPaymentsDto, @Res() res: Response) {
     const items = await this.paymentsService.findAllForExport(query);
-    const workbook = new ExcelJS.Workbook();
-    const sheet = workbook.addWorksheet('Payments');
-    sheet.columns = [
+    const columns = [
       { header: 'شناسه تراکنش', key: 'code', width: 14 },
       { header: 'شناسه رزرو', key: 'reservation', width: 14 },
       { header: 'صاحب پت', key: 'owner', width: 22 },
@@ -63,32 +61,21 @@ export class AdminPaymentsController {
       { header: 'درگاه', key: 'gateway', width: 14 },
       { header: 'تاریخ پرداخت', key: 'paidAt', width: 22 },
     ];
-    for (const item of items) {
-      sheet.addRow({
-        code: item.code,
-        reservation: item.reservation?.code ?? '',
-        owner: item.user?.fullName ?? '',
-        phone: item.user?.phoneNumber ?? '',
-        service: item.reservation
-          ? `${item.reservation.clinicName ?? ''} / ${item.reservation.serviceName}`
-          : item.purpose,
-        amount: item.finalAmount,
-        status: item.statusLabel,
-        method: item.method,
-        gateway: item.gateway ?? '',
-        paidAt: item.paidAt ? new Date(item.paidAt).toISOString() : '',
-      });
-    }
-    res.setHeader(
-      'Content-Type',
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    );
-    res.setHeader(
-      'Content-Disposition',
-      'attachment; filename="payments.xlsx"',
-    );
-    await workbook.xlsx.write(res);
-    res.end();
+    const rows = items.map((item) => ({
+      code: item.code,
+      reservation: item.reservation?.code ?? '',
+      owner: item.user?.fullName ?? '',
+      phone: item.user?.phoneNumber ?? '',
+      service: item.reservation
+        ? `${item.reservation.clinicName ?? ''} / ${item.reservation.serviceName}`
+        : item.purpose,
+      amount: item.finalAmount,
+      status: item.statusLabel,
+      method: item.method,
+      gateway: item.gateway ?? '',
+      paidAt: item.paidAt ? new Date(item.paidAt).toISOString() : '',
+    }));
+    sendXlsx(res, 'payments.xlsx', await buildXlsx('Payments', columns, rows));
   }
 
   @Get(':id')
