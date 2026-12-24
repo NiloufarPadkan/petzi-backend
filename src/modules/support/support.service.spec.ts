@@ -55,7 +55,9 @@ describe('support DTOs', () => {
   it('takes only the known FAQ categories', async () => {
     const faq = { question: 'س', answer: 'ج' };
     expect(await errors(CreateFaqDto, faq)).toEqual([]);
-    expect(await errors(CreateFaqDto, { ...faq, category: 'pets' })).toEqual([]);
+    expect(await errors(CreateFaqDto, { ...faq, category: 'pets' })).toEqual(
+      [],
+    );
     expect(await errors(CreateFaqDto, { ...faq, category: 'x' })).toEqual([
       'category',
     ]);
