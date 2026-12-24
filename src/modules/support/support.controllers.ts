@@ -34,6 +34,7 @@ import { SettingsGroup } from '../../common/enums/admin-panel.enums.js';
 import { JwtAuthGuard } from '../auth/guards/auth.guards.js';
 import type { AuthenticatedRequest } from '../auth/interfaces/auth.interface.js';
 import {
+  AdminCreateTicketDto,
   CreateFaqDto,
   CreateTicketDto,
   QueryFaqDto,
@@ -68,13 +69,19 @@ export class AdminTicketsController {
     return this.supportService.getTicketStats();
   }
 
+  @Post()
+  @ApiOperation({ summary: 'Open a ticket on behalf of a user' })
+  create(@Body() dto: AdminCreateTicketDto) {
+    return this.supportService.createTicketFor(dto);
+  }
+
   @Get(':id')
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.supportService.findTicket(id);
   }
 
   @Patch(':id')
-  @ApiOperation({ summary: 'Change status/priority or reply to a ticket' })
+  @ApiOperation({ summary: 'Edit subject/description/category, change status/priority or reply' })
   update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateTicketDto) {
     return this.supportService.updateTicket(id, dto);
   }

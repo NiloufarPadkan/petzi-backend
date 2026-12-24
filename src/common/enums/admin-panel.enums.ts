@@ -43,6 +43,14 @@ export enum TicketPriority {
   HIGH = 'high',
 }
 
+export enum FaqCategory {
+  ACCOUNT = 'account',
+  CLINICS = 'clinics',
+  PETS = 'pets',
+  PAYMENT = 'payment',
+  RESERVATION = 'reservation',
+}
+
 export enum MessageSenderRole {
   ADMIN = 'admin',
   USER = 'user',
