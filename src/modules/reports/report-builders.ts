@@ -1,4 +1,4 @@
-import { Between, DataSource, In } from 'typeorm';
+import { Between, EntityManager, In } from 'typeorm';
 import {
   PaymentPurpose,
   PaymentStatus,
@@ -33,6 +33,9 @@ import { ReportType } from './report.constants.js';
 
 /** Most rows one report holds. */
 export const MAX_REPORT_ROWS = 10_000;
+
+/** A `DataSource` or a transaction's manager. */
+type Database = Pick<EntityManager, 'getRepository'>;
 
 export interface ReportRange {
   from: string;
@@ -75,7 +78,7 @@ function instants({ from, to }: ReportRange) {
   return { start: tehranDayRange(from).start, end: tehranDayRange(to).end };
 }
 
-async function clinicNames(dataSource: DataSource, userIds: (string | null)[]) {
+async function clinicNames(dataSource: Database, userIds: (string | null)[]) {
   const ids = [...new Set(userIds.filter((id): id is string => !!id))];
   if (ids.length === 0) return new Map<string, string>();
   const clinics = await dataSource
@@ -84,7 +87,7 @@ async function clinicNames(dataSource: DataSource, userIds: (string | null)[]) {
   return new Map(clinics.map((clinic) => [clinic.userId, clinic.name]));
 }
 
-async function paymentsByReservation(dataSource: DataSource, ids: string[]) {
+async function paymentsByReservation(dataSource: Database, ids: string[]) {
   const map = new Map<string, Payment[]>();
   if (ids.length === 0) return map;
   const payments = await dataSource
@@ -99,7 +102,7 @@ async function paymentsByReservation(dataSource: DataSource, ids: string[]) {
 }
 
 /** Reservations whose appointment falls in the range. */
-function scheduledIn(dataSource: DataSource, range: ReportRange) {
+function scheduledIn(dataSource: Database, range: ReportRange) {
   return dataSource
     .getRepository(Reservation)
     .createQueryBuilder('r')
@@ -112,7 +115,7 @@ function scheduledIn(dataSource: DataSource, range: ReportRange) {
 }
 
 async function reservationsSheet(
-  dataSource: DataSource,
+  dataSource: Database,
   range: ReportRange,
 ): Promise<Sheet> {
   const reservations = await scheduledIn(dataSource, range).getMany();
@@ -161,7 +164,7 @@ async function reservationsSheet(
 }
 
 async function revenueSheet(
-  dataSource: DataSource,
+  dataSource: Database,
   range: ReportRange,
 ): Promise<Sheet> {
   const payments = await dataSource
@@ -225,7 +228,7 @@ const average = (values: number[]) =>
 
 /** One row per vet with a reservation or an approved review in the range. */
 async function vetPerformanceSheet(
-  dataSource: DataSource,
+  dataSource: Database,
   range: ReportRange,
 ): Promise<Sheet> {
   const { start, end } = instants(range);
@@ -296,7 +299,7 @@ async function vetPerformanceSheet(
 }
 
 async function satisfactionSheet(
-  dataSource: DataSource,
+  dataSource: Database,
   range: ReportRange,
 ): Promise<Sheet> {
   const { start, end } = instants(range);
@@ -364,7 +367,7 @@ const VACCINE_STATUS_LABELS: Record<VaccineRecordStatus, string> = {
 };
 
 async function vaccinationSheet(
-  dataSource: DataSource,
+  dataSource: Database,
   { from, to }: ReportRange,
 ): Promise<Sheet> {
   const vaccines = await dataSource.getRepository(PetVaccine).find({
@@ -404,7 +407,7 @@ async function vaccinationSheet(
 
 const SHEETS: Record<
   ReportType,
-  (dataSource: DataSource, range: ReportRange) => Promise<Sheet>
+  (dataSource: Database, range: ReportRange) => Promise<Sheet>
 > = {
   [ReportType.RESERVATIONS]: reservationsSheet,
   [ReportType.REVENUE]: revenueSheet,
@@ -415,7 +418,7 @@ const SHEETS: Record<
 
 /** The report's Excel file and how many data rows it holds. */
 export async function buildReport(
-  dataSource: DataSource,
+  dataSource: Database,
   type: ReportType,
   range: ReportRange,
 ): Promise<{ file: Buffer; recordCount: number }> {

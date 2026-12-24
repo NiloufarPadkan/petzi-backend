@@ -23,6 +23,11 @@ import {
 import { join } from 'node:path';
 import type { QueryRunner } from 'typeorm';
 import { AppDataSource } from '../config/data-source.js';
+import { buildReport } from '../modules/reports/report-builders.js';
+import {
+  REPORT_TYPES,
+  ReportType,
+} from '../modules/reports/report.constants.js';
 
 if (process.env.NODE_ENV === 'production') {
   console.error('dev-seed: refusing to run with NODE_ENV=production');
@@ -1449,6 +1454,8 @@ async function main() {
       ymd,
     });
 
+    await seedReportsAndExtras(runner, { now, ymd });
+
     await runner.commitTransaction();
     console.log('dev-seed: done. Demo owner phone: 09120000000');
   } catch (error) {
@@ -1588,6 +1595,139 @@ async function seedPetFile(
       },
     ]);
   }
+}
+
+/**
+ * Admin Dashboard reports (real files built from the rows above) and the
+ * optional FAQ, note, priority and reschedule fields. Only empty values are
+ * written and existing reports are kept, so it is safe to run again.
+ */
+async function seedReportsAndExtras(
+  runner: QueryRunner,
+  input: {
+    now: string;
+    ymd: (daysAgo: number) => string;
+  },
+) {
+  const { now, ymd } = input;
+  // Admin accounts come from the admin-auth seed, which may not have run yet.
+  const [admin] = (await runner.query(
+    `SELECT "id" FROM "users" WHERE "role" = 'admin' AND "deletedAt" IS NULL ORDER BY "id" LIMIT 1`,
+  )) as { id: string }[];
+  const adminId = admin?.id ?? null;
+
+  await insert(runner, 'faq_items', [
+    {
+      id: id(23, 7),
+      question: 'چگونه کلینیک نزدیک خود را پیدا کنم؟',
+      answer:
+        'از بخش «کلینیک‌ها» شهر خود را انتخاب کنید تا مراکز همان شهر همراه با امتیاز و ساعات کاری نمایش داده شوند.',
+      sortOrder: 6,
+      isPublished: true,
+      createdAt: now,
+      updatedAt: now,
+    },
+  ]);
+  const categories = [
+    'reservation',
+    'payment',
+    'pets',
+    'account',
+    'account',
+    'account',
+    'clinics',
+  ];
+  for (const [i, category] of categories.entries()) {
+    await runner.query(
+      `UPDATE "faq_items" SET "category" = $2 WHERE "id" = $1 AND "category" IS NULL`,
+      [id(23, i + 1), category],
+    );
+  }
+
+  for (const [n, priority] of [
+    [6, 'urgent'],
+    [7, 'emergency'],
+  ] as const) {
+    await runner.query(
+      `UPDATE "reservations" SET "priority" = $2 WHERE "id" = $1 AND "priority" = 'normal'`,
+      [id(10, n), priority],
+    );
+  }
+  await insert(runner, 'reservation_notes', [
+    {
+      id: id(50, 1),
+      reservationId: id(10, 6),
+      authorId: adminId,
+      title: 'پیگیری واکسن',
+      category: 'medical',
+      text: 'پیش از نوبت، دفترچه واکسن بررسی شود.',
+      createdAt: now,
+    },
+  ]);
+  await insert(runner, 'reservation_events', [
+    {
+      id: id(50, 2),
+      reservationId: id(10, 5),
+      type: 'rescheduled',
+      message: 'زمان رزرو تغییر کرد',
+      reason: 'درخواست صاحب پت',
+      notes: 'تماس تلفنی گرفته شد.',
+      actorId: adminId,
+      createdAt: now,
+    },
+  ]);
+
+  const reports: [ReportType, number, number][] = [
+    [ReportType.RESERVATIONS, 90, -30],
+    [ReportType.REVENUE, 90, 0],
+    [ReportType.VET_PERFORMANCE, 90, -30],
+    [ReportType.OWNER_SATISFACTION, 365, 0],
+    [ReportType.VACCINATION, 365, -30],
+  ];
+  for (const [i, [type, fromDaysAgo, toDaysAgo]] of reports.entries()) {
+    const reportId = id(51, i + 1);
+    const found = (await runner.query(
+      `SELECT 1 FROM "admin_reports" WHERE "id" = $1`,
+      [reportId],
+    )) as unknown[];
+    if (found.length > 0) continue;
+    const range = { from: ymd(fromDaysAgo), to: ymd(toDaysAgo) };
+    const { file, recordCount } = await buildReport(
+      runner.manager,
+      type,
+      range,
+    );
+    await insert(runner, 'admin_reports', [
+      {
+        id: reportId,
+        title: REPORT_TYPES[type].title,
+        type,
+        status: 'completed',
+        dateFrom: range.from,
+        dateTo: range.to,
+        recordCount,
+        fileSize: file.length,
+        file,
+        createdById: adminId,
+        createdAt: days(-i, 9),
+        updatedAt: days(-i, 9),
+      },
+    ]);
+  }
+  // One failed build, so the list's «خطا» state has an example.
+  await insert(runner, 'admin_reports', [
+    {
+      id: id(51, 20),
+      title: 'گزارش درآمد (ناموفق)',
+      type: ReportType.REVENUE,
+      status: 'failed',
+      dateFrom: ymd(30),
+      dateTo: ymd(0),
+      createdById: adminId,
+      createdAt: days(-6, 9),
+      updatedAt: days(-6, 9),
+    },
+  ]);
 }
 
 interface PanelSeedInput {
