@@ -144,6 +144,23 @@ Reservation flow:
 3. Reservation list and detail include `paymentStatus`
    (`unpaid|pending|paid|refunded`) and `canPay`.
 
+## Admin reports and Reservation extras
+
+Routes and parameters are in Swagger (`/api/docs`).
+
+- A report is built from platform data while `POST /admin/reports` waits. The
+  Excel file is stored in `admin_reports.file`, so only the admin-guarded
+  download serves it. A build that throws is kept with status `failed`.
+- One report holds at most 10,000 rows (`MAX_REPORT_ROWS`).
+- Ranges are whole Tehran days. Reservations are picked by appointment time,
+  revenue by payment date, reviews by submission time (approved only) and
+  vaccines by injection date.
+- `GET /admin/reports/stats` compares the last 30 days with the 30 before.
+  `changePercent` is `null` when the earlier period is empty. For open tickets
+  it compares tickets opened, because past open counts are not stored.
+- The reschedule `reason` and `notes` appear in the staff timeline, not in the
+  owner's Reservation history.
+
 ## API Endpoints
 
 ### Health
