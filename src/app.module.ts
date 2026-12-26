@@ -18,6 +18,8 @@ import { Otp } from './modules/otp/entities/otp.entity.js';
 import { Pet } from './modules/pets/entities/pet.entity.js';
 import { PetVaccine } from './modules/pets/entities/pet-vaccine.entity.js';
 import { PetDocument } from './modules/pets/entities/pet-document.entity.js';
+import { PetImage } from './modules/pets/entities/pet-image.entity.js';
+import { PetTransfer } from './modules/pets/entities/pet-transfer.entity.js';
 import { Address } from './modules/addresses/entities/address.entity.js';
 import { Subscription } from './modules/subscriptions/entities/subscription.entity.js';
 import { UserNote } from './modules/users/entities/user-note.entity.js';
@@ -46,12 +48,17 @@ import { Reservation } from './modules/reservations/entities/reservation.entity.
 import { ReservationNote } from './modules/reservations/entities/reservation-note.entity.js';
 import { ReservationEvent } from './modules/reservations/entities/reservation-event.entity.js';
 import { Payment } from './modules/payments/entities/payment.entity.js';
+import { Report } from './modules/reports/entities/report.entity.js';
 import { Organization } from './modules/organizations/entities/organization.entity.js';
+import { OrganizationReview } from './modules/organizations/entities/organization-review.entity.js';
 import { ClinicRole } from './modules/clinic-panel/entities/clinic-role.entity.js';
 import { ClinicMember } from './modules/clinic-panel/entities/clinic-member.entity.js';
 import { ClinicPatient } from './modules/clinic-panel/entities/clinic-patient.entity.js';
 import { PatientRecord } from './modules/clinic-panel/entities/patient-record.entity.js';
 import { FavoriteProvider } from './modules/providers/entities/favorite.entity.js';
+import { ClinicJoinRequest } from './modules/clinic-panel/entities/clinic-join-request.entity.js';
+import { VetPatient } from './modules/vet-panel/entities/vet-patient.entity.js';
+import { VetPatientRecord } from './modules/vet-panel/entities/vet-patient-record.entity.js';
 import {
   PetWeight,
   PetEvent,
@@ -71,12 +78,16 @@ import { HomeModule } from './modules/home/home.module.js';
 import { ClinicPanelModule } from './modules/clinic-panel/clinic-panel.module.js';
 import { PlansModule } from './modules/plans/plans.module.js';
 import { SettingsModule } from './modules/settings/settings.module.js';
+import { BackupsModule } from './modules/backups/backups.module.js';
 import { SupportModule } from './modules/support/support.module.js';
 import { MessagesModule } from './modules/messages/messages.module.js';
 import { ReservationsModule } from './modules/reservations/reservations.module.js';
+import { ReportsModule } from './modules/reports/reports.module.js';
 import { PaymentsModule } from './modules/payments/payments.module.js';
 import { OrganizationsModule } from './modules/organizations/organizations.module.js';
 import { DashboardModule } from './modules/dashboard/dashboard.module.js';
+import { LandingModule } from './modules/landing/landing.module.js';
+import { VetPanelModule } from './modules/vet-panel/vet-panel.module.js';
 
 @Module({
   imports: [
@@ -101,6 +112,8 @@ import { DashboardModule } from './modules/dashboard/dashboard.module.js';
           Pet,
           PetVaccine,
           PetDocument,
+          PetImage,
+          PetTransfer,
           Address,
           Subscription,
           UserNote,
@@ -127,11 +140,16 @@ import { DashboardModule } from './modules/dashboard/dashboard.module.js';
           ReservationNote,
           ReservationEvent,
           Payment,
+          Report,
           Organization,
+          OrganizationReview,
           ClinicRole,
           ClinicMember,
           ClinicPatient,
           PatientRecord,
+          ClinicJoinRequest,
+          VetPatient,
+          VetPatientRecord,
           FavoriteProvider,
           PetWeight,
           PetEvent,
@@ -159,19 +177,23 @@ import { DashboardModule } from './modules/dashboard/dashboard.module.js';
     ClinicsModule,
     PlansModule,
     SettingsModule,
+    BackupsModule,
     SupportModule,
     MessagesModule,
     ReservationsModule,
     PaymentsModule,
+    ReportsModule,
     OrganizationsModule,
     DashboardModule,
     ClinicPanelModule,
+    VetPanelModule,
     ProvidersModule,
     BookingsModule,
     PetHealthModule,
     NotificationsModule,
     PremiumModule,
     HomeModule,
+    LandingModule,
   ],
   controllers: [AppController],
   providers: [

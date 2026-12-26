@@ -11,17 +11,26 @@
  *   npm run seed:fill-pets                # enrich ALL active pets in the DB
  *
  * Demo owner login: 09120000000 (OTP is logged by the mock SMS provider).
- * Refuses to run when NODE_ENV=production.
+ * With NODE_ENV=production it needs DEMO_DATA=true.
  */
-import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import type { QueryRunner } from 'typeorm';
 import { AppDataSource } from '../config/data-source.js';
+import { assertDemoDataAllowed } from './seed-guard.js';
+import { buildReport } from '../modules/reports/report-builders.js';
+import {
+  REPORT_TYPES,
+  ReportType,
+} from '../modules/reports/report.constants.js';
 
-if (process.env.NODE_ENV === 'production') {
-  console.error('dev-seed: refusing to run with NODE_ENV=production');
-  process.exit(1);
-}
+assertDemoDataAllowed('dev-seed');
 
 const id = (group: number, n: number) =>
   `5eed0000-0000-4000-8${group.toString().padStart(3, '0')}-${n.toString().padStart(12, '0')}`;
@@ -30,7 +39,15 @@ const ASSETS = join(import.meta.dirname, 'assets');
 const UPLOADS = join(process.cwd(), 'uploads');
 
 /** Copies a seed image into an uploads folder and returns its public URL. */
-function upload(file: string, folder: 'clinic-media' | 'profile-pictures') {
+function upload(
+  file: string,
+  folder:
+    | 'clinic-media'
+    | 'profile-pictures'
+    | 'pet-photos'
+    | 'pet-gallery'
+    | 'pet-documents',
+) {
   const source = join(ASSETS, file);
   if (!existsSync(source)) return null;
   const dir = join(UPLOADS, folder);
@@ -113,6 +130,58 @@ async function main() {
       user(vets[3], '09120000023', 'دکتر نیما موسوی', 'vet'),
     ]);
 
+    // Default addresses for pet owners — province-of-origin for Admin «توزیع کاربران».
+    await insert(runner, 'addresses', [
+      {
+        id: id(1, 101),
+        userId: owner,
+        title: 'خانه',
+        city: 'تهران',
+        full_address: 'تهران، خیابان ولیعصر',
+        latitude: 35.7575,
+        longitude: 51.41,
+        isDefault: true,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: id(1, 102),
+        userId: reviewers[0],
+        title: 'منزل',
+        city: 'رشت',
+        full_address: 'رشت، میدان شهرداری',
+        latitude: 37.2808,
+        longitude: 49.5832,
+        isDefault: true,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: id(1, 103),
+        userId: reviewers[1],
+        title: 'خانه',
+        city: 'ساری',
+        full_address: 'ساری، خیابان انقلاب',
+        latitude: 36.5633,
+        longitude: 53.0601,
+        isDefault: true,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: id(1, 104),
+        userId: reviewers[2],
+        title: 'منزل',
+        city: 'مشهد',
+        full_address: 'مشهد، بلوار وکیل‌آباد',
+        latitude: 36.2972,
+        longitude: 59.6067,
+        isDefault: true,
+        createdAt: now,
+        updatedAt: now,
+      },
+    ]);
+
     // ---- clinics ----
     const cover = upload('hero.png', 'clinic-media');
     await insert(
@@ -173,7 +242,15 @@ async function main() {
       gallery.flatMap(([file, title, category], i) => {
         const fileUrl = upload(file, 'clinic-media');
         return fileUrl
-          ? [{ id: id(4, i + 1), clinicId: clinicUsers[0], title, category, fileUrl }]
+          ? [
+              {
+                id: id(4, i + 1),
+                clinicId: clinicUsers[0],
+                title,
+                category,
+                fileUrl,
+              },
+            ]
           : [];
       }),
     );
@@ -189,17 +266,19 @@ async function main() {
     await insert(
       runner,
       'clinic_services',
-      clinicServices.map(([clinicId, name, category, basePrice, durationMinutes], i) => ({
-        id: id(5, i + 1),
-        clinicId,
-        name,
-        category,
-        basePrice,
-        durationMinutes,
-        isActive: true,
-        createdAt: now,
-        updatedAt: now,
-      })),
+      clinicServices.map(
+        ([clinicId, name, category, basePrice, durationMinutes], i) => ({
+          id: id(5, i + 1),
+          clinicId,
+          name,
+          category,
+          basePrice,
+          durationMinutes,
+          isActive: true,
+          createdAt: now,
+          updatedAt: now,
+        }),
+      ),
     );
     // Saturday (0) … Thursday (5) open; Friday (6) closed.
     await insert(
@@ -251,10 +330,42 @@ async function main() {
       runner,
       'vet_profiles',
       [
-        profile(vets[0], '۱۲۴۴۵۶', 'رشت', 'داخلی دام کوچک', 2012, 'متخصص بیماری‌های داخلی سگ و گربه با تمرکز بر مراقبت‌های پیشگیرانه و تغذیه.', clinicUsers[0]),
-        profile(vets[1], '۱۳۸۹۰۲', 'رشت', 'جراحی', 2015, 'جراح دام کوچک؛ جراحی‌های بافت نرم و ارتوپدی.', clinicUsers[0]),
-        profile(vets[2], '۱۴۵۵۷۱', 'تهران', 'پوست', 2010, 'درمان بیماری‌های پوستی و آلرژی در حیوانات خانگی.', clinicUsers[1]),
-        profile(vets[3], '۱۵۰۲۳۸', 'تهران', 'دندانپزشکی', 2018, 'جرم‌گیری، کشیدن دندان و مراقبت دهان و دندان.', null),
+        profile(
+          vets[0],
+          '۱۲۴۴۵۶',
+          'رشت',
+          'داخلی دام کوچک',
+          2012,
+          'متخصص بیماری‌های داخلی سگ و گربه با تمرکز بر مراقبت‌های پیشگیرانه و تغذیه.',
+          clinicUsers[0],
+        ),
+        profile(
+          vets[1],
+          '۱۳۸۹۰۲',
+          'رشت',
+          'جراحی',
+          2015,
+          'جراح دام کوچک؛ جراحی‌های بافت نرم و ارتوپدی.',
+          clinicUsers[0],
+        ),
+        profile(
+          vets[2],
+          '۱۴۵۵۷۱',
+          'تهران',
+          'پوست',
+          2010,
+          'درمان بیماری‌های پوستی و آلرژی در حیوانات خانگی.',
+          clinicUsers[1],
+        ),
+        profile(
+          vets[3],
+          '۱۵۰۲۳۸',
+          'تهران',
+          'دندانپزشکی',
+          2018,
+          'جرم‌گیری، کشیدن دندان و مراقبت دهان و دندان.',
+          null,
+        ),
       ],
       '"userId"',
     );
@@ -445,6 +556,7 @@ async function main() {
       at: string,
       status: string,
       clinic: string | null,
+      extras: Record<string, unknown> = {},
     ) => ({
       id: id(10, n),
       ownerId: owner,
@@ -458,17 +570,27 @@ async function main() {
       price,
       createdAt: now,
       updatedAt: now,
+      ...extras,
     });
     const reservations = [
       // Two completed visits with vet 1: the older one is reviewed, the newer one isn't (review flow).
-      reservation(1, 0, 0, 'معاینه عمومی', 250_000, days(-60), 'completed', clinicUsers[0]),
+      reservation(1, 0, 0, 'معاینه عمومی', 250_000, days(-60), 'completed', clinicUsers[0], {
+        serviceDescription: 'بررسی سلامت عمومی و واکسیناسیون',
+        clinicNote: 'وضعیت عمومی خوب است.\nواکسن سالانه هاری تزریق شد.',
+      }),
       reservation(2, 0, 0, 'واکسیناسیون', 180_000, days(-14), 'completed', clinicUsers[0]),
       reservation(3, 2, 1, 'ویزیت اورژانس', 500_000, days(-30), 'completed', clinicUsers[1]),
-      reservation(4, 3, 1, 'جرم‌گیری', 1_200_000, days(-90), 'cancelled', null),
+      reservation(4, 3, 1, 'جرم‌گیری', 1_200_000, days(-90), 'cancelled', null, {
+        cancelReason: 'لغو توسط صاحب پت',
+      }),
       // Upcoming, unpaid (payment flow).
-      reservation(5, 1, 1, 'معاینه عمومی', 250_000, days(3), 'confirmed', clinicUsers[0]),
+      reservation(5, 1, 1, 'معاینه عمومی', 250_000, days(3), 'confirmed', clinicUsers[0], {
+        serviceDescription: 'معاینه دوره‌ای',
+      }),
       // Pending — admin «نیازمند اقدام» + today slot for Reservation Management stats.
-      reservation(6, 0, 0, 'ویزیت عمومی', 450_000, days(0), 'pending', clinicUsers[0]),
+      reservation(6, 0, 0, 'ویزیت عمومی', 450_000, days(0), 'pending', clinicUsers[0], {
+        serviceDescription: 'بررسی سلامت عمومی و واکسیناسیون',
+      }),
       reservation(7, 1, 1, 'واکسیناسیون', 180_000, days(5), 'pending', clinicUsers[0]),
     ];
     await insert(runner, 'reservations', reservations);
@@ -510,7 +632,8 @@ async function main() {
       isSettled: status === 'success',
       paidAt,
       refundedAmount: 0,
-      timeline:
+      // pg jsonb params need JSON text when inserted via raw SQL.
+      timeline: JSON.stringify(
         status === 'success'
           ? [{ at: paidAt, message: 'پرداخت موفق' }]
           : status === 'pending'
@@ -523,6 +646,7 @@ async function main() {
                     { at: now, message: 'بازگشت وجه' },
                   ]
                 : [],
+      ),
       createdAt: now,
       updatedAt: now,
       ...extras,
@@ -572,16 +696,16 @@ async function main() {
         icon: 'shield-check',
         badge: null,
         basePrice: 199_000,
-        periods: [
+        periods: JSON.stringify([
           { months: 1, discountPercent: 0 },
           { months: 3, discountPercent: 5 },
           { months: 12, discountPercent: 10 },
-        ],
-        features: [
+        ]),
+        features: JSON.stringify([
           featureCatalog.reservations5,
           featureCatalog.vetProfile,
           featureCatalog.supportNormal,
-        ],
+        ]),
         sortOrder: 0,
         adminNotes: null,
         createdAt: now,
@@ -597,19 +721,19 @@ async function main() {
         icon: 'star',
         badge: 'محبوب‌ترین',
         basePrice: 499_000,
-        periods: [
+        periods: JSON.stringify([
           { months: 1, discountPercent: 0 },
           { months: 3, discountPercent: 7 },
           { months: 12, discountPercent: 16 },
-        ],
-        features: [
+        ]),
+        features: JSON.stringify([
           featureCatalog.reservations20,
           featureCatalog.vetProfile,
           featureCatalog.supportPriority,
           featureCatalog.history,
           featureCatalog.discount10,
           featureCatalog.notifications,
-        ],
+        ]),
         sortOrder: 1,
         adminNotes:
           'نیاز به بازنگری قیمت سه‌ماهه در کمپین زمستانه سال آینده وجود دارد.',
@@ -625,12 +749,12 @@ async function main() {
         icon: 'crown',
         badge: null,
         basePrice: 1_249_000,
-        periods: [
+        periods: JSON.stringify([
           { months: 1, discountPercent: 0 },
           { months: 3, discountPercent: 10 },
           { months: 12, discountPercent: 20 },
-        ],
-        features: [
+        ]),
+        features: JSON.stringify([
           featureCatalog.reservationsUnlimited,
           featureCatalog.vetProfile,
           featureCatalog.support247,
@@ -639,7 +763,7 @@ async function main() {
           featureCatalog.reports,
           featureCatalog.notifications,
           featureCatalog.consult,
-        ],
+        ]),
         sortOrder: 2,
         adminNotes: null,
         createdAt: now,
@@ -750,7 +874,7 @@ async function main() {
         isSettled: true,
         paidAt: days(-20),
         refundedAmount: 0,
-        timeline: [{ at: days(-20), message: 'خرید اشتراک' }],
+        timeline: JSON.stringify([{ at: days(-20), message: 'خرید اشتراک' }]),
         createdAt: days(-20),
         updatedAt: now,
       },
@@ -773,7 +897,7 @@ async function main() {
         isSettled: true,
         paidAt: days(-40),
         refundedAmount: 0,
-        timeline: [{ at: days(-40), message: 'خرید اشتراک' }],
+        timeline: JSON.stringify([{ at: days(-40), message: 'خرید اشتراک' }]),
         createdAt: days(-40),
         updatedAt: now,
       },
@@ -796,7 +920,7 @@ async function main() {
         isSettled: true,
         paidAt: days(-10),
         refundedAmount: 0,
-        timeline: [{ at: days(-10), message: 'خرید اشتراک' }],
+        timeline: JSON.stringify([{ at: days(-10), message: 'خرید اشتراک' }]),
         createdAt: days(-10),
         updatedAt: now,
       },
@@ -1190,7 +1314,7 @@ async function main() {
           frequency: 'daily',
           backupTime: '02:00',
           retentionCount: 30,
-          storageLocation: 'cloud',
+          storageLocation: 'local',
         },
       ],
       [
@@ -1242,11 +1366,34 @@ async function main() {
       );
     }
 
+    await seedOrganizations(runner, owner, reviewers, now);
+
     // ---- approved reviews ----
-    const vetReviews: [number, string, string | null, number, string, string | null][] = [
-      [0, owner, id(10, 1), 5, 'خیلی با حوصله معاینه کردند و همه‌چیز را توضیح دادند.', 'ممنون از اعتماد شما؛ سلامت پیشی آرزوی ماست.'],
+    const vetReviews: [
+      number,
+      string,
+      string | null,
+      number,
+      string,
+      string | null,
+    ][] = [
+      [
+        0,
+        owner,
+        id(10, 1),
+        5,
+        'خیلی با حوصله معاینه کردند و همه‌چیز را توضیح دادند.',
+        'ممنون از اعتماد شما؛ سلامت پیشی آرزوی ماست.',
+      ],
       [0, reviewers[0], null, 5, 'برخورد عالی و نوبت‌دهی منظم.', null],
-      [0, reviewers[1], null, 4, 'دقیق و حرفه‌ای، فقط کمی انتظار داشتیم.', null],
+      [
+        0,
+        reviewers[1],
+        null,
+        4,
+        'دقیق و حرفه‌ای، فقط کمی انتظار داشتیم.',
+        null,
+      ],
       [1, reviewers[2], null, 5, 'جراحی سگ ما بدون مشکل انجام شد.', null],
       [2, owner, id(10, 3), 4, 'درمان پوست رکس نتیجه داد.', null],
       [2, reviewers[0], null, 3, 'خوب بود ولی هزینه بالا بود.', null],
@@ -1255,19 +1402,21 @@ async function main() {
     await insert(
       runner,
       'vet_reviews',
-      vetReviews.map(([vet, authorId, reservationId, rating, comment, reply], i) => ({
-        id: id(12, i + 1),
-        vetId: vets[vet],
-        authorId,
-        reservationId,
-        rating,
-        comment,
-        reply,
-        repliedAt: reply ? now : null,
-        status: 'approved',
-        createdAt: now,
-        updatedAt: now,
-      })),
+      vetReviews.map(
+        ([vet, authorId, reservationId, rating, comment, reply], i) => ({
+          id: id(12, i + 1),
+          vetId: vets[vet],
+          authorId,
+          reservationId,
+          rating,
+          comment,
+          reply,
+          repliedAt: reply ? now : null,
+          status: 'approved',
+          createdAt: now,
+          updatedAt: now,
+        }),
+      ),
     );
     await insert(
       runner,
@@ -1288,6 +1437,25 @@ async function main() {
       })),
     );
 
+    await seedPanels(runner, {
+      now,
+      owner,
+      reviewers,
+      clinicUsers,
+      vets,
+      pets,
+      user,
+    });
+
+    await seedPetFile(runner, {
+      now,
+      petId: pets[0],
+      vetId: vets[0],
+      ymd,
+    });
+
+    await seedReportsAndExtras(runner, { now, ymd });
+
     await runner.commitTransaction();
     console.log('dev-seed: done. Demo owner phone: 09120000000');
   } catch (error) {
@@ -1297,6 +1465,1072 @@ async function main() {
     await runner.release();
     await AppDataSource.destroy();
   }
+}
+
+/** A one-page PDF with no text, so the seed needs no binary asset for it. */
+const BLANK_PDF =
+  '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n' +
+  '2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n' +
+  '3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]>>endobj\n' +
+  'trailer<</Root 1 0 R>>\n%%EOF\n';
+
+/**
+ * Fills one demo pet for the Admin Dashboard's pet file: every basic field, a
+ * gallery, vaccines in all three states and three documents. Only empty fields
+ * are written, so it is safe on a database that was seeded before.
+ */
+async function seedPetFile(
+  runner: QueryRunner,
+  input: {
+    now: string;
+    petId: string;
+    vetId: string;
+    ymd: (daysAgo: number) => string;
+  },
+) {
+  const { now, petId, vetId, ymd } = input;
+
+  await runner.query(
+    `UPDATE "pets" SET
+       "color" = COALESCE("color", 'خاکستری و سفید'),
+       "microchipNumber" = COALESCE("microchipNumber", '985123456789001'),
+       "isNeutered" = COALESCE("isNeutered", true),
+       "additionalNotes" = COALESCE("additionalNotes", 'گربه‌ای آرام و اجتماعی است و به محیط‌های آرام علاقه دارد. پرونده برای پیگیری قطره چشمی فعال است.'),
+       "allergies" = CASE WHEN "allergies" IN ('ندارد', 'None') THEN 'حساسیت به غلات خشک' ELSE "allergies" END,
+       "underlyingDiseases" = CASE WHEN "underlyingDiseases" IN ('ندارد', 'None') THEN 'نیاز به قطره چشمی روزانه' ELSE "underlyingDiseases" END,
+       "photoUrl" = COALESCE("photoUrl", $2)
+     WHERE "id" = $1`,
+    [petId, upload('gallery-1.png', 'pet-photos')],
+  );
+
+  const gallery = [
+    'gallery-1.png',
+    'gallery-3.png',
+    'gallery-4.png',
+    'hero.png',
+    'reviewer.png',
+    'vet-hero.png',
+  ];
+  for (const [i, file] of gallery.entries()) {
+    const url = upload(file, 'pet-gallery');
+    if (!url) continue;
+    await insert(runner, 'pet_images', [
+      { id: id(40, i + 1), petId, url, createdAt: now },
+    ]);
+  }
+
+  for (const [n, batchNumber] of [
+    [1, 'BN-2025-4567'],
+    [2, 'BN-2025-4568'],
+  ] as const) {
+    await runner.query(
+      `UPDATE "pet_vaccines" SET "type" = 'mandatory', "vetId" = $2, "batchNumber" = $3, "place" = 'کلینیک دامپزشکی آوا'
+       WHERE "id" = $1 AND "type" IS NULL`,
+      [id(15, n), vetId, batchNumber],
+    );
+  }
+  await insert(runner, 'pet_vaccines', [
+    {
+      id: id(15, 20),
+      petId,
+      vaccineName: 'کزاز و عفونی سالانه',
+      type: 'booster',
+      vaccineDate: ymd(-14),
+      vetId,
+      status: 'pending',
+      createdAt: now,
+    },
+    {
+      id: id(15, 21),
+      petId,
+      vaccineName: 'لوکمی گربه',
+      type: 'optional',
+      vaccineDate: ymd(30),
+      vetId,
+      status: 'cancelled',
+      notes: 'به تشخیص دامپزشک انجام نشد.',
+      createdAt: now,
+    },
+  ]);
+
+  const documentsDir = join(UPLOADS, 'pet-documents');
+  mkdirSync(documentsDir, { recursive: true });
+  writeFileSync(join(documentsDir, 'seed-prescription.pdf'), BLANK_PDF);
+  const documents = [
+    {
+      fileUrl: upload('gallery-3.png', 'pet-documents'),
+      originalName: 'نتیجه آزمایش خون.png',
+      mimeType: 'image/png',
+      type: 'lab_result',
+      title: 'آزمایش خون سالانه',
+      documentDate: ymd(40),
+    },
+    {
+      fileUrl: upload('gallery-4.png', 'pet-documents'),
+      originalName: 'تصویر رادیولوژی.png',
+      mimeType: 'image/png',
+      type: 'imaging',
+      title: 'رادیوگرافی قفسه سینه',
+      documentDate: ymd(100),
+    },
+    {
+      fileUrl: '/uploads/pet-documents/seed-prescription.pdf',
+      originalName: 'نسخه دارویی.pdf',
+      mimeType: 'application/pdf',
+      type: 'prescription',
+      title: 'نسخه قطره چشمی',
+      documentDate: ymd(130),
+    },
+  ];
+  for (const [i, document] of documents.entries()) {
+    if (!document.fileUrl) continue;
+    await insert(runner, 'pet_documents', [
+      {
+        id: id(41, i + 1),
+        petId,
+        ...document,
+        sizeBytes: statSync(join(process.cwd(), document.fileUrl)).size,
+        vetId,
+        createdAt: now,
+      },
+    ]);
+  }
+}
+
+/**
+ * Admin Dashboard reports (real files built from the rows above) and the
+ * optional FAQ, note, priority and reschedule fields. Only empty values are
+ * written and existing reports are kept, so it is safe to run again.
+ */
+async function seedReportsAndExtras(
+  runner: QueryRunner,
+  input: {
+    now: string;
+    ymd: (daysAgo: number) => string;
+  },
+) {
+  const { now, ymd } = input;
+  // Admin accounts come from the admin-auth seed, which may not have run yet.
+  const [admin] = (await runner.query(
+    `SELECT "id" FROM "users" WHERE "role" = 'admin' AND "deletedAt" IS NULL ORDER BY "id" LIMIT 1`,
+  )) as { id: string }[];
+  const adminId = admin?.id ?? null;
+
+  await insert(runner, 'faq_items', [
+    {
+      id: id(23, 7),
+      question: 'چگونه کلینیک نزدیک خود را پیدا کنم؟',
+      answer:
+        'از بخش «کلینیک‌ها» شهر خود را انتخاب کنید تا مراکز همان شهر همراه با امتیاز و ساعات کاری نمایش داده شوند.',
+      sortOrder: 6,
+      isPublished: true,
+      createdAt: now,
+      updatedAt: now,
+    },
+  ]);
+  const categories = [
+    'reservation',
+    'payment',
+    'pets',
+    'account',
+    'account',
+    'account',
+    'clinics',
+  ];
+  for (const [i, category] of categories.entries()) {
+    await runner.query(
+      `UPDATE "faq_items" SET "category" = $2 WHERE "id" = $1 AND "category" IS NULL`,
+      [id(23, i + 1), category],
+    );
+  }
+
+  for (const [n, priority] of [
+    [6, 'urgent'],
+    [7, 'emergency'],
+  ] as const) {
+    await runner.query(
+      `UPDATE "reservations" SET "priority" = $2 WHERE "id" = $1 AND "priority" = 'normal'`,
+      [id(10, n), priority],
+    );
+  }
+  await insert(runner, 'reservation_notes', [
+    {
+      id: id(50, 1),
+      reservationId: id(10, 6),
+      authorId: adminId,
+      title: 'پیگیری واکسن',
+      category: 'medical',
+      text: 'پیش از نوبت، دفترچه واکسن بررسی شود.',
+      createdAt: now,
+    },
+  ]);
+  await insert(runner, 'reservation_events', [
+    {
+      id: id(50, 2),
+      reservationId: id(10, 5),
+      type: 'rescheduled',
+      message: 'زمان رزرو تغییر کرد',
+      reason: 'درخواست صاحب پت',
+      notes: 'تماس تلفنی گرفته شد.',
+      actorId: adminId,
+      createdAt: now,
+    },
+  ]);
+
+  const reports: [ReportType, number, number][] = [
+    [ReportType.RESERVATIONS, 90, -30],
+    [ReportType.REVENUE, 90, 0],
+    [ReportType.VET_PERFORMANCE, 90, -30],
+    [ReportType.OWNER_SATISFACTION, 365, 0],
+    [ReportType.VACCINATION, 365, -30],
+  ];
+  for (const [i, [type, fromDaysAgo, toDaysAgo]] of reports.entries()) {
+    const reportId = id(51, i + 1);
+    const found = (await runner.query(
+      `SELECT 1 FROM "admin_reports" WHERE "id" = $1`,
+      [reportId],
+    )) as unknown[];
+    if (found.length > 0) continue;
+    const range = { from: ymd(fromDaysAgo), to: ymd(toDaysAgo) };
+    const { file, recordCount } = await buildReport(
+      runner.manager,
+      type,
+      range,
+    );
+    await insert(runner, 'admin_reports', [
+      {
+        id: reportId,
+        title: REPORT_TYPES[type].title,
+        type,
+        status: 'completed',
+        dateFrom: range.from,
+        dateTo: range.to,
+        recordCount,
+        fileSize: file.length,
+        file,
+        createdById: adminId,
+        createdAt: days(-i, 9),
+        updatedAt: days(-i, 9),
+      },
+    ]);
+  }
+  // One failed build, so the list's «خطا» state has an example.
+  await insert(runner, 'admin_reports', [
+    {
+      id: id(51, 20),
+      title: 'گزارش درآمد (ناموفق)',
+      type: ReportType.REVENUE,
+      status: 'failed',
+      dateFrom: ymd(30),
+      dateTo: ymd(0),
+      createdById: adminId,
+      createdAt: days(-6, 9),
+      updatedAt: days(-6, 9),
+    },
+  ]);
+}
+
+interface PanelSeedInput {
+  now: string;
+  owner: string;
+  reviewers: string[];
+  clinicUsers: string[];
+  vets: string[];
+  pets: string[];
+  user: (
+    uid: string,
+    phone: string,
+    fullName: string,
+    role: string,
+    profilePictureUrl?: string | null,
+  ) => Record<string, unknown>;
+}
+
+/** Like `insert`, but ignores any unique violation (ids and natural keys). */
+async function insertIgnore(
+  runner: QueryRunner,
+  table: string,
+  rows: Record<string, unknown>[],
+) {
+  for (const row of rows) {
+    const columns = Object.keys(row);
+    await runner.query(
+      `INSERT INTO "${table}" (${columns.map((c) => `"${c}"`).join(', ')})
+       VALUES (${columns.map((_, i) => `$${i + 1}`).join(', ')})
+       ON CONFLICT DO NOTHING`,
+      Object.values(row),
+    );
+  }
+}
+
+/**
+ * Vet panel (vet 09120000020) and clinic panel (clinic 09120000010) demo
+ * data: patients, records, services, reservations in every status, payments,
+ * reviews, team members/roles and clinic join requests. Idempotent.
+ */
+async function seedPanels(runner: QueryRunner, input: PanelSeedInput) {
+  const { now, owner, reviewers, clinicUsers, vets, pets, user } = input;
+  const [clinic, clinic2] = clinicUsers;
+  const [vet, vet2, vet3, vet4] = vets;
+
+  // ---- more pets (several owners, varied species) ----
+  const pet = (
+    n: number,
+    ownerId: string,
+    name: string,
+    type: string,
+    breed: string,
+    gender: string,
+    extra: Record<string, unknown> = {},
+  ) => ({
+    id: id(9, n),
+    ownerId,
+    status: 'active',
+    name,
+    type,
+    breed,
+    gender,
+    birthDate: '2022-05-01',
+    color: 'نارنجی و سفید',
+    weight: 4.2,
+    height: 25,
+    healthStatus: 'good',
+    underlyingDiseases: 'عفونت گوش',
+    allergies: 'پنی‌سیلین',
+    vaccinationStatus: 'complete',
+    createdAt: now,
+    updatedAt: now,
+    ...extra,
+  });
+  const p = Array.from({ length: 9 }, (_, i) => id(9, i + 1));
+  await insertIgnore(runner, 'pets', [
+    pet(3, reviewers[0], 'میشو', 'cat', 'پرشین', 'female', {
+      microchipNumber: '985112003528358',
+    }),
+    pet(4, reviewers[1], 'لونا', 'dog', 'پودل', 'female', {
+      weight: 7.5,
+      height: 35,
+      color: 'کرم',
+      microchipNumber: '985112003528359',
+    }),
+    pet(5, reviewers[2], 'تدی', 'dog', 'گلدن رتریور', 'male', {
+      weight: 29,
+      height: 58,
+      color: 'طلایی',
+      vaccinationStatus: 'in_progress',
+    }),
+    pet(6, owner, 'کوکی', 'rabbit', 'لوپ', 'male', {
+      weight: 1.8,
+      height: 20,
+      color: 'خاکستری',
+      underlyingDiseases: 'None',
+      allergies: 'None',
+    }),
+    pet(7, reviewers[0], 'زرد', 'bird', 'کاکادو', 'female', {
+      weight: 0.4,
+      height: 30,
+      color: 'زرد',
+      underlyingDiseases: 'None',
+      allergies: 'None',
+    }),
+    pet(8, reviewers[1], 'سیمبا', 'cat', 'اسکاتیش', 'male', {
+      weight: 5.1,
+      color: 'قهوه‌ای',
+      vaccinationStatus: 'none',
+    }),
+  ]);
+  await insertIgnore(
+    runner,
+    'pet_weights',
+    [0, 1, 2, 3, 4].map((i) => ({
+      id: id(27, i + 1),
+      petId: p[2],
+      weightKg: 3.6 + i * 0.15,
+      measuredAt: days(-120 + i * 30).slice(0, 10),
+      createdAt: now,
+    })),
+  );
+  await insertIgnore(runner, 'pet_medications', [
+    {
+      id: id(28, 1),
+      petId: p[2],
+      name: 'آموکسی‌سیلین',
+      dosage: '۲۵۰ میلی‌گرم',
+      frequency: 'روزی دو بار',
+      startDate: days(-3).slice(0, 10),
+      isActive: true,
+      createdAt: now,
+      updatedAt: now,
+    },
+  ]);
+
+  // ---- vet profile extras + invite codes ----
+  await runner.query(
+    `UPDATE vet_profiles SET "yearsOfExperience" = 13, "practiceMode" = 'independent'
+     WHERE "userId" = $1 AND "yearsOfExperience" IS NULL`,
+    [vet],
+  );
+  await runner.query(
+    `UPDATE clinics SET "inviteCode" = 'PETZI-2486' WHERE "userId" = $1 AND "inviteCode" IS NULL`,
+    [clinic],
+  );
+  await runner.query(
+    `UPDATE clinics SET "inviteCode" = 'PETZI-3175' WHERE "userId" = $1 AND "inviteCode" IS NULL`,
+    [clinic2],
+  );
+
+  // ---- vet 09120000020: services ----
+  const vetServices: [string, string, string, number, number][] = [
+    ['ویزیت و معاینه عمومی', 'checkup', 'stethoscope', 250_000, 30],
+    ['واکسیناسیون', 'vaccine', 'syringe', 180_000, 30],
+    ['آزمایش خون', 'lab', 'test-tube', 420_000, 20],
+    ['عقیم‌سازی', 'surgery', 'scissors', 3_500_000, 90],
+    ['مراقبت دندان', 'dental', 'shield', 1_200_000, 60],
+  ];
+  await insertIgnore(
+    runner,
+    'vet_services',
+    vetServices.map(
+      ([name, category, icon, basePrice, durationMinutes], i) => ({
+        id: id(7, 10 + i),
+        vetId: vet,
+        name,
+        category,
+        icon,
+        basePrice,
+        durationMinutes,
+        isActive: i !== 4,
+        description: i === 1 ? 'واکسن‌های دوره‌ای سگ و گربه' : null,
+        createdAt: now,
+        updatedAt: now,
+      }),
+    ),
+  );
+
+  // ---- vet 09120000020: patients and records ----
+  const vetPatientPets = [pets[0], p[2], p[3], p[4], p[5]];
+  await insertIgnore(
+    runner,
+    'vet_patients',
+    vetPatientPets.map((petId, i) => ({
+      id: id(20, i + 1),
+      vetId: vet,
+      petId,
+      firstVisitAt: days(-200 + i * 20),
+      medicalNotes:
+        i === 1
+          ? 'به درمان گوش به‌خوبی پاسخ داده است. دوز بعدی قطره گوش باید در انتهای هفته تجویز شود.'
+          : null,
+      createdAt: now,
+      updatedAt: now,
+    })),
+  );
+  await insertIgnore(runner, 'vet_patient_records', [
+    {
+      id: id(21, 1),
+      vetId: vet,
+      petId: p[2],
+      type: 'visit',
+      title: 'معاینه عمومی و گوش',
+      recordedAt: days(-20),
+      result: 'عفونت گوش خفیف؛ قطره گوش تجویز شد.',
+      aiSummary: 'عفونت خفیف گوش، پاسخ مناسب به درمان.',
+      images: '[]',
+      prescriptions: JSON.stringify([
+        {
+          name: 'قطره گوش',
+          dosage: 'روزی دو بار',
+          instructions: 'به مدت ۷ روز',
+        },
+      ]),
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: id(21, 2),
+      vetId: vet,
+      petId: p[2],
+      type: 'lab',
+      title: 'آزمایش خون',
+      recordedAt: days(-45),
+      result: 'همه فاکتورها در محدوده طبیعی.',
+      images: '[]',
+      prescriptions: '[]',
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: id(21, 3),
+      vetId: vet,
+      petId: pets[0],
+      type: 'vaccine',
+      title: 'واکسن سه‌گانه',
+      recordedAt: days(-14),
+      result: 'واکسیناسیون کامل شد.',
+      images: '[]',
+      prescriptions: '[]',
+      createdAt: now,
+      updatedAt: now,
+    },
+  ]);
+
+  // ---- reservations ----
+  const owners: Record<string, string> = {
+    [pets[0]]: owner,
+    [pets[1]]: owner,
+    [p[2]]: reviewers[0],
+    [p[3]]: reviewers[1],
+    [p[4]]: reviewers[2],
+    [p[5]]: owner,
+    [p[6]]: reviewers[0],
+    [p[7]]: reviewers[1],
+  };
+  let rn = 100;
+  const rows: Record<string, unknown>[] = [];
+  const events: Record<string, unknown>[] = [];
+  const payments: Record<string, unknown>[] = [];
+  const add = (
+    vetId: string,
+    clinicId: string | null,
+    petId: string,
+    serviceName: string,
+    price: number,
+    at: string,
+    status: string,
+    extra: Record<string, unknown> = {},
+  ) => {
+    const rid = id(10, ++rn);
+    rows.push({
+      id: rid,
+      ownerId: owners[petId],
+      petId,
+      vetId,
+      clinicId,
+      serviceName,
+      scheduledAt: at,
+      durationMinutes: 30,
+      status,
+      price,
+      createdAt: now,
+      updatedAt: now,
+      ...extra,
+    });
+    events.push({
+      id: id(11, rn),
+      reservationId: rid,
+      type: 'created',
+      message: 'رزرو ثبت شد',
+      actorId: owners[petId],
+    });
+    if (status === 'completed') {
+      payments.push({
+        id: id(29, rn),
+        userId: owners[petId],
+        reservationId: rid,
+        purpose: 'reservation',
+        amount: price,
+        discount: 0,
+        gatewayFee: Math.round(price * 0.01),
+        finalAmount: price,
+        method: 'online',
+        gateway: 'zarinpal',
+        status: 'success',
+        isSettled: true,
+        paidAt: at,
+        refundedAmount: 0,
+        timeline: '[]',
+        createdAt: at,
+        updatedAt: at,
+      });
+    }
+  };
+
+  // Vet 09120000020: today, upcoming, pending requests, history.
+  add(vet, null, p[2], 'واکسیناسیون', 180_000, days(0, 9), 'completed');
+  add(
+    vet,
+    null,
+    p[3],
+    'ویزیت و معاینه عمومی',
+    250_000,
+    days(0, 11),
+    'confirmed',
+  );
+  add(vet, null, p[4], 'آزمایش خون', 420_000, days(0, 14), 'confirmed');
+  add(vet, null, p[5], 'ویزیت و معاینه عمومی', 250_000, days(0, 17), 'pending');
+  add(vet, null, pets[0], 'واکسیناسیون', 180_000, days(1, 10), 'confirmed');
+  add(
+    vet,
+    null,
+    p[2],
+    'ویزیت و معاینه عمومی',
+    250_000,
+    days(2, 11),
+    'confirmed',
+  );
+  add(vet, null, p[3], 'مراقبت دندان', 1_200_000, days(3, 10), 'pending');
+  add(vet, null, p[4], 'ویزیت و معاینه عمومی', 250_000, days(4, 12), 'pending');
+  const history: [string, number][] = [
+    ['ویزیت و معاینه عمومی', 250_000],
+    ['واکسیناسیون', 180_000],
+    ['آزمایش خون', 420_000],
+    ['مراقبت دندان', 1_200_000],
+    ['عقیم‌سازی', 3_500_000],
+  ];
+  vetPatientPets.forEach((petId, i) => {
+    [1, 3, 6, 9, 14, 20].forEach((d, j) => {
+      const [serviceName, price] = history[(i + j) % history.length];
+      add(
+        vet,
+        null,
+        petId,
+        serviceName,
+        price,
+        days(-d - i, 9 + j),
+        'completed',
+      );
+    });
+  });
+  add(
+    vet,
+    null,
+    p[3],
+    'ویزیت و معاینه عمومی',
+    250_000,
+    days(-5, 15),
+    'cancelled',
+    {
+      cancelReason: 'درخواست صاحب پت',
+      cancelledAt: now,
+    },
+  );
+  add(vet, null, p[5], 'واکسیناسیون', 180_000, days(-8, 16), 'no_show');
+
+  // Clinic 09120000010 (its vet): every status, from the past to upcoming.
+  const clinicPets = [pets[1], p[6], p[7], p[2]];
+  const statuses = [
+    'pending',
+    'confirmed',
+    'confirmed',
+    'completed',
+    'completed',
+    'cancelled',
+    'no_show',
+    'pending',
+  ];
+  statuses.forEach((status, i) => {
+    const petId = clinicPets[i % clinicPets.length];
+    const dayOffset =
+      status === 'pending' ? i % 3 : status === 'confirmed' ? i % 2 : -(i + 1);
+    add(
+      vet2,
+      clinic,
+      petId,
+      ['معاینه عمومی', 'واکسیناسیون', 'آزمایش خون', 'چکاپ کامل'][i % 4],
+      [250_000, 180_000, 420_000, 650_000][i % 4],
+      days(dayOffset, 9 + i),
+      status,
+      status === 'cancelled'
+        ? { cancelReason: 'تغییر برنامه', cancelledAt: now }
+        : {},
+    );
+  });
+  for (let d = 1; d <= 12; d += 2) {
+    add(
+      vet2,
+      clinic,
+      clinicPets[d % clinicPets.length],
+      'چکاپ کامل',
+      650_000,
+      days(-d, 10),
+      'completed',
+    );
+  }
+  await insertIgnore(runner, 'reservations', rows);
+  await insertIgnore(runner, 'reservation_events', events);
+  await insertIgnore(runner, 'payments', payments);
+
+  // ---- reviews on vet 09120000020 ----
+  const extraReviews: [
+    number,
+    string,
+    number,
+    string,
+    string | null,
+    string,
+  ][] = [
+    [
+      10,
+      reviewers[2],
+      4,
+      'برخورد خوب و توضیح کامل درباره درمان.',
+      null,
+      'approved',
+    ],
+    [11, reviewers[0], 5, 'عالی بود، ممنون.', null, 'pending'],
+    [12, reviewers[1], 2, 'نوبت با تاخیر شروع شد.', null, 'pending'],
+  ];
+  await insertIgnore(
+    runner,
+    'vet_reviews',
+    extraReviews.map(([n, authorId, rating, comment, reply, status]) => ({
+      id: id(12, n),
+      vetId: vet,
+      authorId,
+      rating,
+      comment,
+      reply,
+      status,
+      createdAt: now,
+      updatedAt: now,
+    })),
+  );
+
+  // ---- clinic 09120000010: patients, records, team ----
+  await insertIgnore(
+    runner,
+    'clinic_patients',
+    clinicPets.map((petId, i) => ({
+      id: id(23, i + 1),
+      clinicId: clinic,
+      petId,
+      vetId: vet2,
+      firstVisitAt: days(-150 + i * 10),
+      medicalNotes: i === 0 ? 'نیاز به پیگیری واکسن هاری در ماه آینده.' : null,
+      createdAt: now,
+      updatedAt: now,
+    })),
+  );
+  await insertIgnore(runner, 'patient_records', [
+    {
+      id: id(24, 1),
+      clinicId: clinic,
+      petId: pets[1],
+      vetId: vet2,
+      type: 'visit',
+      title: 'معاینه سالانه',
+      recordedAt: days(-30),
+      result: 'وضعیت عمومی مطلوب.',
+      images: '[]',
+      prescriptions: '[]',
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: id(24, 2),
+      clinicId: clinic,
+      petId: p[6],
+      vetId: vet2,
+      type: 'lab',
+      title: 'آزمایش مدفوع',
+      recordedAt: days(-12),
+      result: 'انگل مشاهده نشد.',
+      images: '[]',
+      prescriptions: JSON.stringify([
+        { name: 'ویتامین', dosage: 'روزانه', instructions: null },
+      ]),
+      createdAt: now,
+      updatedAt: now,
+    },
+  ]);
+
+  await insertIgnore(runner, 'users', [
+    user(id(1, 30), '09120000030', 'مریم منشی‌زاده', 'clinic_staff'),
+    user(id(1, 31), '09120000031', 'رضا تکنسینی', 'clinic_staff'),
+  ]);
+  const rolePresets: [string, string, string[]][] = [
+    [
+      'دامپزشک',
+      '#7C3AED',
+      [
+        'reservations.view',
+        'reservations.manage',
+        'patients.view',
+        'patients.edit',
+      ],
+    ],
+    [
+      'منشی',
+      '#0EA5E9',
+      [
+        'reservations.view',
+        'reservations.manage',
+        'reservations.cancel',
+        'patients.view',
+      ],
+    ],
+    [
+      'تکنسین',
+      '#10B981',
+      ['reservations.view', 'patients.view', 'patients.edit'],
+    ],
+  ];
+  await insertIgnore(
+    runner,
+    'clinic_roles',
+    rolePresets.map(([name, color, permissions], i) => ({
+      id: id(25, i + 1),
+      clinicId: clinic,
+      name,
+      color,
+      permissions: JSON.stringify(permissions),
+      createdAt: now,
+      updatedAt: now,
+    })),
+  );
+  const roleId = async (name: string): Promise<string | null> => {
+    const rows = (await runner.query(
+      `SELECT id FROM clinic_roles WHERE "clinicId" = $1 AND name = $2`,
+      [clinic, name],
+    )) as { id: string }[];
+    return rows[0]?.id ?? null;
+  };
+  const staffRows = (await runner.query(
+    `SELECT id, "phoneNumber" FROM users WHERE "phoneNumber" IN ('09120000030','09120000031')`,
+  )) as { id: string; phoneNumber: string }[];
+  const staffId = (phone: string) =>
+    staffRows.find((u) => u.phoneNumber === phone)?.id;
+  const members = [
+    {
+      id: id(26, 1),
+      userId: vet2,
+      role: 'دامپزشک',
+      memberType: 'vet',
+      jobTitle: 'جراح ارشد',
+    },
+    {
+      id: id(26, 2),
+      userId: staffId('09120000030'),
+      role: 'منشی',
+      memberType: 'secretary',
+      jobTitle: 'منشی',
+    },
+    {
+      id: id(26, 3),
+      userId: staffId('09120000031'),
+      role: 'تکنسین',
+      memberType: 'technician',
+      jobTitle: 'تکنسین آزمایشگاه',
+    },
+  ];
+  for (const m of members) {
+    await insertIgnore(runner, 'clinic_members', [
+      {
+        id: m.id,
+        clinicId: clinic,
+        userId: m.userId,
+        roleId: await roleId(m.role),
+        memberType: m.memberType,
+        jobTitle: m.jobTitle,
+        isActive: true,
+        workingHours: '[]',
+        serviceIds: '[]',
+      },
+    ]);
+  }
+
+  // ---- join requests ----
+  await insertIgnore(
+    runner,
+    'clinic_join_requests',
+    [
+      {
+        id: id(22, 1),
+        clinicId: clinic2,
+        vetId: vet,
+        origin: 'clinic',
+        status: 'pending',
+        message: 'دعوت به همکاری با بیمارستان مهر',
+      },
+      {
+        id: id(22, 2),
+        clinicId: clinic,
+        vetId: vet4,
+        origin: 'vet',
+        status: 'pending',
+        message: 'مایل به همکاری با کلینیک آوا هستم',
+      },
+      {
+        id: id(22, 3),
+        clinicId: clinic,
+        vetId: vet3,
+        origin: 'vet',
+        status: 'declined',
+        message: null,
+      },
+    ].map((r) => ({ ...r, createdAt: now, updatedAt: now })),
+  );
+}
+
+/** Petshops and shelters with reviews (Admin user management). */
+async function seedOrganizations(
+  runner: QueryRunner,
+  owner: string,
+  reviewers: string[],
+  now: string,
+) {
+  const shifts = Array.from({ length: 7 }, (_, dayOfWeek) => ({
+    dayOfWeek,
+    opensAt: '09:00',
+    closesAt: '21:00',
+    isClosed: dayOfWeek === 6,
+  }));
+  const service = (n: number, name: string) => ({
+    id: id(31, n),
+    name,
+    description: null,
+  });
+  const animal = (n: number, name: string, species: string, age: string) => ({
+    id: id(32, n),
+    name,
+    species,
+    age,
+    gender: null,
+    description: null,
+    photoUrl: null,
+    isAdopted: false,
+  });
+  const organizations = [
+    {
+      userId: id(30, 1),
+      manager: 'رضا مهرپور',
+      managerPhone: '09120000030',
+      role: 'petshop',
+      name: 'پت‌شاپ مهرپا',
+      phone: '02122334455',
+      city: 'تهران',
+      address: 'تهران، سعادت‌آباد، بلوار دریا',
+      categories: ['غذای خشک', 'لوازم بهداشتی', 'اسباب‌بازی'],
+      services: [service(1, 'آرایش و شست‌وشو'), service(2, 'ارسال سفارش')],
+      animals: [],
+      capacity: null,
+      verificationStatus: 'approved',
+    },
+    {
+      userId: id(30, 2),
+      manager: 'نازنین کاظمی',
+      managerPhone: '09120000031',
+      role: 'petshop',
+      name: 'پت‌شاپ پنجه طلایی',
+      phone: '02166778899',
+      city: 'تهران',
+      address: 'تهران، تهرانپارس، خیابان جشنواره',
+      categories: ['غذای تر', 'قفس و باکس حمل'],
+      services: [service(3, 'مشاوره تغذیه')],
+      animals: [],
+      capacity: null,
+      verificationStatus: 'pending',
+    },
+    {
+      userId: id(30, 3),
+      manager: 'مهسا رستمی',
+      managerPhone: '09120000032',
+      role: 'shelter',
+      name: 'پناهگاه امید',
+      phone: '02144556677',
+      city: 'تهران',
+      address: 'تهران، جاده قدیم کرج',
+      categories: [],
+      services: [service(4, 'واگذاری سرپرستی'), service(5, 'نگهداری موقت')],
+      animals: [
+        animal(1, 'برفی', 'سگ', '۲ سال'),
+        animal(2, 'ملوس', 'گربه', '۸ ماه'),
+      ],
+      capacity: 40,
+      verificationStatus: 'approved',
+    },
+  ];
+  await insertIgnore(
+    runner,
+    'users',
+    organizations.map((org) => ({
+      id: org.userId,
+      phoneNumber: org.managerPhone,
+      fullName: org.manager,
+      role: org.role,
+      isPhoneVerified: true,
+      isEmailVerified: false,
+      notificationPreferences: '{}',
+      twoFactorEnabled: false,
+      createdAt: now,
+      updatedAt: now,
+    })),
+  );
+  await insertIgnore(
+    runner,
+    'organizations',
+    organizations.map((org) => ({
+      userId: org.userId,
+      kind: org.role,
+      name: org.name,
+      phone: org.phone,
+      province: 'تهران',
+      city: org.city,
+      address: org.address,
+      shifts: JSON.stringify(shifts),
+      categories: JSON.stringify(org.categories),
+      services: JSON.stringify(org.services),
+      animals: JSON.stringify(org.animals),
+      capacity: org.capacity,
+      verificationStatus: org.verificationStatus,
+      activityStatus: 'active',
+      createdAt: now,
+      updatedAt: now,
+    })),
+  );
+  const reviews: [string, string, number, string, string, string | null][] = [
+    [
+      id(30, 1),
+      reviewers[0],
+      5,
+      'خدمات عالی و پرسنل مهربان بودند.',
+      'approved',
+      'سپاس از همراهی شما',
+    ],
+    [
+      id(30, 1),
+      reviewers[1],
+      4,
+      'تنوع محصولات خوب بود ولی ارسال کمی دیر شد.',
+      'approved',
+      null,
+    ],
+    [id(30, 1), owner, 4, 'تجربه خوبی داشتم.', 'pending', null],
+    [
+      id(30, 3),
+      reviewers[2],
+      5,
+      'از حیوانات خیلی خوب نگهداری می‌کنند.',
+      'approved',
+      null,
+    ],
+    [
+      id(30, 3),
+      owner,
+      5,
+      'برفی را از همین‌جا به سرپرستی گرفتیم.',
+      'pending',
+      null,
+    ],
+  ];
+  await insertIgnore(
+    runner,
+    'organization_reviews',
+    reviews.map(
+      ([organizationId, authorId, rating, comment, status, reply], i) => ({
+        id: id(33, i + 1),
+        organizationId,
+        authorId,
+        rating,
+        comment,
+        status,
+        reply,
+        repliedAt: reply ? days(-i) : null,
+        createdAt: days(-i - 1),
+        updatedAt: now,
+      }),
+    ),
+  );
 }
 
 main().catch((error) => {

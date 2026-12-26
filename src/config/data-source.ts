@@ -7,6 +7,8 @@ import { Otp } from '../modules/otp/entities/otp.entity.js';
 import { Pet } from '../modules/pets/entities/pet.entity.js';
 import { PetVaccine } from '../modules/pets/entities/pet-vaccine.entity.js';
 import { PetDocument } from '../modules/pets/entities/pet-document.entity.js';
+import { PetImage } from '../modules/pets/entities/pet-image.entity.js';
+import { PetTransfer } from '../modules/pets/entities/pet-transfer.entity.js';
 import { Address } from '../modules/addresses/entities/address.entity.js';
 import { Subscription } from '../modules/subscriptions/entities/subscription.entity.js';
 import { UserNote } from '../modules/users/entities/user-note.entity.js';
@@ -33,12 +35,17 @@ import { Reservation } from '../modules/reservations/entities/reservation.entity
 import { ReservationNote } from '../modules/reservations/entities/reservation-note.entity.js';
 import { ReservationEvent } from '../modules/reservations/entities/reservation-event.entity.js';
 import { Payment } from '../modules/payments/entities/payment.entity.js';
+import { Report } from '../modules/reports/entities/report.entity.js';
 import { Organization } from '../modules/organizations/entities/organization.entity.js';
+import { OrganizationReview } from '../modules/organizations/entities/organization-review.entity.js';
 import { ClinicRole } from '../modules/clinic-panel/entities/clinic-role.entity.js';
 import { ClinicMember } from '../modules/clinic-panel/entities/clinic-member.entity.js';
 import { ClinicPatient } from '../modules/clinic-panel/entities/clinic-patient.entity.js';
 import { PatientRecord } from '../modules/clinic-panel/entities/patient-record.entity.js';
 import { FavoriteProvider } from '../modules/providers/entities/favorite.entity.js';
+import { ClinicJoinRequest } from '../modules/clinic-panel/entities/clinic-join-request.entity.js';
+import { VetPatient } from '../modules/vet-panel/entities/vet-patient.entity.js';
+import { VetPatientRecord } from '../modules/vet-panel/entities/vet-patient-record.entity.js';
 import {
   PetWeight,
   PetEvent,
@@ -65,6 +72,8 @@ export const AppDataSource = new DataSource({
     Pet,
     PetVaccine,
     PetDocument,
+    PetImage,
+    PetTransfer,
     Address,
     Subscription,
     UserNote,
@@ -91,11 +100,16 @@ export const AppDataSource = new DataSource({
     ReservationNote,
     ReservationEvent,
     Payment,
+    Report,
     Organization,
+    OrganizationReview,
     ClinicRole,
     ClinicMember,
     ClinicPatient,
     PatientRecord,
+    ClinicJoinRequest,
+    VetPatient,
+    VetPatientRecord,
     FavoriteProvider,
     PetWeight,
     PetEvent,

@@ -87,6 +87,13 @@ async function bootstrap() {
     },
   );
 
+  app.useStaticAssets(
+    join(import.meta.dirname, '..', 'uploads', 'pet-gallery'),
+    {
+      prefix: '/uploads/pet-gallery',
+    },
+  );
+
   if (swaggerEnabled) {
     setupSwagger(app);
   }

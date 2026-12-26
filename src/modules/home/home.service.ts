@@ -83,7 +83,7 @@ export class HomeService {
 
     const petIds = pets.map((pet) => pet.id);
     const [needsAttention, upcoming] = await Promise.all([
-      petIds.length ? this.needsAttention(pets, selected) : [],
+      petIds.length ? this.needsAttention(userId, pets, selected) : [],
       petIds.length ? this.upcomingReservations(userId) : [],
     ]);
 
@@ -184,6 +184,7 @@ export class HomeService {
   }
 
   private async needsAttention(
+    userId: string,
     pets: Pet[],
     selected?: Pet,
   ): Promise<AttentionItem[]> {
@@ -198,6 +199,7 @@ export class HomeService {
       .andWhere('v.nextDueDate IS NOT NULL AND v.nextDueDate <= :until', {
         until: addDays(today, VACCINE_LEAD_DAYS),
       })
+      .andWhere(`v.status != 'cancelled'`)
       .orderBy('v.nextDueDate', 'ASC')
       .limit(10)
       .getMany();
@@ -232,7 +234,13 @@ export class HomeService {
     }
 
     const pending = await this.reservationsRepository.find({
-      where: { petId: In(petIds), status: ReservationStatus.PENDING },
+      // A transferred pet keeps its old reservations; those stay with whoever
+      // made them.
+      where: {
+        ownerId: userId,
+        petId: In(petIds),
+        status: ReservationStatus.PENDING,
+      },
       take: 5,
       order: { scheduledAt: 'ASC' },
     });

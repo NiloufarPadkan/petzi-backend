@@ -56,6 +56,14 @@ export class VetProfile {
   @Column({ type: 'varchar', length: 150, nullable: true })
   university: string | null;
 
+  /** Years of experience, from the professional sign-up step. */
+  @Column({ type: 'int', nullable: true })
+  yearsOfExperience: number | null;
+
+  /** `independent` or `clinic` (see VetPracticeMode). */
+  @Column({ type: 'varchar', length: 20, nullable: true })
+  practiceMode: string | null;
+
   @Column({ type: 'int', nullable: true })
   graduationYear: number | null;
 

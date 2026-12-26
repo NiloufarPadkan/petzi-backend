@@ -1,7 +1,23 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { PetType } from '../../../common/enums/pet-type.enum.js';
 import { SubscriptionPlan } from '../../../common/enums/subscription-plan.enum.js';
 import { SubscriptionStatus } from '../../../common/enums/subscription-status.enum.js';
 import { NotificationPreferencesDto } from './update-admin-user.dto.js';
+
+/** Compact pet row for list chip cells (avatar + overflow). */
+export class AdminUserPetPreviewDto {
+  @ApiProperty({ example: '550e8400-e29b-41d4-a716-446655440000' })
+  id: string;
+
+  @ApiProperty({ example: 'ماکسی', nullable: true })
+  name: string | null;
+
+  @ApiProperty({ example: '/uploads/pets/photo.jpg', nullable: true })
+  photoUrl: string | null;
+
+  @ApiProperty({ enum: PetType, nullable: true })
+  type: PetType | null;
+}
 
 export class AdminUserResponseDto {
   @ApiProperty({ example: '550e8400-e29b-41d4-a716-446655440000' })
@@ -33,6 +49,23 @@ export class AdminUserResponseDto {
 
   @ApiProperty({ example: 3 })
   petsCount: number;
+
+  /** First pets for list chips; overflow uses petsCount − length. */
+  @ApiProperty({ type: [AdminUserPetPreviewDto] })
+  petsPreview: AdminUserPetPreviewDto[];
+  @ApiProperty({
+    example: 24,
+    description: 'Count of reservations owned by this pet owner',
+  })
+  reservationsCount: number;
+
+  @ApiProperty({
+    example: 4.8,
+    nullable: true,
+    description:
+      'Display rating for the owner detail header (null when no score is available)',
+  })
+  ratingAverage: number | null;
 
   @ApiProperty({ enum: SubscriptionPlan })
   subscriptionPlan: SubscriptionPlan;

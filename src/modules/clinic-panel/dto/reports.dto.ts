@@ -2,10 +2,13 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsDateString, IsIn, IsOptional } from 'class-validator';
 
 export class DashboardQueryDto {
-  @ApiPropertyOptional({ enum: ['7d', '30d', '90d'], default: '7d' })
+  @ApiPropertyOptional({
+    enum: ['7d', '30d', '90d', '180d', '365d'],
+    default: '7d',
+  })
   @IsOptional()
-  @IsIn(['7d', '30d', '90d'])
-  range: '7d' | '30d' | '90d' = '7d';
+  @IsIn(['7d', '30d', '90d', '180d', '365d'])
+  range: '7d' | '30d' | '90d' | '180d' | '365d' = '7d';
 }
 
 export class ReportRangeDto {

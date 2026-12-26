@@ -48,6 +48,7 @@ import {
   UpdateOrganizationDto,
   UpdateServiceItemDto,
 } from './dto/organization.dto.js';
+import { OrganizationReviewsService } from './organization-reviews.service.js';
 import { OrganizationsService } from './organizations.service.js';
 
 const FILE_BODY = {
@@ -61,7 +62,10 @@ const FILE_BODY = {
 abstract class BaseOrganizationsController {
   protected abstract readonly kind: OrganizationKind;
 
-  constructor(protected readonly organizationsService: OrganizationsService) {}
+  constructor(
+    protected readonly organizationsService: OrganizationsService,
+    protected readonly reviewsService: OrganizationReviewsService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'List accounts' })
@@ -169,21 +173,21 @@ abstract class BaseOrganizationsController {
 
   @Get(':id/reviews/summary')
   @ApiOperation({
-    summary: 'Mock review summary for Provider detail (seedable in-memory)',
+    summary: 'Review summary for Provider detail',
   })
   reviewSummary(@Param('id', ParseUUIDPipe) id: string) {
-    return this.organizationsService.getReviewSummary(this.kind, id);
+    return this.reviewsService.getReviewSummary(this.kind, id);
   }
 
   @Get(':id/reviews')
   @ApiOperation({
-    summary: 'List mock reviews for Provider detail (seedable in-memory)',
+    summary: 'List reviews for Provider detail',
   })
   findReviews(
     @Param('id', ParseUUIDPipe) id: string,
     @Query() query: QueryVetReviewsDto,
   ) {
-    return this.organizationsService.findReviews(this.kind, id, query);
+    return this.reviewsService.findReviews(this.kind, id, query);
   }
 
   @Put(':id/reviews/:reviewId/reply')
@@ -192,7 +196,7 @@ abstract class BaseOrganizationsController {
     @Param('reviewId', ParseUUIDPipe) reviewId: string,
     @Body() dto: ReplyToVetReviewDto,
   ) {
-    return this.organizationsService.replyToReview(
+    return this.reviewsService.replyToReview(
       this.kind,
       id,
       reviewId,
@@ -206,7 +210,7 @@ abstract class BaseOrganizationsController {
     @Param('reviewId', ParseUUIDPipe) reviewId: string,
     @Body() dto: SetVetReviewStatusDto,
   ) {
-    return this.organizationsService.setReviewStatus(
+    return this.reviewsService.setReviewStatus(
       this.kind,
       id,
       reviewId,
@@ -221,7 +225,7 @@ abstract class BaseOrganizationsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Param('reviewId', ParseUUIDPipe) reviewId: string,
   ) {
-    return this.organizationsService.removeReview(this.kind, id, reviewId);
+    return this.reviewsService.removeReview(this.kind, id, reviewId);
   }
 
   @Post(':id/services')
@@ -257,8 +261,11 @@ export class AdminPetshopsController extends BaseOrganizationsController {
   protected readonly kind = OrganizationKind.PETSHOP;
 
   // Explicit constructor: Nest only reads DI metadata from decorated classes.
-  constructor(organizationsService: OrganizationsService) {
-    super(organizationsService);
+  constructor(
+    organizationsService: OrganizationsService,
+    reviewsService: OrganizationReviewsService,
+  ) {
+    super(organizationsService, reviewsService);
   }
 
   @Put(':id/categories')
@@ -281,8 +288,11 @@ export class AdminPetshopsController extends BaseOrganizationsController {
 export class AdminSheltersController extends BaseOrganizationsController {
   protected readonly kind = OrganizationKind.SHELTER;
 
-  constructor(organizationsService: OrganizationsService) {
-    super(organizationsService);
+  constructor(
+    organizationsService: OrganizationsService,
+    reviewsService: OrganizationReviewsService,
+  ) {
+    super(organizationsService, reviewsService);
   }
 
   @Post(':id/animals')

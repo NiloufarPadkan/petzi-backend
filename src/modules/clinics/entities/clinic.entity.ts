@@ -136,6 +136,10 @@ export class Clinic {
   @Column({ type: 'jsonb', default: () => "'{}'" })
   panelNotifications: Record<string, boolean>;
 
+  /** Code a vet enters in the vet app to ask to join this clinic's team. */
+  @Column({ type: 'varchar', length: 20, unique: true, nullable: true })
+  inviteCode: string | null;
+
   @Column({ type: 'text', nullable: true })
   adminNotes: string | null;
 

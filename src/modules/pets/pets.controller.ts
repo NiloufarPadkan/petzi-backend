@@ -33,15 +33,15 @@ import {
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
-import { diskStorage } from 'multer';
-import { mkdirSync } from 'node:fs';
 import { access } from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
-import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { PetStatus } from '../../common/enums/pet-status.enum.js';
 import { fileHasExpectedSignature } from '../../common/utils/file-signature.js';
-import { imageUploadOptions, saveImage } from '../../common/utils/image-upload.js';
+import {
+  imageUploadOptions,
+  saveImage,
+} from '../../common/utils/image-upload.js';
 import { decodeMultipartFilename } from '../../common/utils/multipart-filename.js';
 import {
   removeUploadedFiles,
@@ -59,28 +59,11 @@ import {
   PetUpdateResponseDto,
   PetVaccineCreateResponseDto,
 } from './dto/pet-response.dto.js';
+import { petDocumentUploadOptions } from './pet-document-upload.js';
 import { PetsService } from './pets.service.js';
 
 const PET_PHOTO_DIRECTORY = 'pet-photos';
 const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
-
-const documentUploadDirectory = join(process.cwd(), 'uploads', 'pet-documents');
-mkdirSync(documentUploadDirectory, { recursive: true });
-
-const documentStorage = diskStorage({
-  destination: documentUploadDirectory,
-  filename: (_req, file, cb) => {
-    cb(null, `${randomUUID()}${DOCUMENT_MIME_EXTENSIONS[file.mimetype]}`);
-  },
-});
-
-const DOCUMENT_MIME_EXTENSIONS: Record<string, string> = {
-  'image/png': '.png',
-  'image/jpeg': '.jpg',
-  'image/gif': '.gif',
-  'image/webp': '.webp',
-  'application/pdf': '.pdf',
-};
 
 @ApiTags('Pets')
 @ApiBearerAuth('JWT')
@@ -250,19 +233,7 @@ export class PetsController {
     },
   })
   @ApiCreatedResponse({ type: PetDocumentsUploadResponseDto })
-  @UseInterceptors(
-    FilesInterceptor('documents', 10, {
-      storage: documentStorage,
-      limits: { fileSize: 10 * 1024 * 1024 },
-      fileFilter: (_req, file, cb) => {
-        if (!DOCUMENT_MIME_EXTENSIONS[file.mimetype]) {
-          cb(new BadRequestException('فرمت فایل مجاز نیست'), false);
-          return;
-        }
-        cb(null, true);
-      },
-    }),
-  )
+  @UseInterceptors(FilesInterceptor('documents', 10, petDocumentUploadOptions))
   async uploadDocuments(
     @Req() req: AuthenticatedRequest,
     @Param('id', ParseUUIDPipe) id: string,

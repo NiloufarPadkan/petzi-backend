@@ -10,7 +10,10 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import type { Relation } from 'typeorm';
-import { ReservationStatus } from '../../../common/enums/admin-panel.enums.js';
+import {
+  ReservationPriority,
+  ReservationStatus,
+} from '../../../common/enums/admin-panel.enums.js';
 import { Pet } from '../../pets/entities/pet.entity.js';
 import { User } from '../../users/entities/user.entity.js';
 
@@ -75,6 +78,13 @@ export class Reservation {
     default: ReservationStatus.PENDING,
   })
   status: ReservationStatus;
+
+  @Column({
+    type: 'enum',
+    enum: ReservationPriority,
+    default: ReservationPriority.NORMAL,
+  })
+  priority: ReservationPriority;
 
   /** Service price in Toman. */
   @Column({ type: 'int', default: 0 })

@@ -97,7 +97,7 @@ export const SETTINGS_SCHEMA: Record<
     frequency: str('daily'),
     backupTime: str('03:00'),
     retentionCount: num(7),
-    storageLocation: str('cloud'),
+    storageLocation: str('local'),
   },
   [SettingsGroup.OTHER]: {
     smsAlerts: bool(false),

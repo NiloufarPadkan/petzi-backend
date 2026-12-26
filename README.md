@@ -96,22 +96,45 @@ See `.env.example` for all options. Key variables:
 |----------|-------------|
 | `DB_*` | PostgreSQL connection |
 | `DB_SYNCHRONIZE` | Auto-create tables (`true` only for local development) |
+| `DEMO_DATA` | `true` lets the seeds and `demo:reset` run with `NODE_ENV=production` |
+| `BACKUP_DIR` | Where backups are stored (default `./backups`) |
 | `JWT_SECRET` | JWT signing secret |
 | `CORS_ORIGINS` | Comma-separated allowed frontend origins |
 | `GOOGLE_CLIENT_ID` | Google OAuth client ID |
 | `GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
 | `NODE_ENV` | `development` enables the mock SMS provider and the sandbox payment gateway |
-| `APP_URL` | Public URL of this API as the browser reaches it (payment callbacks, sandbox page). With Docker: `http://localhost:4000` |
+| `APP_URL` | Public URL of this API as the browser reaches it (payment callbacks, sandbox page). Must use the same host port as `PORT` (default `http://localhost:3000`) |
 | `PUBLIC_SITE_URL` | Frontend base for share links and the payment result redirect; falls back to the origin of `FRONTEND_REDIRECT_URL`, then the first `CORS_ORIGINS` entry |
 
-## Development seed
+## Demo data
+
+There is no production version yet, so a database is something to throw away and
+fill again. One command drops every table, runs the migration, seeds the demo
+data and saves the result as the backup «داده نمونه»:
+
+```bash
+npm run demo:reset                                    # from source
+docker compose exec api npm run demo:reset:dist       # running API container
+docker compose run --rm api npm run demo:reset:dist   # container that cannot start
+```
+
+**It deletes all data in the configured database.** Backups are kept. With
+`NODE_ENV=production` it and the seeds below refuse to run unless
+`DEMO_DATA=true` is set.
+
+After the first reset an Admin can return to the demo data from the panel:
+Settings → Backup → restore «داده نمونه».
+
+The seed can also run on its own, without deleting anything:
+
 
 `src/seeds/dev-seed.ts` fills a development database with two clinics (with
 gallery images), four vets, services, working hours, approved reviews, demo and
 reviewer pets (with weight / vaccine / medication / event history for charts),
 and reservations: a completed, unreviewed visit (to test reviews) and an
-upcoming unpaid one (to test payment). It is idempotent and refuses to run with
-`NODE_ENV=production`.
+upcoming unpaid one (to test payment), two petshops and a shelter with reviews.
+It is idempotent. `src/seeds/admin-auth-seed.ts` adds the Admin accounts the
+frontend tests use.
 
 ```bash
 npm run seed:dev                                          # from source
@@ -121,6 +144,24 @@ npm run seed:fill-pets                                    # enrich every active 
 
 Log in as the demo owner with `09120000000`; the OTP is printed by the mock
 SMS provider in the API logs (requires `NODE_ENV=development`).
+
+## Database schema
+
+`src/migrations/` starts with one migration, `InitialSchema`, that creates
+everything. It replaced the 21 migrations written before the first release, so a
+database made by those (or by `DB_SYNCHRONIZE`) cannot be upgraded: the
+migration stops with a message, and `demo:reset` starts over. New changes get
+their own migration as usual.
+
+## Backups
+
+Settings → Backup in the Admin panel writes real backups: the database, the
+settings and the uploaded files, as a gzipped file next to a small
+description, in `BACKUP_DIR` (default `./backups`, the `petzi_backups` volume in
+Docker). Restoring replaces what the backup holds in one transaction, after
+saving the current state as a safety backup. A backup can only be restored to
+the schema it was made with; after a schema change, run `demo:reset` for a new
+«داده نمونه». Automatic backups follow the schedule in the settings.
 
 ## Payments
 
@@ -143,6 +184,23 @@ Reservation flow:
    `/services/payment?status=success|failed&reservationId=…`.
 3. Reservation list and detail include `paymentStatus`
    (`unpaid|pending|paid|refunded`) and `canPay`.
+
+## Admin reports and Reservation extras
+
+Routes and parameters are in Swagger (`/api/docs`).
+
+- A report is built from platform data while `POST /admin/reports` waits. The
+  Excel file is stored in `admin_reports.file`, so only the admin-guarded
+  download serves it. A build that throws is kept with status `failed`.
+- One report holds at most 10,000 rows (`MAX_REPORT_ROWS`).
+- Ranges are whole Tehran days. Reservations are picked by appointment time,
+  revenue by payment date, reviews by submission time (approved only) and
+  vaccines by injection date.
+- `GET /admin/reports/stats` compares the last 30 days with the 30 before.
+  `changePercent` is `null` when the earlier period is empty. For open tickets
+  it compares tickets opened, because past open counts are not stored.
+- The reschedule `reason` and `notes` appear in the staff timeline, not in the
+  owner's Reservation history.
 
 ## API Endpoints
 
@@ -237,5 +295,6 @@ src/
 | `npm run build` | Compile TypeScript |
 | `npm run start:prod` | Run compiled app |
 | `npm run test` | Run unit tests |
-| `npm run seed:dev` | Seed development data (not in production) |
+| `npm run demo:reset` | Delete everything and start again with demo data |
+| `npm run seed:dev` | Seed development data without deleting |
 | `npm run seed:fill-pets` | Fill all active pets with chart/care mock history |

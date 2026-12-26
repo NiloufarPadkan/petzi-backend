@@ -11,9 +11,13 @@ import {
   Max,
   MaxLength,
   Min,
+  ValidateIf,
 } from 'class-validator';
 import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto.js';
-import { ReservationStatus } from '../../../common/enums/admin-panel.enums.js';
+import {
+  ReservationPriority,
+  ReservationStatus,
+} from '../../../common/enums/admin-panel.enums.js';
 import { trim } from '../../../common/utils/transform.js';
 
 /** Aggregated payment state shown on reservation list/detail (not PaymentStatus enum). */
@@ -86,6 +90,15 @@ export class CreateReservationDto {
   @IsString()
   @MaxLength(2000)
   clinicNote?: string;
+
+  @ApiPropertyOptional({
+    enum: ReservationPriority,
+    default: ReservationPriority.NORMAL,
+  })
+  // Omit to leave it alone; null is refused (the column is required).
+  @ValidateIf((_, value) => value !== undefined)
+  @IsEnum(ReservationPriority, { message: 'اولویت معتبر نیست' })
+  priority?: ReservationPriority;
 }
 
 export class UpdateReservationDto extends PartialType(CreateReservationDto) {}
@@ -101,6 +114,20 @@ export class RescheduleReservationDto {
   @Min(5)
   @Max(480)
   durationMinutes?: number;
+
+  @ApiPropertyOptional({ example: 'درخواست صاحب پت' })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(200)
+  reason?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(2000)
+  notes?: string;
 }
 
 export class ChangeReservationStatusDto {
@@ -128,6 +155,20 @@ export class ReservationNoteDto {
   @IsNotEmpty({ message: 'متن یادداشت نمی‌تواند خالی باشد' })
   @MaxLength(2000)
   text: string;
+
+  @ApiPropertyOptional({ example: 'پیگیری واکسن' })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(120)
+  title?: string;
+
+  @ApiPropertyOptional({ example: 'medical' })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(50)
+  category?: string;
 }
 
 export class QueryReservationsDto extends PaginationQueryDto {

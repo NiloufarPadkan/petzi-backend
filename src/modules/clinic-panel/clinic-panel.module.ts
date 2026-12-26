@@ -25,6 +25,12 @@ import { ClinicMember } from './entities/clinic-member.entity.js';
 import { ClinicPatient } from './entities/clinic-patient.entity.js';
 import { ClinicRole } from './entities/clinic-role.entity.js';
 import { PatientRecord } from './entities/patient-record.entity.js';
+import { ClinicJoinService } from './clinic-join.service.js';
+import { ClinicJoinRequest } from './entities/clinic-join-request.entity.js';
+import {
+  ClinicInviteCodeController,
+  ClinicJoinRequestsController,
+} from './join.controllers.js';
 import {
   ClinicDashboardController,
   ClinicRegistrationController,
@@ -44,6 +50,7 @@ import {
   imports: [
     TypeOrmModule.forFeature([
       ClinicMember,
+      ClinicJoinRequest,
       ClinicRole,
       ClinicPatient,
       PatientRecord,
@@ -65,6 +72,8 @@ import {
     ClinicPatientsController,
     ClinicTeamController,
     ClinicRolesController,
+    ClinicInviteCodeController,
+    ClinicJoinRequestsController,
     ClinicProfileController,
     ClinicServicesController,
     ClinicWorkingHoursController,
@@ -79,6 +88,8 @@ import {
     ClinicProfileService,
     ClinicAnalyticsService,
     ClinicRegistrationService,
+    ClinicJoinService,
   ],
+  exports: [ClinicJoinService, ClinicTeamService],
 })
 export class ClinicPanelModule {}

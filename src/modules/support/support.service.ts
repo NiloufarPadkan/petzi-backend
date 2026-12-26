@@ -8,6 +8,7 @@ import { Repository } from 'typeorm';
 import { Paginated, paginated } from '../../common/dto/pagination-query.dto.js';
 import { TicketStatus } from '../../common/enums/admin-panel.enums.js';
 import {
+  AdminCreateTicketDto,
   CreateFaqDto,
   CreateTicketDto,
   QueryFaqDto,
@@ -15,6 +16,7 @@ import {
   UpdateFaqDto,
   UpdateTicketDto,
 } from './dto/support.dto.js';
+import { User } from '../users/entities/user.entity.js';
 import { FaqItem } from './entities/faq-item.entity.js';
 import { removeUploadUrls } from '../../common/utils/upload-cleanup.js';
 import {
@@ -54,6 +56,8 @@ export class SupportService {
     private readonly ticketsRepository: Repository<SupportTicket>,
     @InjectRepository(FaqItem)
     private readonly faqRepository: Repository<FaqItem>,
+    @InjectRepository(User)
+    private readonly usersRepository: Repository<User>,
   ) {}
 
   // ---- Tickets ----
@@ -157,6 +161,14 @@ export class SupportService {
     return this.findTicket(ticket.id);
   }
 
+  async createTicketFor(dto: AdminCreateTicketDto): Promise<TicketView> {
+    const { userId, ...ticket } = dto;
+    if (!(await this.usersRepository.exists({ where: { id: userId } }))) {
+      throw new NotFoundException('کاربر یافت نشد');
+    }
+    return this.createTicket(ticket, userId);
+  }
+
   /** One of the signed-in user's own tickets. */
   async findMyTicket(creatorId: string, id: string): Promise<TicketView> {
     return this.toView(await this.getOwnTicketOrThrow(creatorId, id));
@@ -238,9 +250,12 @@ export class SupportService {
   findFaq(query: QueryFaqDto): Promise<FaqItem[]> {
     const qb = this.faqRepository.createQueryBuilder('faq');
     if (query.search) {
-      qb.andWhere('(faq.question ILIKE :s OR faq.answer ILIKE :s)', {
+      qb.andWhere('(faq.question ILIKE :s OR faq.answer ILIKE :s OR faq.keywords ILIKE :s)', {
         s: `%${query.search}%`,
       });
+    }
+    if (query.category) {
+      qb.andWhere('faq.category = :category', { category: query.category });
     }
     if (query.isPublished !== undefined) {
       qb.andWhere('faq.isPublished = :p', { p: query.isPublished });

@@ -47,7 +47,9 @@ services:
       DB_SYNCHRONIZE: ${DB_SYNCHRONIZE:-false}
     volumes:
       - petzi_uploads:/app/uploads
+      - petzi_backups:/app/backups
 
 volumes:
   petzi_pg_data:
   petzi_uploads:
+  petzi_backups:
