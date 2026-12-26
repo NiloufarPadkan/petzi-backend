@@ -208,21 +208,21 @@ export class ClinicAnalyticsService {
       failed,
       refunded,
     ] = await Promise.all([
-        this.revenueTotals(clinicId, range),
-        this.revenueTotals(clinicId, previous),
-        this.paymentsQuery(clinicId)
-          .where('p.status = :failed', { failed: PaymentStatus.FAILED })
-          .andWhere('p.createdAt >= :start AND p.createdAt < :end', range)
-          .getCount(),
-        this.revenueTrend(clinicId, range),
-        this.revenueByService(clinicId, range),
-        this.revenueByVet(clinicId, range),
-        this.recentTransactions(clinicId),
-        this.refundTotals(clinicId, range),
-        this.refundTotals(clinicId, previous),
-        this.failedTransactions(clinicId, range),
-        this.refundedTransactions(clinicId, range),
-      ]);
+      this.revenueTotals(clinicId, range),
+      this.revenueTotals(clinicId, previous),
+      this.paymentsQuery(clinicId)
+        .where('p.status = :failed', { failed: PaymentStatus.FAILED })
+        .andWhere('p.createdAt >= :start AND p.createdAt < :end', range)
+        .getCount(),
+      this.revenueTrend(clinicId, range),
+      this.revenueByService(clinicId, range),
+      this.revenueByVet(clinicId, range),
+      this.recentTransactions(clinicId),
+      this.refundTotals(clinicId, range),
+      this.refundTotals(clinicId, previous),
+      this.failedTransactions(clinicId, range),
+      this.refundedTransactions(clinicId, range),
+    ]);
 
     return {
       from: range.from,
@@ -472,7 +472,9 @@ export class ClinicAnalyticsService {
   }
 
   private async recentTransactions(clinicId: string) {
-    const payments = await this.latestTransactions(this.paymentsQuery(clinicId));
+    const payments = await this.latestTransactions(
+      this.paymentsQuery(clinicId),
+    );
     return payments.map((p) => this.transactionItem(p));
   }
 
