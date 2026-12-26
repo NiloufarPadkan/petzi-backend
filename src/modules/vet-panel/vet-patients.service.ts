@@ -23,6 +23,10 @@ import {
   PetMedication,
   PetWeight,
 } from '../pet-health/entities/pet-health.entities.js';
+import {
+  VET_WEIGHT_NOTE,
+  updatePatientPet,
+} from '../pet-health/pet-weight.util.js';
 import { Pet } from '../pets/entities/pet.entity.js';
 import { Reservation } from '../reservations/entities/reservation.entity.js';
 import {
@@ -48,9 +52,6 @@ const VISIT_STATUSES = [
 
 /** The longest period the weight chart offers. */
 const WEIGHT_HISTORY_DAYS = 365;
-
-/** Marks measurements made by editing a patient, so a same-day correction replaces its own. */
-const VET_WEIGHT_NOTE = 'ثبت توسط دامپزشک';
 
 @Injectable()
 export class VetPatientsService {
@@ -230,19 +231,7 @@ export class VetPatientsService {
       if (dto[key] !== undefined)
         Object.assign(petChanges, { [key]: dto[key] });
     }
-    if (Object.keys(petChanges).length > 0) {
-      await this.dataSource.transaction(async (manager) => {
-        await manager.update(Pet, petId, petChanges);
-        if (dto.weight == null || dto.weight === pet.weight) return;
-        const today = {
-          petId,
-          measuredAt: tehranToday(),
-          note: VET_WEIGHT_NOTE,
-        };
-        await manager.delete(PetWeight, today);
-        await manager.insert(PetWeight, { ...today, weightKg: dto.weight });
-      });
-    }
+    await updatePatientPet(this.dataSource, pet, petChanges, VET_WEIGHT_NOTE);
 
     if (dto.medicalNotes !== undefined) {
       if (record) {
