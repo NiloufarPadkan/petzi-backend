@@ -12,6 +12,9 @@ import { User } from './entities/user.entity.js';
 import { UsersController } from './users.controller.js';
 import { UsersService } from './users.service.js';
 import { Reservation } from '../reservations/entities/reservation.entity.js';
+import { Payment } from '../payments/entities/payment.entity.js';
+import { ChatMessage } from '../messages/entities/chat-message.entity.js';
+import { SupportTicket } from '../support/entities/support-ticket.entity.js';
 import { AdminUserActivitiesController } from './admin-user-activities.controller.js';
 import { AdminUserActivitiesService } from './admin-user-activities.service.js';
 
@@ -24,6 +27,9 @@ import { AdminUserActivitiesService } from './admin-user-activities.service.js';
       Subscription,
       UserNote,
       Reservation,
+      Payment,
+      ChatMessage,
+      SupportTicket,
     ]),
     SubscriptionsModule,
   ],

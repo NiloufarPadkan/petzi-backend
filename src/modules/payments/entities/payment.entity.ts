@@ -1,7 +1,9 @@
 import {
+  Check,
   Column,
   CreateDateColumn,
   Entity,
+  ForeignKey,
   Generated,
   Index,
   JoinColumn,
@@ -15,6 +17,7 @@ import {
   PaymentPurpose,
   PaymentStatus,
 } from '../../../common/enums/admin-panel.enums.js';
+import { PremiumPlan } from '../../plans/entities/premium-plan.entity.js';
 import { Reservation } from '../../reservations/entities/reservation.entity.js';
 import { User } from '../../users/entities/user.entity.js';
 
@@ -26,7 +29,12 @@ export interface PaymentTimelineEntry {
 @Entity('payments')
 @Index(['userId'])
 @Index(['reservationId'])
+@Index(['planId'])
 @Index(['status', 'createdAt'])
+@Check(
+  'CHK_payments_refund',
+  '"refundedAmount" >= 0 AND "refundedAmount" <= "finalAmount"',
+)
 export class Payment {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -50,6 +58,7 @@ export class Payment {
   reservation: Relation<Reservation | null>;
 
   @Column({ type: 'uuid', nullable: true })
+  @ForeignKey(() => PremiumPlan, { onDelete: 'SET NULL' })
   planId: string | null;
 
   /** Subscription length bought by this payment. */

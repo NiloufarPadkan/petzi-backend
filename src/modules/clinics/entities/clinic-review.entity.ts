@@ -2,6 +2,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  ForeignKey,
   Index,
   JoinColumn,
   ManyToOne,
@@ -10,6 +11,7 @@ import {
 } from 'typeorm';
 import type { Relation } from 'typeorm';
 import { ApprovalStatus } from '../../../common/enums/approval-status.enum.js';
+import { Reservation } from '../../reservations/entities/reservation.entity.js';
 import { User } from '../../users/entities/user.entity.js';
 import { Clinic } from './clinic.entity.js';
 
@@ -35,6 +37,7 @@ export class ClinicReview {
 
   /** The completed reservation this review is about (one review each). */
   @Column({ type: 'uuid', nullable: true, unique: true })
+  @ForeignKey(() => Reservation, { onDelete: 'SET NULL' })
   reservationId: string | null;
 
   @Column({ type: 'smallint' })

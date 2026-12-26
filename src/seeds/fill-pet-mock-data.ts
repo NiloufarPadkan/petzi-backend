@@ -11,11 +11,9 @@
  */
 import { randomUUID } from 'node:crypto';
 import { AppDataSource } from '../config/data-source.js';
+import { assertDemoDataAllowed } from './seed-guard.js';
 
-if (process.env.NODE_ENV === 'production') {
-  console.error('fill-pet-mock-data: refusing to run with NODE_ENV=production');
-  process.exit(1);
-}
+assertDemoDataAllowed('fill-pet-mock-data');
 
 const ymd = (daysAgo: number) => {
   const d = new Date();

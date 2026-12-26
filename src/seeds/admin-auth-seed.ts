@@ -11,11 +11,9 @@
 import 'reflect-metadata';
 import * as bcrypt from 'bcrypt';
 import { AppDataSource } from '../config/data-source.js';
+import { assertDemoDataAllowed } from './seed-guard.js';
 
-if (process.env.NODE_ENV === 'production') {
-  console.error('admin-auth-seed: refusing to run with NODE_ENV=production');
-  process.exit(1);
-}
+assertDemoDataAllowed('admin-auth-seed');
 
 const PASSWORD = 'E2eAdmin!2026';
 

@@ -47,3 +47,6 @@ lerna-debug.log*
 !/uploads/pet-documents/.gitkeep
 !/uploads/pet-documents/.gitkeep
 .claude/settings.json
+
+# Backups made by the app
+/backups
