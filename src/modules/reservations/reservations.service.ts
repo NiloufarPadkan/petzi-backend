@@ -97,6 +97,8 @@ export interface ReservationSearch extends QueryReservationsDto {
   fromAt?: Date;
   toAt?: Date;
   sort?: 'asc' | 'desc';
+  serviceName?: string;
+  petType?: PetType;
 }
 
 export const reservationCode = (number: number) => `BK-${number}`;
@@ -122,7 +124,13 @@ export interface ReservationListItem {
   paymentStatus: ReservationPaymentStatus;
   paymentStatusLabel: string;
   owner: PersonView & { profilePictureUrl?: string | null };
-  pet: { id: string; name: string | null } | null;
+  pet: {
+    id: string;
+    name: string | null;
+    photoUrl: string | null;
+    type: PetType | null;
+    breed: string | null;
+  } | null;
   vet: {
     id: string;
     fullName: string | null;
@@ -665,6 +673,13 @@ export class ReservationsService {
     ] as const) {
       if (query[key]) qb.andWhere(`r.${key} = :${key}`, { [key]: query[key] });
     }
+    if (query.serviceName) {
+      qb.andWhere('r.serviceName = :serviceName', {
+        serviceName: query.serviceName,
+      });
+    }
+    if (query.petType)
+      qb.andWhere('pet.type = :petType', { petType: query.petType });
     if (query.fromAt)
       qb.andWhere('r.scheduledAt >= :fromAt', { fromAt: query.fromAt });
     if (query.toAt) qb.andWhere('r.scheduledAt < :toAt', { toAt: query.toAt });
@@ -774,7 +789,15 @@ export class ReservationsService {
         phoneNumber: r.owner.phoneNumber,
         profilePictureUrl: r.owner.profilePictureUrl ?? null,
       },
-      pet: r.pet ? { id: r.pet.id, name: r.pet.name } : null,
+      pet: r.pet
+        ? {
+            id: r.pet.id,
+            name: r.pet.name,
+            photoUrl: r.pet.photoUrl ?? null,
+            type: r.pet.type ?? null,
+            breed: r.pet.breed ?? null,
+          }
+        : null,
       vet: r.vet
         ? {
             id: r.vet.id,

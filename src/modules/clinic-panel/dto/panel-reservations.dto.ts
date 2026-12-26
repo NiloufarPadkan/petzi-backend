@@ -15,6 +15,7 @@ import {
 } from 'class-validator';
 import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto.js';
 import { ReservationStatus } from '../../../common/enums/admin-panel.enums.js';
+import { PetType } from '../../../common/enums/pet-type.enum.js';
 import { trim } from '../../../common/utils/transform.js';
 import { CreateReservationDto } from '../../reservations/dto/reservation.dto.js';
 
@@ -39,6 +40,17 @@ export class PanelQueryReservationsDto extends PaginationQueryDto {
   @Transform(trim)
   @IsString()
   search?: string;
+
+  @ApiPropertyOptional({ description: 'Exact service name' })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  serviceName?: string;
+
+  @ApiPropertyOptional({ enum: PetType })
+  @IsOptional()
+  @IsEnum(PetType)
+  petType?: PetType;
 
   @ApiPropertyOptional({ example: '2026-12-01', description: 'Tehran date' })
   @IsOptional()
