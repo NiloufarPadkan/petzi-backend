@@ -16,11 +16,15 @@ import {
   Max,
   MaxLength,
   Min,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 import { trim } from '../../../common/utils/transform.js';
 import { IsIranianPhone } from '../../../common/validators/is-iranian-phone.validator.js';
-import { ClinicMemberType, ClinicPermission } from '../clinic-panel.constants.js';
+import {
+  ClinicMemberType,
+  ClinicPermission,
+} from '../clinic-panel.constants.js';
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -32,6 +36,13 @@ export class MemberShiftDto {
   @ApiProperty({ example: '13:00' })
   @Matches(TIME_PATTERN, { message: 'ساعت باید به صورت HH:mm باشد' })
   end: string;
+
+  @ApiPropertyOptional({ minimum: 1, maximum: 500 })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsInt({ message: 'ظرفیت شیفت باید عدد صحیح باشد' })
+  @Min(1, { message: 'ظرفیت شیفت باید حداقل ۱ باشد' })
+  @Max(500, { message: 'ظرفیت شیفت نباید بیشتر از ۵۰۰ باشد' })
+  maxAppointments?: number;
 }
 
 export class MemberWorkingDayDto {
@@ -125,6 +136,13 @@ export class AddExistingMemberDto {
   jobTitle?: string;
 }
 
+export class LookupMemberQueryDto {
+  @ApiProperty({ example: '09123456789' })
+  @Transform(trim)
+  @IsIranianPhone()
+  phoneNumber: string;
+}
+
 export class UpdateMemberDto {
   @ApiPropertyOptional({ nullable: true })
   @IsOptional()
@@ -171,6 +189,13 @@ export class CreateRoleDto {
   @MaxLength(100)
   name: string;
 
+  @ApiPropertyOptional({ maxLength: 300, nullable: true })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(300, { message: 'توضیحات نقش نباید بیشتر از ۳۰۰ نویسه باشد' })
+  description?: string | null;
+
   @ApiPropertyOptional({ example: '#7C3AED' })
   @IsOptional()
   @Matches(/^#[0-9a-fA-F]{6}$/, { message: 'رنگ باید به صورت #RRGGBB باشد' })
@@ -191,6 +216,13 @@ export class UpdateRoleDto {
   @IsNotEmpty()
   @MaxLength(100)
   name?: string;
+
+  @ApiPropertyOptional({ maxLength: 300, nullable: true })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(300, { message: 'توضیحات نقش نباید بیشتر از ۳۰۰ نویسه باشد' })
+  description?: string | null;
 
   @ApiPropertyOptional()
   @IsOptional()

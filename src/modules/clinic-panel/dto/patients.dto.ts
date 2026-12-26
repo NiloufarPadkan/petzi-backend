@@ -6,6 +6,7 @@ import {
   IsDateString,
   IsEmail,
   IsEnum,
+  IsIn,
   IsNotEmpty,
   IsNumber,
   IsOptional,
@@ -39,6 +40,23 @@ export class QueryPatientsDto extends PaginationQueryDto {
   @IsOptional()
   @IsUUID()
   vetId?: string;
+
+  @ApiPropertyOptional({
+    description: 'Pets with a non-cancelled reservation of this service',
+  })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  serviceName?: string;
+
+  @ApiPropertyOptional({
+    enum: ['name', 'newest'],
+    default: 'name',
+    description: 'newest: most recently added first',
+  })
+  @IsOptional()
+  @IsIn(['name', 'newest'])
+  sort: 'name' | 'newest' = 'name';
 }
 
 export class PatientPetDto {
@@ -162,6 +180,20 @@ export class AddPatientDto {
 }
 
 export class UpdatePatientDto {
+  @ApiPropertyOptional({ description: 'cm' })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(300)
+  height?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(100)
+  color?: string;
+
   @ApiPropertyOptional({ nullable: true })
   @IsOptional()
   @IsUUID()

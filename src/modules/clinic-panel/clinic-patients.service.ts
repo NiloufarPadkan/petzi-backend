@@ -5,13 +5,14 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, MoreThanOrEqual, Repository } from 'typeorm';
 import {
   Paginated,
   PaginationQueryDto,
   paginated,
 } from '../../common/dto/pagination-query.dto.js';
 import { ReservationStatus } from '../../common/enums/admin-panel.enums.js';
+import { addDays, tehranToday } from '../../common/utils/tehran-time.js';
 import { PetStatus } from '../../common/enums/pet-status.enum.js';
 import { UserRole } from '../../common/enums/user-role.enum.js';
 import { isUniqueViolation } from '../../common/utils/db-errors.js';
@@ -21,6 +22,10 @@ import {
   CLINIC_WEIGHT_NOTE,
   updatePatientPet,
 } from '../pet-health/pet-weight.util.js';
+import {
+  PetMedication,
+  PetWeight,
+} from '../pet-health/entities/pet-health.entities.js';
 import { Pet } from '../pets/entities/pet.entity.js';
 import { Reservation } from '../reservations/entities/reservation.entity.js';
 import {
@@ -39,6 +44,8 @@ import {
 import { ClinicMember } from './entities/clinic-member.entity.js';
 import { ClinicPatient } from './entities/clinic-patient.entity.js';
 import { PatientRecord } from './entities/patient-record.entity.js';
+
+const WEIGHT_HISTORY_DAYS = 365;
 
 const VISIT_STATUSES = [
   ReservationStatus.PENDING,
@@ -74,11 +81,34 @@ export class ClinicPatientsService {
     }
     if (query.type) qb.andWhere('pet.type = :type', { type: query.type });
     if (query.vetId) qb.andWhere('cp.vetId = :vetId', { vetId: query.vetId });
+    if (query.serviceName) {
+      qb.andWhere(
+        `EXISTS (SELECT 1 FROM reservations s WHERE s."petId" = pet.id AND s."clinicId" = :clinicId AND s."serviceName" = :serviceName AND s.status != :cancelled)`,
+        {
+          serviceName: query.serviceName,
+          cancelled: ReservationStatus.CANCELLED,
+        },
+      );
+    }
+    if (query.sort === 'newest') {
+      // Pets that are patients only through reservations have no list row,
+      // so their last visit stands in for the date they were added.
+      qb.orderBy(
+        `COALESCE(cp."createdAt", (SELECT MAX(v."scheduledAt") FROM reservations v WHERE v."petId" = pet.id AND v."clinicId" = :clinicId AND v.status IN (:...visitStatuses)))`,
+        'DESC',
+        'NULLS LAST',
+      )
+        .addOrderBy('pet.id', 'ASC')
+        .setParameter('visitStatuses', VISIT_STATUSES);
+    } else {
+      qb.orderBy('pet.name', 'ASC').addOrderBy('pet.id', 'ASC');
+    }
 
+    // Both joins are one-to-one, so rows are pets; `take` cannot order by an
+    // expression.
     const [pets, total] = await qb
-      .orderBy('pet.name', 'ASC')
-      .skip((query.page - 1) * query.limit)
-      .take(query.limit)
+      .offset((query.page - 1) * query.limit)
+      .limit(query.limit)
       .getManyAndCount();
 
     const visits = await this.visitStats(
@@ -105,18 +135,32 @@ export class ClinicPatientsService {
 
   async findOne(ctx: ClinicContext, petId: string) {
     const { pet, record } = await this.getPatientOrThrow(ctx.clinicId, petId);
-    const [reservations, recordCount, vet] = await Promise.all([
-      this.dataSource.getRepository(Reservation).find({
-        where: { clinicId: ctx.clinicId, petId },
-        relations: { vet: true },
-        order: { scheduledAt: 'DESC' },
-        take: 20,
-      }),
-      this.recordsRepository.count({
-        where: { clinicId: ctx.clinicId, petId },
-      }),
-      this.resolveVet(ctx.clinicId, petId, record?.vetId ?? null),
-    ]);
+    const [reservations, recordCount, vet, weights, medications] =
+      await Promise.all([
+        this.dataSource.getRepository(Reservation).find({
+          where: { clinicId: ctx.clinicId, petId },
+          relations: { vet: true },
+          order: { scheduledAt: 'DESC' },
+          take: 20,
+        }),
+        this.recordsRepository.count({
+          where: { clinicId: ctx.clinicId, petId },
+        }),
+        this.resolveVet(ctx.clinicId, petId, record?.vetId ?? null),
+        this.dataSource.getRepository(PetWeight).find({
+          where: {
+            petId,
+            measuredAt: MoreThanOrEqual(
+              addDays(tehranToday(), -WEIGHT_HISTORY_DAYS),
+            ),
+          },
+          order: { measuredAt: 'ASC', createdAt: 'ASC' },
+        }),
+        this.dataSource.getRepository(PetMedication).find({
+          where: { petId, isActive: true },
+          order: { startDate: 'DESC' },
+        }),
+      ]);
     const visits = (await this.visitStats(ctx.clinicId, [petId])).get(petId);
 
     return {
@@ -128,7 +172,10 @@ export class ClinicPatientsService {
       gender: pet.gender,
       color: pet.color,
       birthDate: pet.birthDate,
+      approximateAge: pet.approximateAge,
       weight: pet.weight,
+      height: pet.height,
+      healthStatus: pet.healthStatus,
       microchipNumber: pet.microchipNumber,
       underlyingDiseases: pet.underlyingDiseases,
       allergies: pet.allergies,
@@ -142,6 +189,18 @@ export class ClinicPatientsService {
       lastVisitAt: visits?.last ?? null,
       visitCount: visits?.count ?? 0,
       recordCount,
+      weightHistory: weights.map((w) => ({
+        weightKg: w.weightKg,
+        measuredAt: w.measuredAt,
+      })),
+      activeMedications: medications.map((m) => ({
+        id: m.id,
+        name: m.name,
+        dosage: m.dosage,
+        frequency: m.frequency,
+        startDate: m.startDate,
+        endDate: m.endDate,
+      })),
       reservations: reservations.map((r) => ({
         id: r.id,
         code: `BK-${r.number}`,
@@ -206,6 +265,8 @@ export class ClinicPatientsService {
       'underlyingDiseases',
       'medications',
       'weight',
+      'height',
+      'color',
     ] as const) {
       if (dto[key] !== undefined)
         Object.assign(petChanges, { [key]: dto[key] });

@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { DataSource, FindOptionsWhere } from 'typeorm';
+import { DataSource, FindOptionsWhere, SelectQueryBuilder } from 'typeorm';
 import {
   PaymentStatus,
   ReservationStatus,
@@ -12,6 +12,7 @@ import {
 } from '../../common/utils/tehran-time.js';
 import { Payment } from '../payments/entities/payment.entity.js';
 import { Reservation } from '../reservations/entities/reservation.entity.js';
+import { VetProfile } from '../vets/entities/vet-profile.entity.js';
 import { ClinicPermission } from './clinic-panel.constants.js';
 import type { ClinicContext } from './clinic-panel.guard.js';
 import { DashboardQueryDto, ReportRangeDto } from './dto/reports.dto.js';
@@ -194,19 +195,34 @@ export class ClinicAnalyticsService {
     const previous = this.previousRange(range);
     const clinicId = ctx.clinicId;
 
-    const [current, before, failedCount, trend, byService, byVet, recent] =
-      await Promise.all([
-        this.revenueTotals(clinicId, range),
-        this.revenueTotals(clinicId, previous),
-        this.paymentsQuery(clinicId)
-          .where('p.status = :failed', { failed: PaymentStatus.FAILED })
-          .andWhere('p.createdAt >= :start AND p.createdAt < :end', range)
-          .getCount(),
-        this.revenueTrend(clinicId, range),
-        this.revenueByService(clinicId, range),
-        this.revenueByVet(clinicId, range),
-        this.recentTransactions(clinicId),
-      ]);
+    const [
+      current,
+      before,
+      failedCount,
+      trend,
+      byService,
+      byVet,
+      recent,
+      refunds,
+      refundsBefore,
+      failed,
+      refunded,
+    ] = await Promise.all([
+      this.revenueTotals(clinicId, range),
+      this.revenueTotals(clinicId, previous),
+      this.paymentsQuery(clinicId)
+        .where('p.status = :failed', { failed: PaymentStatus.FAILED })
+        .andWhere('p.createdAt >= :start AND p.createdAt < :end', range)
+        .getCount(),
+      this.revenueTrend(clinicId, range),
+      this.revenueByService(clinicId, range),
+      this.revenueByVet(clinicId, range),
+      this.recentTransactions(clinicId),
+      this.refundTotals(clinicId, range),
+      this.refundTotals(clinicId, previous),
+      this.failedTransactions(clinicId, range),
+      this.refundedTransactions(clinicId, range),
+    ]);
 
     return {
       from: range.from,
@@ -225,6 +241,12 @@ export class ClinicAnalyticsService {
       byService,
       byVet,
       recentTransactions: recent,
+      refundedTotal: refunds.total,
+      refundCount: refunds.count,
+      transactionsChangePercent: percentChange(current.count, before.count),
+      refundsChangePercent: percentChange(refunds.total, refundsBefore.total),
+      failedTransactions: failed,
+      refundedTransactions: refunded,
     };
   }
 
@@ -234,6 +256,19 @@ export class ClinicAnalyticsService {
       .innerJoinAndSelect('p.user', 'user')
       .where('p.createdAt >= :start AND p.createdAt < :end', range)
       .orderBy('p.createdAt', 'DESC')
+      .getMany();
+    return { range, rows };
+  }
+
+  /** Every reservation scheduled in the range, for the Excel export. */
+  async reservationsExport(ctx: ClinicContext, query: ReportRangeDto) {
+    const range = this.resolveRange(query);
+    const rows = await this.reservationsQuery(ctx.clinicId)
+      .leftJoinAndSelect('r.owner', 'owner')
+      .leftJoinAndSelect('r.pet', 'pet')
+      .leftJoinAndSelect('r.vet', 'vet')
+      .andWhere('r.scheduledAt >= :start AND r.scheduledAt < :end', range)
+      .orderBy('r.scheduledAt', 'ASC')
       .getMany();
     return { range, rows };
   }
@@ -386,6 +421,9 @@ export class ClinicAnalyticsService {
       .leftJoin('r.vet', 'vet')
       .select('r.vetId', 'vetId')
       .addSelect('vet.fullName', 'fullName')
+      .addSelect('vet.profilePictureUrl', 'profilePictureUrl')
+      .leftJoin(VetProfile, 'profile', 'profile.userId = r.vetId')
+      .addSelect('profile.primarySpecialty', 'primarySpecialty')
       .addSelect(
         'COALESCE(SUM(p.finalAmount - p.refundedAmount), 0)',
         'revenue',
@@ -393,29 +431,84 @@ export class ClinicAnalyticsService {
       .addSelect('COUNT(*)', 'count')
       .groupBy('r.vetId')
       .addGroupBy('vet.fullName')
+      .addGroupBy('vet.profilePictureUrl')
+      .addGroupBy('profile.primarySpecialty')
       .orderBy('revenue', 'DESC')
       .limit(10)
       .getRawMany<{
         vetId: string | null;
         fullName: string | null;
+        profilePictureUrl: string | null;
+        primarySpecialty: string | null;
         revenue: string;
         count: string;
       }>();
     return rows.map((row) => ({
       vetId: row.vetId,
       fullName: row.fullName,
+      primarySpecialty: row.primarySpecialty,
+      profilePictureUrl: row.profilePictureUrl,
       revenue: Number(row.revenue),
       count: Number(row.count),
     }));
   }
 
+  private async refundTotals(clinicId: string, range: Range) {
+    const row = await this.refundedInRange(clinicId, range)
+      .select('COALESCE(SUM(p.refundedAmount), 0)', 'total')
+      .addSelect('COUNT(*)', 'count')
+      .getRawOne<{ total: string; count: string }>();
+    return { total: Number(row?.total ?? 0), count: Number(row?.count ?? 0) };
+  }
+
+  /** Full and partial refunds, dated by when the money went back. */
+  private refundedInRange(clinicId: string, range: Range) {
+    return this.paymentsQuery(clinicId)
+      .where('p.refundedAmount > 0')
+      .andWhere('p.refundedAt >= :start AND p.refundedAt < :end', {
+        start: range.start,
+        end: range.end,
+      });
+  }
+
   private async recentTransactions(clinicId: string) {
-    const payments = await this.paymentsQuery(clinicId)
+    const payments = await this.latestTransactions(
+      this.paymentsQuery(clinicId),
+    );
+    return payments.map((p) => this.transactionItem(p));
+  }
+
+  private async failedTransactions(clinicId: string, range: Range) {
+    const payments = await this.latestTransactions(
+      this.paymentsQuery(clinicId)
+        .where('p.status = :failed', { failed: PaymentStatus.FAILED })
+        .andWhere('p.createdAt >= :start AND p.createdAt < :end', range),
+    );
+    return payments.map((p) => this.transactionItem(p));
+  }
+
+  private async refundedTransactions(clinicId: string, range: Range) {
+    const payments = await this.latestTransactions(
+      this.refundedInRange(clinicId, range),
+      'p.refundedAt',
+    );
+    return payments.map((p) => this.transactionItem(p, p.refundedAt));
+  }
+
+  private latestTransactions(
+    query: SelectQueryBuilder<Payment>,
+    orderBy = 'p.createdAt',
+  ) {
+    return query
       .leftJoinAndSelect('p.user', 'user')
-      .orderBy('p.createdAt', 'DESC')
+      .leftJoinAndSelect('r.pet', 'pet')
+      .orderBy(orderBy, 'DESC')
       .take(10)
       .getMany();
-    return payments.map((p) => ({
+  }
+
+  private transactionItem(p: Payment, at?: Date | null) {
+    return {
       id: p.id,
       code: `TX-${p.number}`,
       status: p.status,
@@ -423,8 +516,9 @@ export class ClinicAnalyticsService {
       refundedAmount: p.refundedAmount,
       serviceName: p.reservation?.serviceName ?? null,
       payer: p.user?.fullName ?? null,
-      at: p.paidAt ?? p.createdAt,
-    }));
+      petName: p.reservation?.pet?.name ?? null,
+      at: at ?? p.paidAt ?? p.createdAt,
+    };
   }
 
   private async reservationsPerDay(clinicId: string, range: Range) {

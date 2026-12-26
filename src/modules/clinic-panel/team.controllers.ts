@@ -9,6 +9,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { ApiNoContentResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ClinicPermission } from './clinic-panel.constants.js';
@@ -23,6 +24,7 @@ import {
   AddExistingMemberDto,
   CreateRoleDto,
   InviteMemberDto,
+  LookupMemberQueryDto,
   RoleMemberDto,
   UpdateMemberDto,
   UpdateRoleDto,
@@ -38,6 +40,14 @@ export class ClinicTeamController {
   @ApiOperation({ summary: 'Clinic members, manager first' })
   list(@CurrentClinic() ctx: ClinicContext) {
     return this.teamService.listMembers(ctx);
+  }
+
+  // Declared before ':memberId' so that "lookup" is not read as a member id.
+  @Get('lookup')
+  @RequirePermission(ClinicPermission.MEMBERS_MANAGE)
+  @ApiOperation({ summary: 'Find a registered vet by phone number' })
+  lookup(@Query() query: LookupMemberQueryDto) {
+    return this.teamService.lookupVet(query.phoneNumber);
   }
 
   @Get(':memberId')

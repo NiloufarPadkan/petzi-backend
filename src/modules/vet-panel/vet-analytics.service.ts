@@ -93,6 +93,10 @@ export class VetAnalyticsService extends ClinicAnalyticsService {
     return this.financialExport(this.asClinicContext(ctx), query);
   }
 
+  reservationRows(ctx: VetContext, query: ReportRangeDto) {
+    return this.reservationsExport(this.asClinicContext(ctx), query);
+  }
+
   /** The analytics code is keyed by `ctx.clinicId`; here that is the vet id. */
   private asClinicContext(ctx: VetContext): ClinicContext {
     return {
