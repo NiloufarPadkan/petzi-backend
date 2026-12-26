@@ -180,6 +180,20 @@ export class AddPatientDto {
 }
 
 export class UpdatePatientDto {
+  @ApiPropertyOptional({ description: 'cm' })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(300)
+  height?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(100)
+  color?: string;
+
   @ApiPropertyOptional({ nullable: true })
   @IsOptional()
   @IsUUID()
