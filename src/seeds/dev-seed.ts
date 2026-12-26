@@ -24,6 +24,7 @@ import { join } from 'node:path';
 import type { QueryRunner } from 'typeorm';
 import { AppDataSource } from '../config/data-source.js';
 import { assertDemoDataAllowed } from './seed-guard.js';
+import { DEFAULT_ROLES } from '../modules/clinic-panel/clinic-panel.constants.js';
 import { buildReport } from '../modules/reports/report-builders.js';
 import {
   REPORT_TYPES,
@@ -2273,6 +2274,8 @@ async function seedPanels(runner: QueryRunner, input: PanelSeedInput) {
       clinicId: clinic,
       name,
       color,
+      description:
+        DEFAULT_ROLES.find((role) => role.name === name)?.description ?? null,
       permissions: JSON.stringify(permissions),
       createdAt: now,
       updatedAt: now,
