@@ -233,7 +233,7 @@ export class ClinicJoinService {
       await manager.update(
         VetProfile,
         { userId: vetId, clinicId },
-        { clinicId: null },
+        { clinicId: null, clinicName: null },
       );
     });
   }

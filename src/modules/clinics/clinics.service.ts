@@ -294,7 +294,10 @@ export class ClinicsService {
   async remove(id: string): Promise<void> {
     const clinic = await this.getClinicOrThrow(id);
     await this.usersService.softDeleteAccount(clinic.user);
-    await this.vetsRepository.update({ clinicId: id }, { clinicId: null });
+    await this.vetsRepository.update(
+      { clinicId: id },
+      { clinicId: null, clinicName: null },
+    );
   }
 
   async setMedia(

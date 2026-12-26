@@ -340,7 +340,7 @@ export class ClinicTeamService {
       await manager.update(
         VetProfile,
         { userId: member.userId, clinicId: ctx.clinicId },
-        { clinicId: null },
+        { clinicId: null, clinicName: null },
       );
     });
   }
