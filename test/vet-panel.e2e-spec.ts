@@ -178,6 +178,22 @@ describe('Vet panel (e2e, running API)', () => {
       expect(updated.medicalNotes).toBe('ویرایش شد');
     });
 
+    it('adds an edited weight to the history, once per day', async () => {
+      const edit = async (change: object) =>
+        (
+          (
+            await api()
+              .patch(V(`/patients/${newPetId}`))
+              .set(auth(vet))
+              .send(change)
+              .expect(200)
+          ).body as Body
+        ).weightHistory.map((w: Body) => w.weightKg) as number[];
+      expect(await edit({ height: 41 })).toEqual([12.5]);
+      expect(await edit({ weight: 13 })).toEqual([13]);
+      expect(await edit({ weight: 13 })).toEqual([13]);
+    });
+
     it('manages medical records and their images', async () => {
       const created = (
         await api()
@@ -769,13 +785,20 @@ describe('Vet panel (e2e, running API)', () => {
 
   describe('teams (join a team)', () => {
     let clinicId: string;
+    const clinicNameOf = async (token: string) =>
+      (
+        (await api().get(V('/profile')).set(auth(token)).expect(200))
+          .body as Body
+      ).clinicName as string | null;
 
     it('shows the pending clinic invitation and own requests', async () => {
       const teams = (await api().get(V('/teams')).set(auth(vet)).expect(200))
         .body as Body;
       expect(teams.invitations.length).toBeGreaterThan(0);
       expect(teams.invitations[0].clinic.name).toBeTruthy();
-      expect(teams.clinics).toEqual([]);
+      // The seeded vet is a member of the clinic their profile names.
+      expect(teams.clinics).toHaveLength(1);
+      expect(await clinicNameOf(vet)).toBe(teams.clinics[0].clinic.name);
     });
 
     it('joins by code: request, clinic approves, leave', async () => {
@@ -848,11 +871,15 @@ describe('Vet panel (e2e, running API)', () => {
       ).body as Body;
       expect(teams.clinics).toHaveLength(1);
       clinicId = teams.clinics[0].clinic.id;
+      expect(await clinicNameOf(independent)).toBe(
+        teams.clinics[0].clinic.name,
+      );
 
       await api()
         .delete(V(`/teams/${clinicId}`))
         .set(auth(independent))
         .expect(204);
+      expect(await clinicNameOf(independent)).toBeNull();
       await api()
         .delete(V(`/teams/${clinicId}`))
         .set(auth(independent))
@@ -888,10 +915,23 @@ describe('Vet panel (e2e, running API)', () => {
         .post(V(`/teams/invitations/${second}/accept`))
         .set(auth(independent))
         .expect(200);
+      // this time the clinic removes the vet
+      const team = (
+        await api()
+          .get('/clinic/team')
+          .query({ limit: 100 })
+          .set(auth(clinic))
+          .expect(200)
+      ).body as Body;
+      const members = (team.items ?? team.members ?? team) as Body[];
+      const member = members.find((m) =>
+        JSON.stringify(m).includes(PHONES.vetIndependent),
+      );
       await api()
-        .delete(V(`/teams/${clinicId}`))
-        .set(auth(independent))
+        .delete(`/clinic/team/${member!.id}`)
+        .set(auth(clinic))
         .expect(204);
+      expect(await clinicNameOf(independent)).toBeNull();
 
       // leave a pending request behind (same state as the seed)
       const code = (

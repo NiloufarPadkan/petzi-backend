@@ -2329,6 +2329,32 @@ async function seedPanels(runner: QueryRunner, input: PanelSeedInput) {
     ]);
   }
 
+  // A vet whose profile names a clinic is a member of it.
+  const clinicVets: [string, string, string, string | null][] = [
+    [id(26, 4), vet, clinic, 'متخصص داخلی'],
+    [id(26, 5), vet3, clinic2, 'متخصص پوست'],
+  ];
+  for (const [memberId, userId, clinicId, jobTitle] of clinicVets) {
+    const linked = (await runner.query(
+      `SELECT 1 FROM vet_profiles WHERE "userId" = $1 AND "clinicId" = $2`,
+      [userId, clinicId],
+    )) as unknown[];
+    if (!linked.length) continue;
+    await insertIgnore(runner, 'clinic_members', [
+      {
+        id: memberId,
+        clinicId,
+        userId,
+        roleId: clinicId === clinic ? await roleId('دامپزشک') : null,
+        memberType: 'vet',
+        jobTitle,
+        isActive: true,
+        workingHours: '[]',
+        serviceIds: '[]',
+      },
+    ]);
+  }
+
   // ---- join requests ----
   await insertIgnore(
     runner,

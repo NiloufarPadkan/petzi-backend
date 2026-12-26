@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, MoreThanOrEqual, Repository } from 'typeorm';
 import {
   Paginated,
   PaginationQueryDto,
@@ -15,6 +15,7 @@ import { ReservationStatus } from '../../common/enums/admin-panel.enums.js';
 import { PetStatus } from '../../common/enums/pet-status.enum.js';
 import { UserRole } from '../../common/enums/user-role.enum.js';
 import { isUniqueViolation } from '../../common/utils/db-errors.js';
+import { addDays, tehranToday } from '../../common/utils/tehran-time.js';
 import { removeUploadUrls } from '../../common/utils/upload-cleanup.js';
 import { normalizePhoneNumber } from '../../common/validators/is-iranian-phone.validator.js';
 import { MAX_RECORD_IMAGES } from '../clinic-panel/clinic-panel.constants.js';
@@ -44,6 +45,12 @@ const VISIT_STATUSES = [
   ReservationStatus.CONFIRMED,
   ReservationStatus.COMPLETED,
 ];
+
+/** The longest period the weight chart offers. */
+const WEIGHT_HISTORY_DAYS = 365;
+
+/** Marks measurements made by editing a patient, so a same-day correction replaces its own. */
+const VET_WEIGHT_NOTE = 'ثبت توسط دامپزشک';
 
 @Injectable()
 export class VetPatientsService {
@@ -106,9 +113,13 @@ export class VetPatientsService {
         }),
         this.recordsRepository.count({ where: { vetId: ctx.vetId, petId } }),
         this.dataSource.getRepository(PetWeight).find({
-          where: { petId },
-          order: { measuredAt: 'ASC' },
-          take: 60,
+          where: {
+            petId,
+            measuredAt: MoreThanOrEqual(
+              addDays(tehranToday(), -WEIGHT_HISTORY_DAYS),
+            ),
+          },
+          order: { measuredAt: 'ASC', createdAt: 'ASC' },
         }),
         this.dataSource.getRepository(PetMedication).find({
           where: { petId, isActive: true },
@@ -204,7 +215,7 @@ export class VetPatientsService {
   }
 
   async update(ctx: VetContext, petId: string, dto: VetUpdatePatientDto) {
-    const { record } = await this.getPatientOrThrow(ctx.vetId, petId);
+    const { pet, record } = await this.getPatientOrThrow(ctx.vetId, petId);
 
     const petChanges: Partial<Pet> = {};
     for (const key of [
@@ -220,7 +231,17 @@ export class VetPatientsService {
         Object.assign(petChanges, { [key]: dto[key] });
     }
     if (Object.keys(petChanges).length > 0) {
-      await this.petsRepository.update(petId, petChanges);
+      await this.dataSource.transaction(async (manager) => {
+        await manager.update(Pet, petId, petChanges);
+        if (dto.weight == null || dto.weight === pet.weight) return;
+        const today = {
+          petId,
+          measuredAt: tehranToday(),
+          note: VET_WEIGHT_NOTE,
+        };
+        await manager.delete(PetWeight, today);
+        await manager.insert(PetWeight, { ...today, weightKg: dto.weight });
+      });
     }
 
     if (dto.medicalNotes !== undefined) {
