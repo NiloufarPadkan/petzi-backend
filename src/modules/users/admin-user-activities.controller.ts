@@ -1,4 +1,10 @@
-import { Controller, Get, Param, ParseUUIDPipe, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiOkResponse,
@@ -25,7 +31,7 @@ export class AdminUserActivitiesController {
   @Get()
   @ApiOperation({
     summary:
-      'List recent pet-owner activity (in-memory mock until an activity ledger exists)',
+      'Latest reservations, payments, messages, tickets and pets of an owner',
   })
   @ApiOkResponse({ type: UserActivityListResponseDto })
   findAll(@Param('id', ParseUUIDPipe) id: string) {

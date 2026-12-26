@@ -1,5 +1,6 @@
 import {
   Entity,
+  ForeignKey,
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
@@ -11,10 +12,12 @@ import {
 import type { Relation } from 'typeorm';
 import { SubscriptionPlan } from '../../../common/enums/subscription-plan.enum.js';
 import { SubscriptionStatus } from '../../../common/enums/subscription-status.enum.js';
+import { PremiumPlan } from '../../plans/entities/premium-plan.entity.js';
 import { User } from '../../users/entities/user.entity.js';
 
 @Entity('subscriptions')
 @Index(['userId'])
+@Index(['planId'])
 export class Subscription {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -42,6 +45,7 @@ export class Subscription {
 
   /** The admin-managed premium plan this subscription was bought under. */
   @Column({ type: 'uuid', nullable: true })
+  @ForeignKey(() => PremiumPlan, { onDelete: 'SET NULL' })
   planId: string | null;
 
   @Column({ type: 'timestamptz', nullable: true })

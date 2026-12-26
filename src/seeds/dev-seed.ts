@@ -11,7 +11,7 @@
  *   npm run seed:fill-pets                # enrich ALL active pets in the DB
  *
  * Demo owner login: 09120000000 (OTP is logged by the mock SMS provider).
- * Refuses to run when NODE_ENV=production.
+ * With NODE_ENV=production it needs DEMO_DATA=true.
  */
 import {
   copyFileSync,
@@ -23,16 +23,14 @@ import {
 import { join } from 'node:path';
 import type { QueryRunner } from 'typeorm';
 import { AppDataSource } from '../config/data-source.js';
+import { assertDemoDataAllowed } from './seed-guard.js';
 import { buildReport } from '../modules/reports/report-builders.js';
 import {
   REPORT_TYPES,
   ReportType,
 } from '../modules/reports/report.constants.js';
 
-if (process.env.NODE_ENV === 'production') {
-  console.error('dev-seed: refusing to run with NODE_ENV=production');
-  process.exit(1);
-}
+assertDemoDataAllowed('dev-seed');
 
 const id = (group: number, n: number) =>
   `5eed0000-0000-4000-8${group.toString().padStart(3, '0')}-${n.toString().padStart(12, '0')}`;
@@ -1316,7 +1314,7 @@ async function main() {
           frequency: 'daily',
           backupTime: '02:00',
           retentionCount: 30,
-          storageLocation: 'cloud',
+          storageLocation: 'local',
         },
       ],
       [
@@ -1367,6 +1365,8 @@ async function main() {
         [group, JSON.stringify(values), now],
       );
     }
+
+    await seedOrganizations(runner, owner, reviewers, now);
 
     // ---- approved reviews ----
     const vetReviews: [
@@ -2359,6 +2359,177 @@ async function seedPanels(runner: QueryRunner, input: PanelSeedInput) {
         message: null,
       },
     ].map((r) => ({ ...r, createdAt: now, updatedAt: now })),
+  );
+}
+
+/** Petshops and shelters with reviews (Admin user management). */
+async function seedOrganizations(
+  runner: QueryRunner,
+  owner: string,
+  reviewers: string[],
+  now: string,
+) {
+  const shifts = Array.from({ length: 7 }, (_, dayOfWeek) => ({
+    dayOfWeek,
+    opensAt: '09:00',
+    closesAt: '21:00',
+    isClosed: dayOfWeek === 6,
+  }));
+  const service = (n: number, name: string) => ({
+    id: id(31, n),
+    name,
+    description: null,
+  });
+  const animal = (n: number, name: string, species: string, age: string) => ({
+    id: id(32, n),
+    name,
+    species,
+    age,
+    gender: null,
+    description: null,
+    photoUrl: null,
+    isAdopted: false,
+  });
+  const organizations = [
+    {
+      userId: id(30, 1),
+      manager: 'رضا مهرپور',
+      managerPhone: '09120000030',
+      role: 'petshop',
+      name: 'پت‌شاپ مهرپا',
+      phone: '02122334455',
+      city: 'تهران',
+      address: 'تهران، سعادت‌آباد، بلوار دریا',
+      categories: ['غذای خشک', 'لوازم بهداشتی', 'اسباب‌بازی'],
+      services: [service(1, 'آرایش و شست‌وشو'), service(2, 'ارسال سفارش')],
+      animals: [],
+      capacity: null,
+      verificationStatus: 'approved',
+    },
+    {
+      userId: id(30, 2),
+      manager: 'نازنین کاظمی',
+      managerPhone: '09120000031',
+      role: 'petshop',
+      name: 'پت‌شاپ پنجه طلایی',
+      phone: '02166778899',
+      city: 'تهران',
+      address: 'تهران، تهرانپارس، خیابان جشنواره',
+      categories: ['غذای تر', 'قفس و باکس حمل'],
+      services: [service(3, 'مشاوره تغذیه')],
+      animals: [],
+      capacity: null,
+      verificationStatus: 'pending',
+    },
+    {
+      userId: id(30, 3),
+      manager: 'مهسا رستمی',
+      managerPhone: '09120000032',
+      role: 'shelter',
+      name: 'پناهگاه امید',
+      phone: '02144556677',
+      city: 'تهران',
+      address: 'تهران، جاده قدیم کرج',
+      categories: [],
+      services: [service(4, 'واگذاری سرپرستی'), service(5, 'نگهداری موقت')],
+      animals: [
+        animal(1, 'برفی', 'سگ', '۲ سال'),
+        animal(2, 'ملوس', 'گربه', '۸ ماه'),
+      ],
+      capacity: 40,
+      verificationStatus: 'approved',
+    },
+  ];
+  await insertIgnore(
+    runner,
+    'users',
+    organizations.map((org) => ({
+      id: org.userId,
+      phoneNumber: org.managerPhone,
+      fullName: org.manager,
+      role: org.role,
+      isPhoneVerified: true,
+      isEmailVerified: false,
+      notificationPreferences: '{}',
+      twoFactorEnabled: false,
+      createdAt: now,
+      updatedAt: now,
+    })),
+  );
+  await insertIgnore(
+    runner,
+    'organizations',
+    organizations.map((org) => ({
+      userId: org.userId,
+      kind: org.role,
+      name: org.name,
+      phone: org.phone,
+      province: 'تهران',
+      city: org.city,
+      address: org.address,
+      shifts: JSON.stringify(shifts),
+      categories: JSON.stringify(org.categories),
+      services: JSON.stringify(org.services),
+      animals: JSON.stringify(org.animals),
+      capacity: org.capacity,
+      verificationStatus: org.verificationStatus,
+      activityStatus: 'active',
+      createdAt: now,
+      updatedAt: now,
+    })),
+  );
+  const reviews: [string, string, number, string, string, string | null][] = [
+    [
+      id(30, 1),
+      reviewers[0],
+      5,
+      'خدمات عالی و پرسنل مهربان بودند.',
+      'approved',
+      'سپاس از همراهی شما',
+    ],
+    [
+      id(30, 1),
+      reviewers[1],
+      4,
+      'تنوع محصولات خوب بود ولی ارسال کمی دیر شد.',
+      'approved',
+      null,
+    ],
+    [id(30, 1), owner, 4, 'تجربه خوبی داشتم.', 'pending', null],
+    [
+      id(30, 3),
+      reviewers[2],
+      5,
+      'از حیوانات خیلی خوب نگهداری می‌کنند.',
+      'approved',
+      null,
+    ],
+    [
+      id(30, 3),
+      owner,
+      5,
+      'برفی را از همین‌جا به سرپرستی گرفتیم.',
+      'pending',
+      null,
+    ],
+  ];
+  await insertIgnore(
+    runner,
+    'organization_reviews',
+    reviews.map(
+      ([organizationId, authorId, rating, comment, status, reply], i) => ({
+        id: id(33, i + 1),
+        organizationId,
+        authorId,
+        rating,
+        comment,
+        status,
+        reply,
+        repliedAt: reply ? days(-i) : null,
+        createdAt: days(-i - 1),
+        updatedAt: now,
+      }),
+    ),
   );
 }
 

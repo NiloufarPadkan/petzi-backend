@@ -15,6 +15,7 @@ services:
       # Keep Linux-native deps (SWC/bcrypt) out of the Windows bind mount.
       - petzi_node_modules:/app/node_modules
       - petzi_uploads:/app/uploads
+      - petzi_backups:/app/backups
     command: npm run start:dev
 
 volumes:

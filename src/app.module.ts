@@ -50,6 +50,7 @@ import { ReservationEvent } from './modules/reservations/entities/reservation-ev
 import { Payment } from './modules/payments/entities/payment.entity.js';
 import { Report } from './modules/reports/entities/report.entity.js';
 import { Organization } from './modules/organizations/entities/organization.entity.js';
+import { OrganizationReview } from './modules/organizations/entities/organization-review.entity.js';
 import { ClinicRole } from './modules/clinic-panel/entities/clinic-role.entity.js';
 import { ClinicMember } from './modules/clinic-panel/entities/clinic-member.entity.js';
 import { ClinicPatient } from './modules/clinic-panel/entities/clinic-patient.entity.js';
@@ -77,6 +78,7 @@ import { HomeModule } from './modules/home/home.module.js';
 import { ClinicPanelModule } from './modules/clinic-panel/clinic-panel.module.js';
 import { PlansModule } from './modules/plans/plans.module.js';
 import { SettingsModule } from './modules/settings/settings.module.js';
+import { BackupsModule } from './modules/backups/backups.module.js';
 import { SupportModule } from './modules/support/support.module.js';
 import { MessagesModule } from './modules/messages/messages.module.js';
 import { ReservationsModule } from './modules/reservations/reservations.module.js';
@@ -140,6 +142,7 @@ import { VetPanelModule } from './modules/vet-panel/vet-panel.module.js';
           Payment,
           Report,
           Organization,
+          OrganizationReview,
           ClinicRole,
           ClinicMember,
           ClinicPatient,
@@ -174,6 +177,7 @@ import { VetPanelModule } from './modules/vet-panel/vet-panel.module.js';
     ClinicsModule,
     PlansModule,
     SettingsModule,
+    BackupsModule,
     SupportModule,
     MessagesModule,
     ReservationsModule,

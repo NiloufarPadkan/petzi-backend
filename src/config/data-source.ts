@@ -37,6 +37,7 @@ import { ReservationEvent } from '../modules/reservations/entities/reservation-e
 import { Payment } from '../modules/payments/entities/payment.entity.js';
 import { Report } from '../modules/reports/entities/report.entity.js';
 import { Organization } from '../modules/organizations/entities/organization.entity.js';
+import { OrganizationReview } from '../modules/organizations/entities/organization-review.entity.js';
 import { ClinicRole } from '../modules/clinic-panel/entities/clinic-role.entity.js';
 import { ClinicMember } from '../modules/clinic-panel/entities/clinic-member.entity.js';
 import { ClinicPatient } from '../modules/clinic-panel/entities/clinic-patient.entity.js';
@@ -101,6 +102,7 @@ export const AppDataSource = new DataSource({
     Payment,
     Report,
     Organization,
+    OrganizationReview,
     ClinicRole,
     ClinicMember,
     ClinicPatient,

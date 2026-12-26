@@ -13,6 +13,7 @@ import { Pet } from './pet.entity.js';
 
 @Entity('pet_vaccines')
 @Index(['petId'])
+@Index(['nextDueDate'], { where: '"nextDueDate" IS NOT NULL' })
 export class PetVaccine {
   @PrimaryGeneratedColumn('uuid')
   id: string;

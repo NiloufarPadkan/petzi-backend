@@ -1,3 +1,5 @@
+import { join } from 'node:path';
+
 const nodeEnv = process.env.NODE_ENV ?? 'development';
 
 export default () => ({
@@ -53,6 +55,11 @@ export default () => ({
       process.env.REMINDERS_INTERVAL_MINUTES ?? '60',
       10,
     ),
+  },
+  backups: {
+    directory: process.env.BACKUP_DIR || join(process.cwd(), 'backups'),
+    uploadsDirectory: join(process.cwd(), 'uploads'),
+    scheduleEnabled: nodeEnv !== 'test',
   },
   appUrl: process.env.APP_URL ?? 'http://localhost:3000',
   /** Public website base used to build shareable provider links. */

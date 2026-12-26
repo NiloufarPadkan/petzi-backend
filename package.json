@@ -30,7 +30,9 @@
     "seed:fill-pets": "tsx src/seeds/fill-pet-mock-data.ts",
     "seed:fill-pets:dist": "node dist/seeds/fill-pet-mock-data.js",
     "seed:admin-auth": "tsx --tsconfig tsconfig.json src/seeds/admin-auth-seed.ts",
-    "seed:admin-auth:dist": "node dist/seeds/admin-auth-seed.js"
+    "seed:admin-auth:dist": "node dist/seeds/admin-auth-seed.js",
+    "demo:reset": "tsx --tsconfig tsconfig.json src/seeds/demo-reset.ts",
+    "demo:reset:dist": "node dist/seeds/demo-reset.js"
   },
   "engines": {
     "node": ">=20.19.0"
