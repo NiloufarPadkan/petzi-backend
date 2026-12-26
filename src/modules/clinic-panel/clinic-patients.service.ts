@@ -17,6 +17,10 @@ import { UserRole } from '../../common/enums/user-role.enum.js';
 import { isUniqueViolation } from '../../common/utils/db-errors.js';
 import { removeUploadUrls } from '../../common/utils/upload-cleanup.js';
 import { normalizePhoneNumber } from '../../common/validators/is-iranian-phone.validator.js';
+import {
+  CLINIC_WEIGHT_NOTE,
+  updatePatientPet,
+} from '../pet-health/pet-weight.util.js';
 import { Pet } from '../pets/entities/pet.entity.js';
 import { Reservation } from '../reservations/entities/reservation.entity.js';
 import {
@@ -192,7 +196,7 @@ export class ClinicPatientsService {
   }
 
   async update(ctx: ClinicContext, petId: string, dto: UpdatePatientDto) {
-    const { record } = await this.getPatientOrThrow(ctx.clinicId, petId);
+    const { pet, record } = await this.getPatientOrThrow(ctx.clinicId, petId);
     if (dto.vetId) await this.assertClinicVet(ctx.clinicId, dto.vetId);
 
     const petChanges: Partial<Pet> = {};
@@ -206,9 +210,12 @@ export class ClinicPatientsService {
       if (dto[key] !== undefined)
         Object.assign(petChanges, { [key]: dto[key] });
     }
-    if (Object.keys(petChanges).length > 0) {
-      await this.petsRepository.update(petId, petChanges);
-    }
+    await updatePatientPet(
+      this.dataSource,
+      pet,
+      petChanges,
+      CLINIC_WEIGHT_NOTE,
+    );
 
     const clinicChanges: Partial<ClinicPatient> = {};
     if (dto.vetId !== undefined) clinicChanges.vetId = dto.vetId;
