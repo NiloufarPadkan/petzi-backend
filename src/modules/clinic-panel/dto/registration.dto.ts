@@ -19,6 +19,7 @@ import { trim } from '../../../common/utils/transform.js';
 import { IsIranianPhone } from '../../../common/validators/is-iranian-phone.validator.js';
 import { IsStrongPassword } from '../../../common/validators/is-strong-password.validator.js';
 import { InviteMemberDto } from './team.dto.js';
+import { IsLicenseNumber } from '../../../common/validators/is-license-number.validator.js';
 
 const LANDLINE_PATTERN = /^[0-9+\-\s]{5,20}$/;
 
@@ -88,11 +89,8 @@ export class RegisterClinicDto {
   @MaxLength(500)
   address: string;
 
-  @ApiProperty({ description: 'Legal license number' })
-  @Transform(trim)
-  @IsString()
-  @IsNotEmpty({ message: 'شماره پروانه الزامی است' })
-  @MaxLength(50)
+  @ApiProperty({ example: '984562', description: 'Legal license number' })
+  @IsLicenseNumber()
   licenseNumber: string;
 
   @ApiPropertyOptional()

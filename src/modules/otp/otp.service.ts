@@ -16,7 +16,12 @@ export class OtpService {
     private readonly configService: ConfigService,
   ) {}
 
-  async createOtp(phoneNumber: string, purpose: OtpPurpose): Promise<string> {
+  /** `scope` ties a code to one requester: it verifies only with the same scope. */
+  async createOtp(
+    phoneNumber: string,
+    purpose: OtpPurpose,
+    scope?: string,
+  ): Promise<string> {
     const isDev = this.configService.get<string>('nodeEnv') === 'development';
     const cooldown = this.configService.get<number>(
       'otp.resendCooldownSeconds',
@@ -36,7 +41,7 @@ export class OtpService {
 
     const otp = this.otpRepository.create({
       phoneNumber,
-      codeHash: this.hashCode(code),
+      codeHash: this.hashCode(code, scope),
       purpose,
       expiresAt: new Date(Date.now() + expiresIn * 1000),
     });
@@ -83,6 +88,7 @@ export class OtpService {
     phoneNumber: string,
     code: string,
     purpose: OtpPurpose,
+    scope?: string,
   ): Promise<boolean> {
     const otp = await this.otpRepository.findOne({
       where: { phoneNumber, purpose, isUsed: false },
@@ -101,7 +107,7 @@ export class OtpService {
       return false;
     }
 
-    const suppliedCode = Buffer.from(this.hashCode(code), 'hex');
+    const suppliedCode = Buffer.from(this.hashCode(code, scope), 'hex');
     const storedCode = Buffer.from(otp.codeHash, 'hex');
     const matches =
       suppliedCode.length === storedCode.length &&
@@ -130,8 +136,10 @@ export class OtpService {
     return randomInt(100_000, 1_000_000).toString();
   }
 
-  private hashCode(code: string): string {
+  private hashCode(code: string, scope?: string): string {
     const secret = this.configService.get<string>('jwt.secret')!;
-    return createHmac('sha256', secret).update(code).digest('hex');
+    return createHmac('sha256', secret)
+      .update(scope ? `${scope}:${code}` : code)
+      .digest('hex');
   }
 }

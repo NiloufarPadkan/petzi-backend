@@ -42,6 +42,8 @@ export class ClinicReservationsService {
       limit: query.limit,
       search: query.search,
       status: query.status,
+      serviceName: query.serviceName,
+      petType: query.petType,
       vetId: query.vetId,
       clinicId: ctx.clinicId,
       sort: query.sort === 'oldest' ? 'asc' : 'desc',

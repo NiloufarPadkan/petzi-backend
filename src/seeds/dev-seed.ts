@@ -24,6 +24,8 @@ import { join } from 'node:path';
 import type { QueryRunner } from 'typeorm';
 import { AppDataSource } from '../config/data-source.js';
 import { assertDemoDataAllowed } from './seed-guard.js';
+import { DEMO_RECORDS, writeDemoRecordFiles } from './demo-patient-records.js';
+import { DEFAULT_ROLES } from '../modules/clinic-panel/clinic-panel.constants.js';
 import { buildReport } from '../modules/reports/report-builders.js';
 import {
   REPORT_TYPES,
@@ -332,7 +334,7 @@ async function main() {
       [
         profile(
           vets[0],
-          '۱۲۴۴۵۶',
+          '124456',
           'رشت',
           'داخلی دام کوچک',
           2012,
@@ -341,7 +343,7 @@ async function main() {
         ),
         profile(
           vets[1],
-          '۱۳۸۹۰۲',
+          '138902',
           'رشت',
           'جراحی',
           2015,
@@ -350,7 +352,7 @@ async function main() {
         ),
         profile(
           vets[2],
-          '۱۴۵۵۷۱',
+          '145571',
           'تهران',
           'پوست',
           2010,
@@ -359,7 +361,7 @@ async function main() {
         ),
         profile(
           vets[3],
-          '۱۵۰۲۳۸',
+          '150238',
           'تهران',
           'دندانپزشکی',
           2018,
@@ -1839,17 +1841,6 @@ async function seedPanels(runner: QueryRunner, input: PanelSeedInput) {
       vaccinationStatus: 'none',
     }),
   ]);
-  await insertIgnore(
-    runner,
-    'pet_weights',
-    [0, 1, 2, 3, 4].map((i) => ({
-      id: id(27, i + 1),
-      petId: p[2],
-      weightKg: 3.6 + i * 0.15,
-      measuredAt: days(-120 + i * 30).slice(0, 10),
-      createdAt: now,
-    })),
-  );
   await insertIgnore(runner, 'pet_medications', [
     {
       id: id(28, 1),
@@ -2234,6 +2225,40 @@ async function seedPanels(runner: QueryRunner, input: PanelSeedInput) {
     },
   ]);
 
+  writeDemoRecordFiles(UPLOADS);
+  await insertIgnore(
+    runner,
+    'patient_records',
+    DEMO_RECORDS.map(({ n, patient, daysAgo, ...record }) => ({
+      ...record,
+      id: id(24, n),
+      clinicId: clinic,
+      petId: clinicPets[patient],
+      vetId: vet2,
+      recordedAt: days(-daysAgo),
+      images: JSON.stringify(record.images),
+      prescriptions: JSON.stringify(record.prescriptions),
+      createdAt: now,
+      updatedAt: now,
+    })),
+  );
+  // The same records for vet 09120000020: Mishu, and its other pet in place of Rex.
+  await insertIgnore(
+    runner,
+    'vet_patient_records',
+    DEMO_RECORDS.map(({ n, patient, daysAgo, ...record }) => ({
+      ...record,
+      id: id(21, n),
+      vetId: vet,
+      petId: patient === 3 ? p[2] : pets[0],
+      recordedAt: days(-daysAgo),
+      images: JSON.stringify(record.images),
+      prescriptions: JSON.stringify(record.prescriptions),
+      createdAt: now,
+      updatedAt: now,
+    })),
+  );
+
   await insertIgnore(runner, 'users', [
     user(id(1, 30), '09120000030', 'مریم منشی‌زاده', 'clinic_staff'),
     user(id(1, 31), '09120000031', 'رضا تکنسینی', 'clinic_staff'),
@@ -2273,6 +2298,8 @@ async function seedPanels(runner: QueryRunner, input: PanelSeedInput) {
       clinicId: clinic,
       name,
       color,
+      description:
+        DEFAULT_ROLES.find((role) => role.name === name)?.description ?? null,
       permissions: JSON.stringify(permissions),
       createdAt: now,
       updatedAt: now,
@@ -2420,7 +2447,7 @@ async function seedOrganizations(
     {
       userId: id(30, 1),
       manager: 'رضا مهرپور',
-      managerPhone: '09120000030',
+      managerPhone: '09120000040',
       role: 'petshop',
       name: 'پت‌شاپ مهرپا',
       phone: '02122334455',
@@ -2435,7 +2462,7 @@ async function seedOrganizations(
     {
       userId: id(30, 2),
       manager: 'نازنین کاظمی',
-      managerPhone: '09120000031',
+      managerPhone: '09120000041',
       role: 'petshop',
       name: 'پت‌شاپ پنجه طلایی',
       phone: '02166778899',
@@ -2450,7 +2477,7 @@ async function seedOrganizations(
     {
       userId: id(30, 3),
       manager: 'مهسا رستمی',
-      managerPhone: '09120000032',
+      managerPhone: '09120000042',
       role: 'shelter',
       name: 'پناهگاه امید',
       phone: '02144556677',

@@ -14,6 +14,7 @@ import type { ClinicContext } from './clinic-panel.guard.js';
 import { ClinicRegistrationService } from './clinic-registration.service.js';
 import { RegisterClinicDto } from './dto/registration.dto.js';
 import { DashboardQueryDto, ReportRangeDto } from './dto/reports.dto.js';
+import { sendReservationsXlsx } from './reservations-export.js';
 
 const STATUS_LABELS: Record<string, string> = {
   pending: 'در انتظار پرداخت',
@@ -120,6 +121,20 @@ export class ClinicReportsController {
     @Query() query: ReportRangeDto,
   ) {
     return this.analyticsService.reservationsReport(ctx, query);
+  }
+
+  @Get('reservations/export')
+  @RequirePermission(ClinicPermission.REPORTS_VIEW)
+  @ApiOperation({ summary: 'Reservations in the range as an .xlsx file' })
+  async exportReservations(
+    @CurrentClinic() ctx: ClinicContext,
+    @Query() query: ReportRangeDto,
+    @Res() res: Response,
+  ) {
+    await sendReservationsXlsx(
+      res,
+      await this.analyticsService.reservationsExport(ctx, query),
+    );
   }
 }
 

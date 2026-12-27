@@ -3,6 +3,7 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -16,7 +17,9 @@ import { normalizePhoneNumber } from '../../common/validators/is-iranian-phone.v
 import { ClinicServiceItem } from '../clinics/entities/clinic-service-item.entity.js';
 import { Clinic } from '../clinics/entities/clinic.entity.js';
 import { Payment } from '../payments/entities/payment.entity.js';
+import { Pet } from '../pets/entities/pet.entity.js';
 import { Reservation } from '../reservations/entities/reservation.entity.js';
+import { SmsService } from '../sms/sms.service.js';
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   User,
@@ -26,12 +29,12 @@ import { VetReview } from '../vets/entities/vet-review.entity.js';
 import {
   ALL_CLINIC_PERMISSIONS,
   ClinicMemberType,
+  ClinicPermission,
   DEFAULT_ROLES,
   PERMISSION_GROUPS,
 } from './clinic-panel.constants.js';
 import type { ClinicContext } from './clinic-panel.guard.js';
 import {
-  AddExistingMemberDto,
   CreateRoleDto,
   InviteMemberDto,
   UpdateMemberDto,
@@ -44,6 +47,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 @Injectable()
 export class ClinicTeamService {
+  private readonly logger = new Logger(ClinicTeamService.name);
+
   constructor(
     @InjectRepository(ClinicMember)
     private readonly membersRepository: Repository<ClinicMember>,
@@ -58,6 +63,7 @@ export class ClinicTeamService {
     @InjectRepository(User)
     private readonly usersRepository: Repository<User>,
     private readonly dataSource: DataSource,
+    private readonly smsService: SmsService,
   ) {}
 
   // ---- members ----
@@ -71,11 +77,14 @@ export class ClinicTeamService {
         order: { joinedAt: 'ASC' },
       }),
     ]);
+    // A member who deleted their account has no user to show.
+    const present = members.filter((member) => member.user);
     const manager = await this.usersRepository.findOneByOrFail({
       id: ctx.clinicId,
     });
+    const specialties = await this.specialtiesOf(present);
     return {
-      total: members.length + 1,
+      total: present.length + 1,
       items: [
         {
           id: null,
@@ -87,8 +96,13 @@ export class ClinicTeamService {
           isActive: true,
           status: 'active',
           joinedAt: clinic.createdAt,
+          workingHours: [],
+          primarySpecialty: null,
+          email: manager.email ?? null,
         },
-        ...members.map((member) => this.toListItem(member)),
+        ...present.map((member) =>
+          this.toListItem(member, specialties.get(member.userId)),
+        ),
       ],
     };
   }
@@ -97,6 +111,7 @@ export class ClinicTeamService {
     const member = await this.getMemberOrThrow(ctx.clinicId, memberId);
     const userId = member.userId;
     const since = new Date(Date.now() - 30 * DAY_MS);
+    const canSeePatients = ctx.permissions.has(ClinicPermission.PATIENTS_VIEW);
 
     const [
       vetProfile,
@@ -112,20 +127,11 @@ export class ClinicTeamService {
             where: { id: In(member.serviceIds), clinicId: ctx.clinicId },
           })
         : [],
-      this.dataSource
-        .getRepository(VetReview)
-        .createQueryBuilder('v')
-        .select('COALESCE(AVG(v.rating), 0)', 'average')
-        .addSelect('COUNT(*)', 'count')
-        .where('v.vetId = :userId AND v.status = :status', {
-          userId,
-          status: ApprovalStatus.APPROVED,
-        })
-        .getRawOne<{ average: string; count: string }>(),
+      this.getRating(userId),
       this.getPerformance(ctx.clinicId, userId, since),
       this.dataSource.getRepository(Reservation).find({
         where: { clinicId: ctx.clinicId, vetId: userId },
-        relations: { pet: true },
+        relations: { pet: canSeePatients ? { owner: true } : true },
         order: { scheduledAt: 'DESC' },
         take: 20,
       }),
@@ -138,38 +144,46 @@ export class ClinicTeamService {
     ]);
 
     const seen = new Set<string>();
-    const recentPatients: {
-      id: string;
+    const recentPatients: (Pick<Pet, 'id' | 'type' | 'breed' | 'photoUrl'> & {
       name: string | null;
       lastVisitAt: Date;
-    }[] = [];
+      owner: Pick<
+        User,
+        'fullName' | 'phoneNumber' | 'profilePictureUrl'
+      > | null;
+    })[] = [];
     for (const reservation of lastReservations) {
       if (!reservation.pet || seen.has(reservation.pet.id)) continue;
       seen.add(reservation.pet.id);
+      const owner = canSeePatients ? reservation.pet.owner : null;
       recentPatients.push({
         id: reservation.pet.id,
         name: reservation.pet.name,
+        type: reservation.pet.type,
+        breed: reservation.pet.breed,
+        photoUrl: reservation.pet.photoUrl,
+        owner: owner
+          ? {
+              fullName: owner.fullName,
+              phoneNumber: owner.phoneNumber,
+              profilePictureUrl: owner.profilePictureUrl,
+            }
+          : null,
         lastVisitAt: reservation.scheduledAt,
       });
       if (recentPatients.length === 5) break;
     }
 
     return {
-      ...this.toListItem(member),
-      email: member.user.email,
+      ...this.toListItem(member, vetProfile?.primarySpecialty),
       medicalCouncilNumber: vetProfile?.medicalCouncilNumber ?? null,
-      primarySpecialty: vetProfile?.primarySpecialty ?? null,
       permissions: member.role?.permissions ?? [],
-      workingHours: member.workingHours,
       services: services.map((service) => ({
         id: service.id,
         name: service.name,
         basePrice: service.basePrice,
       })),
-      rating: {
-        average: Math.round(Number(rating?.average ?? 0) * 10) / 10,
-        count: Number(rating?.count ?? 0),
-      },
+      rating,
       performanceLast30Days: performance,
       recentPatients,
       reviews: reviews.map((review) => ({
@@ -186,10 +200,7 @@ export class ClinicTeamService {
     const clinic = await this.getClinic(ctx.clinicId);
     const phoneNumber = normalizePhoneNumber(dto.phoneNumber);
     const email = dto.email?.toLowerCase();
-    const role = dto.roleId
-      ? await this.getRoleOrThrow(ctx.clinicId, dto.roleId)
-      : await this.defaultRoleFor(ctx.clinicId, dto.memberType);
-    if (role) this.assertCanGrant(ctx, role.permissions);
+    const role = await this.roleToGrant(ctx, dto.memberType, dto.roleId);
 
     const isVet = dto.memberType === ClinicMemberType.VET;
     if (isVet && !dto.medicalCouncilNumber) {
@@ -231,7 +242,9 @@ export class ClinicTeamService {
         );
         return member.id;
       });
-      return await this.getMember(ctx, memberId);
+      // Only once the account exists; a failed SMS does not undo the invite.
+      const smsSent = await this.sendInviteSms(phoneNumber, clinic.name);
+      return { ...(await this.getMember(ctx, memberId)), smsSent };
     } catch (error) {
       if (isUniqueViolation(error)) {
         throw new ConflictException(
@@ -240,40 +253,6 @@ export class ClinicTeamService {
       }
       throw error;
     }
-  }
-
-  async addExisting(ctx: ClinicContext, dto: AddExistingMemberDto) {
-    const clinic = await this.getClinic(ctx.clinicId);
-    const phoneNumber = normalizePhoneNumber(dto.phoneNumber);
-    const user = await this.usersRepository.findOne({ where: { phoneNumber } });
-    if (!user || user.role !== UserRole.VET) {
-      throw new NotFoundException('دامپزشکی با این شماره موبایل یافت نشد');
-    }
-    if (await this.membersRepository.exists({ where: { userId: user.id } })) {
-      throw new ConflictException('این دامپزشک عضو یک کلینیک است');
-    }
-    const role = dto.roleId
-      ? await this.getRoleOrThrow(ctx.clinicId, dto.roleId)
-      : await this.defaultRoleFor(ctx.clinicId, ClinicMemberType.VET);
-    if (role) this.assertCanGrant(ctx, role.permissions);
-
-    const member = await this.dataSource.transaction(async (manager) => {
-      await manager.update(
-        VetProfile,
-        { userId: user.id },
-        { clinicId: clinic.userId, clinicName: clinic.name },
-      );
-      return manager.save(
-        manager.create(ClinicMember, {
-          clinicId: ctx.clinicId,
-          userId: user.id,
-          roleId: role?.id ?? null,
-          memberType: ClinicMemberType.VET,
-          jobTitle: dto.jobTitle ?? null,
-        }),
-      );
-    });
-    return this.getMember(ctx, member.id);
   }
 
   async updateMember(
@@ -335,6 +314,8 @@ export class ClinicTeamService {
 
   async removeMember(ctx: ClinicContext, memberId: string): Promise<void> {
     const member = await this.getMemberOrThrow(ctx.clinicId, memberId);
+    // Taking a role away needs the same grant as giving it.
+    this.assertCanGrant(ctx, member.role?.permissions ?? []);
     await this.dataSource.transaction(async (manager) => {
       await manager.delete(ClinicMember, { id: member.id });
       await manager.update(
@@ -363,6 +344,7 @@ export class ClinicTeamService {
           clinicId,
           name: role.name,
           color: role.color,
+          description: role.description,
           permissions: role.permissions,
         })),
       )
@@ -422,11 +404,16 @@ export class ClinicTeamService {
       where: { clinicId: ctx.clinicId },
       relations: { user: true },
     });
+    const specialties = await this.specialtiesOf(members);
     return {
       ...this.toRoleView(role),
-      members: members.map((member) => this.toListItem(member)),
+      members: members
+        .filter((member) => member.user)
+        .map((member) =>
+          this.toListItem(member, specialties.get(member.userId)),
+        ),
       otherMembers: candidates
-        .filter((member) => member.roleId !== roleId)
+        .filter((member) => member.user && member.roleId !== roleId)
         .map((member) => ({
           id: member.id,
           user: this.personView(member.user),
@@ -443,6 +430,7 @@ export class ClinicTeamService {
           clinicId: ctx.clinicId,
           name: dto.name,
           color: dto.color ?? null,
+          description: dto.description || null,
           permissions: dto.permissions,
         }),
       );
@@ -466,6 +454,9 @@ export class ClinicTeamService {
     }
     if (dto.name !== undefined) role.name = dto.name;
     if (dto.color !== undefined) role.color = dto.color;
+    if (dto.description !== undefined) {
+      role.description = dto.description || null;
+    }
     try {
       return this.toRoleView(await this.rolesRepository.save(role));
     } catch (error) {
@@ -506,6 +497,32 @@ export class ClinicTeamService {
   }
 
   // ---- helpers ----
+
+  /** The chosen role, or the member type's default, if the actor may grant it. */
+  async roleToGrant(
+    ctx: ClinicContext,
+    memberType: ClinicMemberType,
+    roleId?: string,
+  ): Promise<ClinicRole | null> {
+    const role = roleId
+      ? await this.getRoleOrThrow(ctx.clinicId, roleId)
+      : await this.defaultRoleFor(ctx.clinicId, memberType);
+    if (role) this.assertCanGrant(ctx, role.permissions);
+    return role;
+  }
+
+  private async sendInviteSms(phoneNumber: string, clinicName: string) {
+    try {
+      await this.smsService.sendText(
+        phoneNumber,
+        `کلینیک «${clinicName}» شما را به تیم خود در پتزی اضافه کرد. برای ورود، همین شماره موبایل را وارد کنید و کد پیامکی را بزنید.`,
+      );
+      return true;
+    } catch (error) {
+      this.logger.error('Invitation SMS was not sent', error);
+      return false;
+    }
+  }
 
   /** Staff can only hand out permissions they hold themselves. */
   private assertCanGrant(ctx: ClinicContext, permissions: readonly string[]) {
@@ -552,7 +569,13 @@ export class ClinicTeamService {
         withDeleted: true,
       })
     ) {
-      throw new ConflictException('این شماره موبایل قبلاً ثبت شده است');
+      throw new ConflictException({
+        statusCode: 409,
+        error: 'Conflict',
+        code: 'PHONE_REGISTERED',
+        message:
+          'این شماره موبایل قبلاً در پتزی ثبت‌نام کرده است؛ از «افزودن عضو موجود» استفاده کنید',
+      });
     }
     if (
       email &&
@@ -584,10 +607,72 @@ export class ClinicTeamService {
       })
       .andWhere('p.paidAt >= :since', { since })
       .getRawOne<{ sum: string }>();
+    const activity = await this.dataSource
+      .getRepository(Reservation)
+      .createQueryBuilder('r')
+      .select('COUNT(*)', 'total')
+      .addSelect('COUNT(*) FILTER (WHERE r.status = :cancelled)', 'cancelled')
+      .addSelect(
+        'COUNT(DISTINCT r.petId) FILTER (WHERE r.status != :cancelled)',
+        'patients',
+      )
+      .where('r.clinicId = :clinicId AND r.vetId = :vetId', { clinicId, vetId })
+      .andWhere('r.scheduledAt >= :since AND r.scheduledAt <= :now', {
+        since,
+        now: new Date(),
+      })
+      .setParameter('cancelled', ReservationStatus.CANCELLED)
+      .getRawOne<{ total: string; cancelled: string; patients: string }>();
     return {
       completedReservations: completed,
       revenue: Number(revenue?.sum ?? 0),
+      totalReservations: Number(activity?.total ?? 0),
+      cancelledReservations: Number(activity?.cancelled ?? 0),
+      activePatients: Number(activity?.patients ?? 0),
     };
+  }
+
+  /** Approved reviews of the vet: average, count and count per star. */
+  private async getRating(vetId: string) {
+    const rows = await this.dataSource
+      .getRepository(VetReview)
+      .createQueryBuilder('v')
+      .select('v.rating', 'rating')
+      .addSelect('COUNT(*)', 'count')
+      .where('v.vetId = :vetId AND v.status = :status', {
+        vetId,
+        status: ApprovalStatus.APPROVED,
+      })
+      .groupBy('v.rating')
+      .getRawMany<{ rating: number; count: string }>();
+    const distribution = { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0 };
+    let count = 0;
+    let sum = 0;
+    for (const row of rows) {
+      distribution[String(row.rating) as keyof typeof distribution] = Number(
+        row.count,
+      );
+      count += Number(row.count);
+      sum += Number(row.rating) * Number(row.count);
+    }
+    return {
+      average: count ? Math.round((sum / count) * 10) / 10 : 0,
+      count,
+      distribution,
+    };
+  }
+
+  /** Primary specialty by user id, in one query for a whole member list. */
+  private async specialtiesOf(members: ClinicMember[]) {
+    const profiles = members.length
+      ? await this.vetsRepository.find({
+          where: { userId: In(members.map((member) => member.userId)) },
+          select: { userId: true, primarySpecialty: true },
+        })
+      : [];
+    return new Map(
+      profiles.map((profile) => [profile.userId, profile.primarySpecialty]),
+    );
   }
 
   private personView(user: User) {
@@ -599,7 +684,7 @@ export class ClinicTeamService {
     };
   }
 
-  private toListItem(member: ClinicMember) {
+  private toListItem(member: ClinicMember, primarySpecialty?: string) {
     return {
       id: member.id,
       isManager: false,
@@ -615,6 +700,9 @@ export class ClinicTeamService {
           ? 'active'
           : 'invited',
       joinedAt: member.joinedAt,
+      workingHours: member.workingHours,
+      primarySpecialty: primarySpecialty ?? null,
+      email: member.user.email ?? null,
     };
   }
 
@@ -623,6 +711,7 @@ export class ClinicTeamService {
       id: role.id,
       name: role.name,
       color: role.color,
+      description: role.description,
       permissions: role.permissions,
     };
   }

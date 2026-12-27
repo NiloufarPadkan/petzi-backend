@@ -2,9 +2,13 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from '../auth/auth.module.js';
 import { ClinicsModule } from '../clinics/clinics.module.js';
+import { OtpModule } from '../otp/otp.module.js';
+import { SmsModule } from '../sms/sms.module.js';
+import { ClinicMemberConsentService } from './clinic-member-consent.service.js';
 import { ClinicServiceItem } from '../clinics/entities/clinic-service-item.entity.js';
 import { Clinic } from '../clinics/entities/clinic.entity.js';
 import { Pet } from '../pets/entities/pet.entity.js';
+import { PetsModule } from '../pets/pets.module.js';
 import { Reservation } from '../reservations/entities/reservation.entity.js';
 import { ReservationsModule } from '../reservations/reservations.module.js';
 import { User } from '../users/entities/user.entity.js';
@@ -63,8 +67,11 @@ import {
     ]),
     AuthModule,
     ClinicsModule,
+    PetsModule,
     ReservationsModule,
     UsersModule,
+    OtpModule,
+    SmsModule,
   ],
   controllers: [
     ClinicDashboardController,
@@ -83,6 +90,7 @@ import {
   providers: [
     ClinicPanelGuard,
     ClinicTeamService,
+    ClinicMemberConsentService,
     ClinicReservationsService,
     ClinicPatientsService,
     ClinicProfileService,

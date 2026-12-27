@@ -14,6 +14,7 @@ import {
   Min,
 } from 'class-validator';
 import { trim } from '../../../common/utils/transform.js';
+import { IsCouncilNumber } from '../../../common/validators/is-council-number.validator.js';
 import { IsIranianPhone } from '../../../common/validators/is-iranian-phone.validator.js';
 import { IsStrongPassword } from '../../../common/validators/is-strong-password.validator.js';
 import { VetPracticeMode } from '../vet-panel.constants.js';
@@ -57,10 +58,7 @@ export class RegisterVetDto {
     example: '12345',
     description: 'Veterinary medical council no.',
   })
-  @Transform(trim)
-  @IsString()
-  @IsNotEmpty({ message: 'شماره نظام دامپزشکی الزامی است' })
-  @MaxLength(50)
+  @IsCouncilNumber()
   medicalCouncilNumber: string;
 
   @ApiProperty({ example: 'جراحی' })

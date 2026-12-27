@@ -241,6 +241,23 @@ describe('Vet panel (e2e, running API)', () => {
       expect(withImage.images).toHaveLength(1);
       await request(BASE).get(withImage.images[0]).expect(200);
 
+      const upload = (filename: string, contentType: string, file: Buffer) =>
+        api()
+          .post(V(`/patients/${newPetId}/records/${recordId}/images`))
+          .set(auth(vet))
+          .attach('file', file, { filename, contentType });
+      const withPdf = (
+        await upload('report.pdf', 'application/pdf', PDF).expect(201)
+      ).body as Body;
+      expect(withPdf.images.at(-1)).toMatch(/\.pdf$/);
+      await upload('note.txt', 'text/plain', Buffer.from('hi')).expect(400);
+      // A file whose content does not match its type is refused too.
+      await upload('fake.pdf', 'application/pdf', PNG).expect(400);
+      await api()
+        .delete(V(`/patients/${newPetId}/records/${recordId}/images/1`))
+        .set(auth(vet))
+        .expect(200);
+
       const afterDelete = (
         await api()
           .delete(V(`/patients/${newPetId}/records/${recordId}/images/0`))
@@ -257,6 +274,31 @@ describe('Vet panel (e2e, running API)', () => {
         .get(V(`/patients/${newPetId}/records/${recordId}`))
         .set(auth(vet))
         .expect(404);
+    });
+
+    it("replaces the photo of the vet's own patient only", async () => {
+      const upload = (
+        token: string,
+        filename = 'pet.png',
+        contentType = 'image/png',
+        file = PNG,
+      ) =>
+        api()
+          .post(V(`/patients/${newPetId}/photo`))
+          .set(auth(token))
+          .attach('file', file, { filename, contentType });
+
+      const first = (await upload(vet).expect(201)).body as Body;
+      expect(first.photoUrl).toMatch(/^\/uploads\/pet-photos\//);
+      await request(BASE).get(first.photoUrl).expect(200);
+
+      const second = (await upload(vet).expect(201)).body as Body;
+      expect(second.photoUrl).not.toBe(first.photoUrl);
+      await request(BASE).get(first.photoUrl).expect(404);
+
+      await upload(vet, 'report.pdf', 'application/pdf', PDF).expect(400);
+      await upload(independent).expect(404);
+      await upload(owner).expect(403);
     });
 
     it('archives the patient (kept out of the list) and hides foreign pets', async () => {
@@ -678,6 +720,36 @@ describe('Vet panel (e2e, running API)', () => {
       expect(fin.totalRevenue).toBeGreaterThan(0);
       expect(fin.byService.length).toBeGreaterThan(0);
       expect(fin.recentTransactions.length).toBeGreaterThan(0);
+      // The same figures a Clinic gets, for this Vet's Reservations only.
+      expect(fin).toMatchObject({
+        refundedTotal: expect.any(Number),
+        refundCount: expect.any(Number),
+        failedTransactions: expect.any(Array),
+        refundedTransactions: expect.any(Array),
+      });
+      expect(fin).toHaveProperty('transactionsChangePercent');
+      expect(fin).toHaveProperty('refundsChangePercent');
+      expect(fin.recentTransactions[0]).toHaveProperty('petName');
+      const others = (
+        await api()
+          .get(V('/reports/financial'))
+          .query({ from: ymd(-30), to: ymd(0) })
+          .set(auth(independent))
+          .expect(200)
+      ).body as Body;
+      const ids = (report: Body) =>
+        [
+          ...report.recentTransactions,
+          ...report.failedTransactions,
+          ...report.refundedTransactions,
+        ].map((row: Body) => row.id);
+      expect(ids(others).filter((id) => ids(fin).includes(id))).toEqual([]);
+      await api()
+        .get(V('/reports/reservations/export'))
+        .query({ from: ymd(-30), to: ymd(0) })
+        .set(auth(vet))
+        .expect(200)
+        .expect('Content-Type', /spreadsheetml/);
 
       await api()
         .get(V('/reports/financial/export'))
@@ -971,7 +1043,7 @@ describe('Vet panel (e2e, running API)', () => {
         .send({ phoneNumber: phone, code: (sent.body as Body).code })
         .expect(201);
       const registrationToken = (verified.body as Body).registrationToken;
-      const council = `E2E${uniqueDigits()}`;
+      const council = uniqueDigits().slice(-7);
 
       const dto = {
         firstName: 'سارا',

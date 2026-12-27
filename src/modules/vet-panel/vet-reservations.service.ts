@@ -44,6 +44,8 @@ export class VetReservationsService {
       limit: query.limit,
       search: query.search,
       status: query.status,
+      serviceName: query.serviceName,
+      petType: query.petType,
       vetId: ctx.vetId,
       sort: query.sort === 'oldest' ? 'asc' : 'desc',
     };

@@ -119,12 +119,18 @@ export class ClinicRegistrationService {
     const results: {
       phoneNumber: string;
       status: 'sent' | 'failed';
+      /** Whether the SMS went out; only on 'sent'. */
+      smsSent?: boolean;
       reason?: string;
     }[] = [];
     for (const invite of dto.invites ?? []) {
       try {
-        await this.teamService.invite(ctx, invite);
-        results.push({ phoneNumber: invite.phoneNumber, status: 'sent' });
+        const { smsSent } = await this.teamService.invite(ctx, invite);
+        results.push({
+          phoneNumber: invite.phoneNumber,
+          status: 'sent',
+          smsSent,
+        });
       } catch (error) {
         if (!(error instanceof HttpException)) throw error;
         results.push({

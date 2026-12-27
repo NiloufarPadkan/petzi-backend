@@ -61,4 +61,29 @@ describe('Clinic patients (e2e, running API)', () => {
     expect(twice).toHaveLength(once.length);
     expect(twice.at(-1)).toBe(weight + 1);
   });
+
+  it('returns and updates the health details the Vet Side has', async () => {
+    const clinic = await signIn('09120000010');
+    const get = async (path: string) =>
+      (
+        await api()
+          .get(path)
+          .set(...clinic)
+          .expect(200)
+      ).body as Body;
+    const pet = (await get('/clinic/patients')).items[0] as Body;
+    const before = await get(`/clinic/patients/${pet.id}`);
+    expect(Array.isArray(before.weightHistory)).toBe(true);
+    expect(Array.isArray(before.activeMedications)).toBe(true);
+    expect(before).toHaveProperty('healthStatus');
+
+    const after = (
+      await api()
+        .patch(`/clinic/patients/${pet.id}`)
+        .set(...clinic)
+        .send({ height: 31, color: 'نارنجی' })
+        .expect(200)
+    ).body as Body;
+    expect(after).toMatchObject({ height: 31, color: 'نارنجی' });
+  });
 });

@@ -39,6 +39,7 @@ import {
   DashboardQueryDto,
   ReportRangeDto,
 } from '../clinic-panel/dto/reports.dto.js';
+import { sendReservationsXlsx } from '../clinic-panel/reservations-export.js';
 import {
   CreateVetClinicServiceDto,
   UpdateVetClinicServiceDto,
@@ -154,6 +155,19 @@ export class VetReportsController {
   })
   reservations(@CurrentVet() ctx: VetContext, @Query() query: ReportRangeDto) {
     return this.analyticsService.reservationsSummary(ctx, query);
+  }
+
+  @Get('reservations/export')
+  @ApiOperation({ summary: 'Reservations in the range as an .xlsx file' })
+  async exportReservations(
+    @CurrentVet() ctx: VetContext,
+    @Query() query: ReportRangeDto,
+    @Res() res: Response,
+  ) {
+    await sendReservationsXlsx(
+      res,
+      await this.analyticsService.reservationRows(ctx, query),
+    );
   }
 }
 

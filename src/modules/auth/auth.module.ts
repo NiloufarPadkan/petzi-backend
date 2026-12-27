@@ -34,6 +34,6 @@ import { OneTimeTokenService } from './one-time-token.service.js';
   ],
   controllers: [AuthController],
   providers: [AuthService, OneTimeTokenService, JwtStrategy, GoogleStrategy],
-  exports: [AuthService],
+  exports: [AuthService, OneTimeTokenService],
 })
 export class AuthModule {}
