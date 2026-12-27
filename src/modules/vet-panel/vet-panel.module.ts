@@ -3,6 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from '../auth/auth.module.js';
 import { ClinicPanelModule } from '../clinic-panel/clinic-panel.module.js';
 import { Pet } from '../pets/entities/pet.entity.js';
+import { PetsModule } from '../pets/pets.module.js';
 import { Reservation } from '../reservations/entities/reservation.entity.js';
 import { ReservationsModule } from '../reservations/reservations.module.js';
 import { User } from '../users/entities/user.entity.js';
@@ -46,6 +47,7 @@ import {
       User,
     ]),
     AuthModule,
+    PetsModule,
     UsersModule,
     VetsModule,
     ReservationsModule,

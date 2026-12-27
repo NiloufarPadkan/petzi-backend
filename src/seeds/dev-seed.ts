@@ -2242,6 +2242,22 @@ async function seedPanels(runner: QueryRunner, input: PanelSeedInput) {
       updatedAt: now,
     })),
   );
+  // The same records for vet 09120000020: Mishu, and its other pet in place of Rex.
+  await insertIgnore(
+    runner,
+    'vet_patient_records',
+    DEMO_RECORDS.map(({ n, patient, daysAgo, ...record }) => ({
+      ...record,
+      id: id(21, n),
+      vetId: vet,
+      petId: patient === 3 ? p[2] : pets[0],
+      recordedAt: days(-daysAgo),
+      images: JSON.stringify(record.images),
+      prescriptions: JSON.stringify(record.prescriptions),
+      createdAt: now,
+      updatedAt: now,
+    })),
+  );
 
   await insertIgnore(runner, 'users', [
     user(id(1, 30), '09120000030', 'مریم منشی‌زاده', 'clinic_staff'),

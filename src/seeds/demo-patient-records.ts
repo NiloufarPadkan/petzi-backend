@@ -1,6 +1,7 @@
 /**
- * Demo medical records with attachments for the clinic's patients. The files
- * are drawn here (clearly fake), so the seed carries no medical image.
+ * Demo medical records with attachments, for the clinic's and the demo vet's
+ * patients. The files are drawn here (clearly fake), so the seed carries no
+ * medical image.
  * Only Node built-ins: the module also runs without a build.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';

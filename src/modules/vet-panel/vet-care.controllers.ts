@@ -25,9 +25,11 @@ import {
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto.js';
 import {
   IMAGE_MAX_BYTES,
+  clinicAttachmentUploadOptions,
   clinicImageUploadOptions,
-  saveClinicImage,
+  saveClinicAttachment,
 } from '../clinics/clinic-media.js';
+import { saveImage } from '../../common/utils/image-upload.js';
 import { CalendarQueryDto } from '../clinic-panel/dto/panel-reservations.dto.js';
 import {
   CancelReservationDto,
@@ -239,6 +241,25 @@ export class VetPatientsController {
     return this.patientsService.archive(ctx, petId);
   }
 
+  @Post(':petId/photo')
+  @ApiOperation({
+    summary: "Upload or replace the patient's photo (JPG/PNG/WEBP, 5MB)",
+  })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody(FILE_BODY)
+  @UseInterceptors(
+    FileInterceptor('file', clinicImageUploadOptions(IMAGE_MAX_BYTES)),
+  )
+  async uploadPhoto(
+    @CurrentVet() ctx: VetContext,
+    @Param('petId', ParseUUIDPipe) petId: string,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    await this.patientsService.assertPatient(ctx, petId);
+    const url = await saveImage(file, 'pet-photos');
+    return this.patientsService.setPhoto(ctx, petId, url);
+  }
+
   // ---- medical records ----
 
   @Get(':petId/records')
@@ -292,8 +313,9 @@ export class VetPatientsController {
   @Post(':petId/records/:recordId/images')
   @ApiConsumes('multipart/form-data')
   @ApiBody(FILE_BODY)
+  @ApiOperation({ summary: 'Attach an image or a PDF report (5MB)' })
   @UseInterceptors(
-    FileInterceptor('file', clinicImageUploadOptions(IMAGE_MAX_BYTES)),
+    FileInterceptor('file', clinicAttachmentUploadOptions(IMAGE_MAX_BYTES)),
   )
   async uploadRecordImage(
     @CurrentVet() ctx: VetContext,
@@ -302,7 +324,7 @@ export class VetPatientsController {
     @UploadedFile() file: Express.Multer.File,
   ) {
     await this.patientsService.getRecord(ctx, petId, recordId);
-    const url = await saveClinicImage(file);
+    const url = await saveClinicAttachment(file);
     return this.patientsService.addRecordImage(ctx, petId, recordId, url);
   }
 

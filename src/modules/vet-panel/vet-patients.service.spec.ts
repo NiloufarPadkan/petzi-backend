@@ -19,6 +19,7 @@ describe('VetPatientsService weight history', () => {
         getRepository: (entity: unknown) =>
           entity === PetWeight ? weights : other,
       } as never,
+      other as never,
     );
     Object.assign(service, {
       getPatientOrThrow: () => Promise.resolve({ pet: { id: 'p' } }),
@@ -39,5 +40,50 @@ describe('VetPatientsService weight history', () => {
     expect(options.where.measuredAt.type).toBe('moreThanOrEqual');
     expect(options.where.measuredAt.value).toBe(addDays(tehranToday(), -365));
     expect(options.order).toMatchObject({ measuredAt: 'ASC' });
+  });
+});
+
+describe('VetPatientsService photo', () => {
+  const url = '/uploads/pet-photos/new.png';
+  const ctx = { vetId: 'v' } as VetContext;
+
+  function setup(pet: object | null) {
+    const query = {
+      innerJoinAndSelect: () => query,
+      leftJoin: () => query,
+      where: () => query,
+      andWhere: vi.fn(() => query),
+      getOne: () => Promise.resolve(pet),
+    };
+    const petsService = { setPhoto: vi.fn().mockResolvedValue(undefined) };
+    const service = new VetPatientsService(
+      { createQueryBuilder: () => query } as never,
+      { findOne: () => Promise.resolve(null) } as never,
+      {} as never,
+      {} as never,
+      petsService as never,
+    );
+    Object.assign(service, {
+      findOne: () => Promise.resolve({ id: 'p', photoUrl: url }),
+    });
+    return { service, petsService };
+  }
+
+  it("replaces the photo of the vet's own patient", async () => {
+    const { service, petsService } = setup({ id: 'p', ownerId: 'o' });
+
+    await expect(service.setPhoto(ctx, 'p', url)).resolves.toMatchObject({
+      photoUrl: url,
+    });
+    expect(petsService.setPhoto).toHaveBeenCalledWith('o', 'p', url);
+  });
+
+  it("leaves a pet that is not the vet's patient alone", async () => {
+    const { service, petsService } = setup(null);
+
+    await expect(service.setPhoto(ctx, 'p', url)).rejects.toThrow(
+      'بیمار یافت نشد',
+    );
+    expect(petsService.setPhoto).not.toHaveBeenCalled();
   });
 });
