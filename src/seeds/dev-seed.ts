@@ -2423,7 +2423,7 @@ async function seedOrganizations(
     {
       userId: id(30, 1),
       manager: 'رضا مهرپور',
-      managerPhone: '09120000030',
+      managerPhone: '09120000040',
       role: 'petshop',
       name: 'پت‌شاپ مهرپا',
       phone: '02122334455',
@@ -2438,7 +2438,7 @@ async function seedOrganizations(
     {
       userId: id(30, 2),
       manager: 'نازنین کاظمی',
-      managerPhone: '09120000031',
+      managerPhone: '09120000041',
       role: 'petshop',
       name: 'پت‌شاپ پنجه طلایی',
       phone: '02166778899',
@@ -2453,7 +2453,7 @@ async function seedOrganizations(
     {
       userId: id(30, 3),
       manager: 'مهسا رستمی',
-      managerPhone: '09120000032',
+      managerPhone: '09120000042',
       role: 'shelter',
       name: 'پناهگاه امید',
       phone: '02144556677',
