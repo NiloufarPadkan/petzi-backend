@@ -20,6 +20,7 @@ import { ClinicType } from '../../../common/enums/clinic-enums.js';
 import { trim } from '../../../common/utils/transform.js';
 import { IsIranianPhone } from '../../../common/validators/is-iranian-phone.validator.js';
 import { NotificationPreferencesDto } from '../../users/dto/update-admin-user.dto.js';
+import { IsLicenseNumber } from '../../../common/validators/is-license-number.validator.js';
 
 const LANDLINE_PATTERN = /^[0-9+\-\s]{5,20}$/;
 
@@ -97,11 +98,9 @@ export class CreateClinicDto {
   @MaxLength(2000)
   about?: string;
 
-  @ApiPropertyOptional({ example: 'ج-۹۸/۴۵۶۲' })
+  @ApiPropertyOptional({ example: '984562' })
   @IsOptional()
-  @Transform(trim)
-  @IsString()
-  @MaxLength(50)
+  @IsLicenseNumber()
   licenseNumber?: string;
 
   @ApiPropertyOptional({ example: '23456' })
