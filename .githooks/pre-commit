@@ -1,0 +1,3 @@
+#!/bin/sh
+# `npm install` points core.hooksPath at this committed folder, so git worktrees get the hook too.
+npx --no-install lint-staged
