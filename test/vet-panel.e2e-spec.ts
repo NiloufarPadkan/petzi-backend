@@ -971,7 +971,7 @@ describe('Vet panel (e2e, running API)', () => {
         .send({ phoneNumber: phone, code: (sent.body as Body).code })
         .expect(201);
       const registrationToken = (verified.body as Body).registrationToken;
-      const council = `E2E${uniqueDigits()}`;
+      const council = uniqueDigits().slice(-7);
 
       const dto = {
         firstName: 'سارا',

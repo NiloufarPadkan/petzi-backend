@@ -19,6 +19,7 @@ import {
 } from 'class-validator';
 import { PersonGender } from '../../../common/enums/person-gender.enum.js';
 import { trim } from '../../../common/utils/transform.js';
+import { IsCouncilNumber } from '../../../common/validators/is-council-number.validator.js';
 import { IsIranianPhone } from '../../../common/validators/is-iranian-phone.validator.js';
 import { NotificationPreferencesDto } from '../../users/dto/update-admin-user.dto.js';
 
@@ -44,10 +45,7 @@ export class CreateVetDto {
   phoneNumber: string;
 
   @ApiProperty({ example: '123456' })
-  @Transform(trim)
-  @IsString()
-  @IsNotEmpty({ message: 'شماره نظام دامپزشکی الزامی است' })
-  @MaxLength(50)
+  @IsCouncilNumber()
   medicalCouncilNumber: string;
 
   @ApiProperty({ example: 'تهران' })

@@ -20,6 +20,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { trim } from '../../../common/utils/transform.js';
+import { IsCouncilNumber } from '../../../common/validators/is-council-number.validator.js';
 import { IsIranianPhone } from '../../../common/validators/is-iranian-phone.validator.js';
 import {
   ClinicMemberType,
@@ -92,9 +93,7 @@ export class InviteMemberDto {
 
   @ApiPropertyOptional({ description: 'Required when memberType is vet' })
   @IsOptional()
-  @Transform(trim)
-  @IsString()
-  @MaxLength(50)
+  @IsCouncilNumber()
   medicalCouncilNumber?: string;
 
   @ApiPropertyOptional({ example: 'جراحی عمومی' })
