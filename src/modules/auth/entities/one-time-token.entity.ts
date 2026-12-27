@@ -25,6 +25,10 @@ export class OneTimeToken {
   @Column({ type: 'uuid', nullable: true })
   userId: string | null;
 
+  /** The clinic a member-consent token was issued to. */
+  @Column({ type: 'uuid', nullable: true })
+  clinicId: string | null;
+
   @Column()
   expiresAt: Date;
 

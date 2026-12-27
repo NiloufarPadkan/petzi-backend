@@ -3,6 +3,7 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -18,6 +19,7 @@ import { Clinic } from '../clinics/entities/clinic.entity.js';
 import { Payment } from '../payments/entities/payment.entity.js';
 import { Pet } from '../pets/entities/pet.entity.js';
 import { Reservation } from '../reservations/entities/reservation.entity.js';
+import { SmsService } from '../sms/sms.service.js';
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   User,
@@ -33,7 +35,6 @@ import {
 } from './clinic-panel.constants.js';
 import type { ClinicContext } from './clinic-panel.guard.js';
 import {
-  AddExistingMemberDto,
   CreateRoleDto,
   InviteMemberDto,
   UpdateMemberDto,
@@ -46,6 +47,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 @Injectable()
 export class ClinicTeamService {
+  private readonly logger = new Logger(ClinicTeamService.name);
+
   constructor(
     @InjectRepository(ClinicMember)
     private readonly membersRepository: Repository<ClinicMember>,
@@ -60,6 +63,7 @@ export class ClinicTeamService {
     @InjectRepository(User)
     private readonly usersRepository: Repository<User>,
     private readonly dataSource: DataSource,
+    private readonly smsService: SmsService,
   ) {}
 
   // ---- members ----
@@ -73,12 +77,14 @@ export class ClinicTeamService {
         order: { joinedAt: 'ASC' },
       }),
     ]);
+    // A member who deleted their account has no user to show.
+    const present = members.filter((member) => member.user);
     const manager = await this.usersRepository.findOneByOrFail({
       id: ctx.clinicId,
     });
-    const specialties = await this.specialtiesOf(members);
+    const specialties = await this.specialtiesOf(present);
     return {
-      total: members.length + 1,
+      total: present.length + 1,
       items: [
         {
           id: null,
@@ -94,7 +100,7 @@ export class ClinicTeamService {
           primarySpecialty: null,
           email: manager.email ?? null,
         },
-        ...members.map((member) =>
+        ...present.map((member) =>
           this.toListItem(member, specialties.get(member.userId)),
         ),
       ],
@@ -190,34 +196,11 @@ export class ClinicTeamService {
     };
   }
 
-  /** A registered vet, so a clinic can check a phone number before adding. */
-  async lookupVet(rawPhoneNumber: string) {
-    const phoneNumber = normalizePhoneNumber(rawPhoneNumber);
-    const user = await this.usersRepository.findOne({ where: { phoneNumber } });
-    if (!user || user.role !== UserRole.VET) {
-      throw new NotFoundException('دامپزشکی با این شماره موبایل یافت نشد');
-    }
-    const [vetProfile, alreadyMember] = await Promise.all([
-      this.vetsRepository.findOne({ where: { userId: user.id } }),
-      this.membersRepository.exists({ where: { userId: user.id } }),
-    ]);
-    return {
-      id: user.id,
-      fullName: user.fullName,
-      profilePictureUrl: user.profilePictureUrl,
-      primarySpecialty: vetProfile?.primarySpecialty ?? null,
-      alreadyMember,
-    };
-  }
-
   async invite(ctx: ClinicContext, dto: InviteMemberDto) {
     const clinic = await this.getClinic(ctx.clinicId);
     const phoneNumber = normalizePhoneNumber(dto.phoneNumber);
     const email = dto.email?.toLowerCase();
-    const role = dto.roleId
-      ? await this.getRoleOrThrow(ctx.clinicId, dto.roleId)
-      : await this.defaultRoleFor(ctx.clinicId, dto.memberType);
-    if (role) this.assertCanGrant(ctx, role.permissions);
+    const role = await this.roleToGrant(ctx, dto.memberType, dto.roleId);
 
     const isVet = dto.memberType === ClinicMemberType.VET;
     if (isVet && !dto.medicalCouncilNumber) {
@@ -259,7 +242,9 @@ export class ClinicTeamService {
         );
         return member.id;
       });
-      return await this.getMember(ctx, memberId);
+      // Only once the account exists; a failed SMS does not undo the invite.
+      const smsSent = await this.sendInviteSms(phoneNumber, clinic.name);
+      return { ...(await this.getMember(ctx, memberId)), smsSent };
     } catch (error) {
       if (isUniqueViolation(error)) {
         throw new ConflictException(
@@ -268,40 +253,6 @@ export class ClinicTeamService {
       }
       throw error;
     }
-  }
-
-  async addExisting(ctx: ClinicContext, dto: AddExistingMemberDto) {
-    const clinic = await this.getClinic(ctx.clinicId);
-    const phoneNumber = normalizePhoneNumber(dto.phoneNumber);
-    const user = await this.usersRepository.findOne({ where: { phoneNumber } });
-    if (!user || user.role !== UserRole.VET) {
-      throw new NotFoundException('دامپزشکی با این شماره موبایل یافت نشد');
-    }
-    if (await this.membersRepository.exists({ where: { userId: user.id } })) {
-      throw new ConflictException('این دامپزشک عضو یک کلینیک است');
-    }
-    const role = dto.roleId
-      ? await this.getRoleOrThrow(ctx.clinicId, dto.roleId)
-      : await this.defaultRoleFor(ctx.clinicId, ClinicMemberType.VET);
-    if (role) this.assertCanGrant(ctx, role.permissions);
-
-    const member = await this.dataSource.transaction(async (manager) => {
-      await manager.update(
-        VetProfile,
-        { userId: user.id },
-        { clinicId: clinic.userId, clinicName: clinic.name },
-      );
-      return manager.save(
-        manager.create(ClinicMember, {
-          clinicId: ctx.clinicId,
-          userId: user.id,
-          roleId: role?.id ?? null,
-          memberType: ClinicMemberType.VET,
-          jobTitle: dto.jobTitle ?? null,
-        }),
-      );
-    });
-    return this.getMember(ctx, member.id);
   }
 
   async updateMember(
@@ -363,6 +314,8 @@ export class ClinicTeamService {
 
   async removeMember(ctx: ClinicContext, memberId: string): Promise<void> {
     const member = await this.getMemberOrThrow(ctx.clinicId, memberId);
+    // Taking a role away needs the same grant as giving it.
+    this.assertCanGrant(ctx, member.role?.permissions ?? []);
     await this.dataSource.transaction(async (manager) => {
       await manager.delete(ClinicMember, { id: member.id });
       await manager.update(
@@ -454,11 +407,13 @@ export class ClinicTeamService {
     const specialties = await this.specialtiesOf(members);
     return {
       ...this.toRoleView(role),
-      members: members.map((member) =>
-        this.toListItem(member, specialties.get(member.userId)),
-      ),
+      members: members
+        .filter((member) => member.user)
+        .map((member) =>
+          this.toListItem(member, specialties.get(member.userId)),
+        ),
       otherMembers: candidates
-        .filter((member) => member.roleId !== roleId)
+        .filter((member) => member.user && member.roleId !== roleId)
         .map((member) => ({
           id: member.id,
           user: this.personView(member.user),
@@ -543,6 +498,32 @@ export class ClinicTeamService {
 
   // ---- helpers ----
 
+  /** The chosen role, or the member type's default, if the actor may grant it. */
+  async roleToGrant(
+    ctx: ClinicContext,
+    memberType: ClinicMemberType,
+    roleId?: string,
+  ): Promise<ClinicRole | null> {
+    const role = roleId
+      ? await this.getRoleOrThrow(ctx.clinicId, roleId)
+      : await this.defaultRoleFor(ctx.clinicId, memberType);
+    if (role) this.assertCanGrant(ctx, role.permissions);
+    return role;
+  }
+
+  private async sendInviteSms(phoneNumber: string, clinicName: string) {
+    try {
+      await this.smsService.sendText(
+        phoneNumber,
+        `کلینیک «${clinicName}» شما را به تیم خود در پتزی اضافه کرد. برای ورود، همین شماره موبایل را وارد کنید و کد پیامکی را بزنید.`,
+      );
+      return true;
+    } catch (error) {
+      this.logger.error('Invitation SMS was not sent', error);
+      return false;
+    }
+  }
+
   /** Staff can only hand out permissions they hold themselves. */
   private assertCanGrant(ctx: ClinicContext, permissions: readonly string[]) {
     if (ctx.isManager) return;
@@ -588,7 +569,13 @@ export class ClinicTeamService {
         withDeleted: true,
       })
     ) {
-      throw new ConflictException('این شماره موبایل قبلاً ثبت شده است');
+      throw new ConflictException({
+        statusCode: 409,
+        error: 'Conflict',
+        code: 'PHONE_REGISTERED',
+        message:
+          'این شماره موبایل قبلاً در پتزی ثبت‌نام کرده است؛ از «افزودن عضو موجود» استفاده کنید',
+      });
     }
     if (
       email &&

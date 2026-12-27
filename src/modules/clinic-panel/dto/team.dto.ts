@@ -116,11 +116,32 @@ export class InviteMemberDto {
   jobTitle?: string;
 }
 
-export class AddExistingMemberDto {
-  @ApiProperty({ example: '09123456789', description: 'A registered vet' })
+export class ConsentCodeDto {
+  @ApiProperty({ example: '09123456789' })
   @Transform(trim)
   @IsIranianPhone()
   phoneNumber: string;
+}
+
+export class LookupMemberDto extends ConsentCodeDto {
+  @ApiProperty({ example: '123456', description: 'From the SMS' })
+  @Matches(/^\d{6}$/, { message: 'کد تأیید باید ۶ رقم باشد' })
+  code: string;
+}
+
+export class AddExistingMemberDto {
+  @ApiProperty({ description: 'Token from clinic/team/lookup' })
+  @IsString()
+  @IsNotEmpty({ message: 'تأیید کاربر الزامی است' })
+  @MaxLength(64)
+  token: string;
+
+  @ApiProperty({
+    enum: ClinicMemberType,
+    description: 'vet if and only if the account is a vet',
+  })
+  @IsEnum(ClinicMemberType)
+  memberType: ClinicMemberType;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -133,13 +154,6 @@ export class AddExistingMemberDto {
   @IsString()
   @MaxLength(100)
   jobTitle?: string;
-}
-
-export class LookupMemberQueryDto {
-  @ApiProperty({ example: '09123456789' })
-  @Transform(trim)
-  @IsIranianPhone()
-  phoneNumber: string;
 }
 
 export class UpdateMemberDto {

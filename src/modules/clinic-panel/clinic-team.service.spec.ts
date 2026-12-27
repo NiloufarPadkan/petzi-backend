@@ -2,7 +2,6 @@ import { vi } from 'vitest';
 import { RequestMethod, NotFoundException } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
-import { UserRole } from '../../common/enums/user-role.enum.js';
 import { Reservation } from '../reservations/entities/reservation.entity.js';
 import { VetReview } from '../vets/entities/vet-review.entity.js';
 import {
@@ -139,6 +138,7 @@ function setup(
     vets as never,
     users as never,
     dataSource as never,
+    {} as never,
   );
   return { service, members, vets, users, reservations, activity };
 }
@@ -182,40 +182,6 @@ describe('ClinicTeamService', () => {
       expect.objectContaining({ where: { clinicId: 'clinic-1' } }),
     );
   });
-
-  it('finds a vet by phone number and says whether they are taken', async () => {
-    const { service, users } = setup({
-      user: {
-        id: 'vet-1',
-        role: UserRole.VET,
-        fullName: 'دکتر سارا',
-        profilePictureUrl: null,
-        phoneNumber: '09120000020',
-      },
-      alreadyMember: true,
-    });
-
-    await expect(service.lookupVet('+989120000020')).resolves.toEqual({
-      id: 'vet-1',
-      fullName: 'دکتر سارا',
-      profilePictureUrl: null,
-      primarySpecialty: 'جراحی',
-      alreadyMember: true,
-    });
-    expect(users.findOne).toHaveBeenCalledWith({
-      where: { phoneNumber: '09120000020' },
-    });
-  });
-
-  it.each([null, { id: 'u', role: UserRole.USER }])(
-    'answers 404 when there is no such vet (%o)',
-    async (user) => {
-      const { service } = setup({ user });
-      await expect(service.lookupVet('09120000000')).rejects.toBeInstanceOf(
-        NotFoundException,
-      );
-    },
-  );
 
   it('counts stars, last 30 days activity and describes recent patients', async () => {
     const { service, activity } = setup({ reservations: [visit, visit] });
@@ -315,15 +281,15 @@ describe('Clinic team request rules', () => {
     }
   });
 
-  it('guards lookup with the members permission, ahead of :memberId', () => {
+  it('guards consent, lookup and add with the members permission', () => {
     const proto = ClinicTeamController.prototype;
-    const lookup = Object.getOwnPropertyDescriptor(proto, 'lookup')!
-      .value as object;
-    expect(Reflect.getMetadata(CLINIC_PANEL_PERMISSION_KEY, lookup)).toEqual([
-      ClinicPermission.MEMBERS_MANAGE,
-    ]);
-    expect(Reflect.getMetadata('method', lookup)).toBe(RequestMethod.GET);
-    const routes = Object.getOwnPropertyNames(proto);
-    expect(routes.indexOf('lookup')).toBeLessThan(routes.indexOf('get'));
+    for (const name of ['consentCode', 'lookup', 'addExisting']) {
+      const handler = Object.getOwnPropertyDescriptor(proto, name)!
+        .value as object;
+      expect(Reflect.getMetadata(CLINIC_PANEL_PERMISSION_KEY, handler)).toEqual(
+        [ClinicPermission.MEMBERS_MANAGE],
+      );
+      expect(Reflect.getMetadata('method', handler)).toBe(RequestMethod.POST);
+    }
   });
 });
