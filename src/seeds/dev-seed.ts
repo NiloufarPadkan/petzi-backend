@@ -24,6 +24,7 @@ import { join } from 'node:path';
 import type { QueryRunner } from 'typeorm';
 import { AppDataSource } from '../config/data-source.js';
 import { assertDemoDataAllowed } from './seed-guard.js';
+import { DEMO_RECORDS, writeDemoRecordFiles } from './demo-patient-records.js';
 import { DEFAULT_ROLES } from '../modules/clinic-panel/clinic-panel.constants.js';
 import { buildReport } from '../modules/reports/report-builders.js';
 import {
@@ -1840,17 +1841,6 @@ async function seedPanels(runner: QueryRunner, input: PanelSeedInput) {
       vaccinationStatus: 'none',
     }),
   ]);
-  await insertIgnore(
-    runner,
-    'pet_weights',
-    [0, 1, 2, 3, 4].map((i) => ({
-      id: id(27, i + 1),
-      petId: p[2],
-      weightKg: 3.6 + i * 0.15,
-      measuredAt: days(-120 + i * 30).slice(0, 10),
-      createdAt: now,
-    })),
-  );
   await insertIgnore(runner, 'pet_medications', [
     {
       id: id(28, 1),
@@ -2234,6 +2224,24 @@ async function seedPanels(runner: QueryRunner, input: PanelSeedInput) {
       updatedAt: now,
     },
   ]);
+
+  writeDemoRecordFiles(UPLOADS);
+  await insertIgnore(
+    runner,
+    'patient_records',
+    DEMO_RECORDS.map(({ n, patient, daysAgo, ...record }) => ({
+      ...record,
+      id: id(24, n),
+      clinicId: clinic,
+      petId: clinicPets[patient],
+      vetId: vet2,
+      recordedAt: days(-daysAgo),
+      images: JSON.stringify(record.images),
+      prescriptions: JSON.stringify(record.prescriptions),
+      createdAt: now,
+      updatedAt: now,
+    })),
+  );
 
   await insertIgnore(runner, 'users', [
     user(id(1, 30), '09120000030', 'مریم منشی‌زاده', 'clinic_staff'),

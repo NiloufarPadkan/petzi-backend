@@ -27,6 +27,7 @@ import {
   PetWeight,
 } from '../pet-health/entities/pet-health.entities.js';
 import { Pet } from '../pets/entities/pet.entity.js';
+import { PetsService } from '../pets/pets.service.js';
 import { Reservation } from '../reservations/entities/reservation.entity.js';
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
@@ -67,6 +68,7 @@ export class ClinicPatientsService {
     @InjectRepository(User)
     private readonly usersRepository: Repository<User>,
     private readonly dataSource: DataSource,
+    private readonly petsService: PetsService,
   ) {}
 
   async list(ctx: ClinicContext, query: QueryPatientsDto) {
@@ -295,6 +297,18 @@ export class ClinicPatientsService {
           }),
         );
       }
+    }
+    return this.findOne(ctx, petId);
+  }
+
+  /** Replaces the pet's photo (and removes the old file), like the Admin upload. */
+  async setPhoto(ctx: ClinicContext, petId: string, photoUrl: string) {
+    try {
+      const { pet } = await this.getPatientOrThrow(ctx.clinicId, petId);
+      await this.petsService.setPhoto(pet.ownerId, petId, photoUrl);
+    } catch (error) {
+      await removeUploadUrls([photoUrl]);
+      throw error;
     }
     return this.findOne(ctx, petId);
   }

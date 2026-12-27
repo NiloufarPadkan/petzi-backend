@@ -96,6 +96,7 @@ const patientServices = () => ({
         none,
         none,
         dataSource,
+        none,
       ).list(ctx, { ...page, sort: 'name', ...query }),
     column: 'clinicId',
     owner: 'clinic-1',
@@ -128,11 +129,10 @@ describe('reservation list filters', () => {
     [
       'clinic',
       () =>
-        new ClinicReservationsService(
-          reservationsService(),
-          none,
-          none,
-        ).list(ctx, query),
+        new ClinicReservationsService(reservationsService(), none, none).list(
+          ctx,
+          query,
+        ),
       '"r"."clinicId" = ',
       'clinic-1',
     ],
@@ -281,7 +281,9 @@ describe('financial report', () => {
       expect(sql).toContain('"r"."clinicId" = ');
       expect(params).toContain('clinic-1');
     }
-    expect(queries.some((q) => q.sql.includes('"primarySpecialty"'))).toBe(true);
+    expect(queries.some((q) => q.sql.includes('"primarySpecialty"'))).toBe(
+      true,
+    );
   });
 
   it('has null change percentages when the period before is empty', async () => {

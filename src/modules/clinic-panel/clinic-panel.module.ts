@@ -5,6 +5,7 @@ import { ClinicsModule } from '../clinics/clinics.module.js';
 import { ClinicServiceItem } from '../clinics/entities/clinic-service-item.entity.js';
 import { Clinic } from '../clinics/entities/clinic.entity.js';
 import { Pet } from '../pets/entities/pet.entity.js';
+import { PetsModule } from '../pets/pets.module.js';
 import { Reservation } from '../reservations/entities/reservation.entity.js';
 import { ReservationsModule } from '../reservations/reservations.module.js';
 import { User } from '../users/entities/user.entity.js';
@@ -63,6 +64,7 @@ import {
     ]),
     AuthModule,
     ClinicsModule,
+    PetsModule,
     ReservationsModule,
     UsersModule,
   ],
