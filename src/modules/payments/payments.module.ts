@@ -11,6 +11,7 @@ import { PaymentGatewayService } from './gateways/payment-gateway.service.js';
 import { MockProvider } from './gateways/mock.provider.js';
 import { SandboxProvider } from './gateways/sandbox.provider.js';
 import { ZarinpalProvider } from './gateways/zarinpal.provider.js';
+import { PaymentGatewaysController } from './payment-gateways.controller.js';
 import { PaymentsService } from './payments.service.js';
 import { SandboxPaymentController } from './sandbox-payment.controller.js';
 
@@ -19,7 +20,11 @@ import { SandboxPaymentController } from './sandbox-payment.controller.js';
     TypeOrmModule.forFeature([Payment, User, Reservation, PremiumPlan, Clinic]),
     SettingsModule,
   ],
-  controllers: [AdminPaymentsController, SandboxPaymentController],
+  controllers: [
+    AdminPaymentsController,
+    PaymentGatewaysController,
+    SandboxPaymentController,
+  ],
   providers: [
     PaymentsService,
     PaymentGatewayService,
