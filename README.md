@@ -172,6 +172,10 @@ Gateways implement `PaymentGatewayProvider`
 uses. To add a real gateway, implement the interface, register it in
 `PaymentsModule` and the service's provider map, and enable it in settings.
 
+`GET /api/v1/payments/gateways` lists what the payer can choose from (code and
+name only): enabled in settings and implemented here. Both checkouts take the
+chosen code as `gateway`; without it the first one is used.
+
 With no real gateway enabled, development uses the sandbox: a payment page at
 `GET /api/v1/payments/sandbox/:authority` with "pay" and "cancel" buttons
 (sessions are in memory; 404 in production).

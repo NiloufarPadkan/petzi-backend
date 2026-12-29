@@ -23,9 +23,16 @@ const DEV_ONLY_GATEWAYS = new Set(['sandbox', 'mock']);
 
 interface ConfiguredGateway {
   code: string;
+  name?: string;
   enabled: boolean;
   merchantId?: string;
   apiKey?: string;
+}
+
+/** What a payer may see. Never add merchant ids, keys or other settings. */
+export interface ActiveGateway {
+  code: string;
+  name: string;
 }
 
 /**
@@ -46,9 +53,20 @@ export class PaymentGatewayService {
     mock: MockProvider,
     sandbox: SandboxProvider,
   ) {
-    this.providers = new Map(
-      [zarinpal, mock, sandbox].map((p) => [p.code, p]),
-    );
+    this.providers = new Map([zarinpal, mock, sandbox].map((p) => [p.code, p]));
+  }
+
+  /**
+   * The gateways a payer can choose from, in the admin's order: enabled and
+   * implemented here. Development without one offers the sandbox page.
+   */
+  async listActive(): Promise<ActiveGateway[]> {
+    const { enabled, production } = await this.configured();
+    const active = enabled
+      .filter((g) => this.providers.has(g.code))
+      .map((g) => ({ code: g.code, name: g.name?.trim() || g.code }));
+    if (active.length || production) return active;
+    return [{ code: 'sandbox', name: 'درگاه آزمایشی' }];
   }
 
   async initiate(
@@ -64,11 +82,12 @@ export class PaymentGatewayService {
     gatewayCode: string,
     input: GatewayVerifyInput,
   ): Promise<GatewayVerifyResult> {
-    const { provider, settings } = await this.resolve(gatewayCode);
+    // The payer may have paid just before an admin switched the gateway off.
+    const { provider, settings } = await this.resolve(gatewayCode, true);
     return provider.verify(settings, input);
   }
 
-  private async resolve(requestedCode?: string) {
+  private async configured() {
     const values = await this.settingsService.getRawGroup(
       SettingsGroup.PAYMENT_GATEWAYS,
     );
@@ -77,19 +96,28 @@ export class PaymentGatewayService {
     const production =
       this.configService.get<string>('nodeEnv') === 'production';
 
-    const enabled = gateways.filter(
-      (g) => g.enabled && !(production && DEV_ONLY_GATEWAYS.has(g.code)),
+    const allowed = gateways.filter(
+      (g) => !(production && DEV_ONLY_GATEWAYS.has(g.code)),
     );
-    const devRequest =
-      !!requestedCode && DEV_ONLY_GATEWAYS.has(requestedCode);
+    const enabled = allowed.filter((g) => g.enabled);
+    return { allowed, enabled, sandbox, production };
+  }
+
+  private async resolve(requestedCode?: string, includeDisabled = false) {
+    const { allowed, enabled, sandbox, production } = await this.configured();
+    const candidates = includeDisabled ? allowed : enabled;
+    const devRequest = !!requestedCode && DEV_ONLY_GATEWAYS.has(requestedCode);
     const chosen = requestedCode
-      ? enabled.find((g) => g.code === requestedCode)
-      : enabled[0];
+      ? candidates.find((g) => g.code === requestedCode)
+      : (enabled.find((g) => this.providers.has(g.code)) ?? enabled[0]);
 
     if (devRequest && !production && !chosen) {
       return {
         provider: this.providers.get(requestedCode)!,
-        settings: { code: requestedCode, sandbox: true } satisfies GatewaySettings,
+        settings: {
+          code: requestedCode,
+          sandbox: true,
+        } satisfies GatewaySettings,
       };
     }
     if (requestedCode && !chosen) {
