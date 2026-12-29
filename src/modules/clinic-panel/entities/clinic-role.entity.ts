@@ -30,6 +30,9 @@ export class ClinicRole {
   @Column({ type: 'varchar', length: 7, nullable: true })
   color: string | null;
 
+  @Column({ type: 'varchar', length: 300, nullable: true })
+  description: string | null;
+
   /** ClinicPermission values. */
   @Column({ type: 'jsonb', default: () => "'[]'" })
   permissions: string[];

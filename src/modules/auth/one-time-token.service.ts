@@ -17,6 +17,7 @@ export class OneTimeTokenService {
     expiresInSeconds: number;
     phoneNumber?: string;
     userId?: string;
+    clinicId?: string;
   }): Promise<{ jti: string; expiresAt: Date }> {
     const jti = randomUUID().replace(/-/g, '');
     const expiresAt = new Date(Date.now() + params.expiresInSeconds * 1000);
@@ -26,6 +27,7 @@ export class OneTimeTokenService {
       purpose: params.purpose,
       phoneNumber: params.phoneNumber ?? null,
       userId: params.userId ?? null,
+      clinicId: params.clinicId ?? null,
       expiresAt,
       isUsed: false,
     });

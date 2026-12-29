@@ -12,6 +12,32 @@ const IMAGE_MIME_EXTENSIONS: Record<string, string> = {
   'image/webp': '.webp',
 };
 
+/** Images plus PDF, for medical record attachments. */
+const ATTACHMENT_MIME_EXTENSIONS: Record<string, string> = {
+  ...IMAGE_MIME_EXTENSIONS,
+  'application/pdf': '.pdf',
+};
+
+/** Multer options for one image or PDF kept in memory until it is verified. */
+export function attachmentUploadOptions(maxBytes: number): MulterOptions {
+  return {
+    storage: memoryStorage(),
+    limits: { fileSize: maxBytes },
+    fileFilter: (_req, file, cb) => {
+      if (!ATTACHMENT_MIME_EXTENSIONS[file.mimetype]) {
+        cb(
+          new BadRequestException(
+            'فقط تصاویر JPG، PNG، WEBP و فایل PDF مجاز هستند',
+          ),
+          false,
+        );
+        return;
+      }
+      cb(null, true);
+    },
+  };
+}
+
 /** Multer options for one image kept in memory until it is verified. */
 export function imageUploadOptions(maxBytes: number): MulterOptions {
   return {
@@ -38,14 +64,33 @@ export async function saveImage(
   file: Express.Multer.File | undefined,
   directory: string,
 ): Promise<string> {
+  return save(file, directory, IMAGE_MIME_EXTENSIONS);
+}
+
+/** Like `saveImage`, and a PDF is accepted too. */
+export function saveAttachment(
+  file: Express.Multer.File | undefined,
+  directory: string,
+): Promise<string> {
+  return save(file, directory, ATTACHMENT_MIME_EXTENSIONS);
+}
+
+async function save(
+  file: Express.Multer.File | undefined,
+  directory: string,
+  extensions: Record<string, string>,
+): Promise<string> {
   if (!file) {
     throw new BadRequestException('فایل تصویر ارسال نشد');
   }
-  if (!hasExpectedFileSignature(file.buffer, file.mimetype)) {
+  if (
+    !extensions[file.mimetype] ||
+    !hasExpectedFileSignature(file.buffer, file.mimetype)
+  ) {
     throw new BadRequestException('محتوای فایل تصویر معتبر نیست');
   }
 
-  const filename = `${randomUUID()}${IMAGE_MIME_EXTENSIONS[file.mimetype]}`;
+  const filename = `${randomUUID()}${extensions[file.mimetype]}`;
   const target = join(process.cwd(), 'uploads', directory);
   await mkdir(target, { recursive: true });
   await writeFile(join(target, filename), file.buffer);

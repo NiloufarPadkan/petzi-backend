@@ -63,6 +63,7 @@ export class PatientRecord {
   @Column({ type: 'text', nullable: true })
   aiSummary: string | null;
 
+  /** Attachment URLs: images, and PDF reports ending in `.pdf`. */
   @Column({ type: 'jsonb', default: () => "'[]'" })
   images: string[];
 

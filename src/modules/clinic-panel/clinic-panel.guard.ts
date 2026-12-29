@@ -61,7 +61,12 @@ export class ClinicPanelGuard {
     if (isManager) {
       clinicId = userId;
       permissions = new Set(ALL_CLINIC_PERMISSIONS);
-    } else if (role === UserRole.VET || role === UserRole.CLINIC_STAFF) {
+    } else if (
+      role === UserRole.VET ||
+      role === UserRole.CLINIC_STAFF ||
+      // A Pet owner who also works here keeps their own role.
+      role === UserRole.USER
+    ) {
       const member = await this.membersRepository.findOne({
         where: { userId, isActive: true },
         relations: { role: true },

@@ -11,6 +11,8 @@ import {
   Post,
 } from '@nestjs/common';
 import { ApiNoContentResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
+import { ClinicMemberConsentService } from './clinic-member-consent.service.js';
 import { ClinicPermission } from './clinic-panel.constants.js';
 import {
   ClinicPanel,
@@ -21,8 +23,10 @@ import type { ClinicContext } from './clinic-panel.guard.js';
 import { ClinicTeamService } from './clinic-team.service.js';
 import {
   AddExistingMemberDto,
+  ConsentCodeDto,
   CreateRoleDto,
   InviteMemberDto,
+  LookupMemberDto,
   RoleMemberDto,
   UpdateMemberDto,
   UpdateRoleDto,
@@ -32,7 +36,10 @@ import {
 @ClinicPanel()
 @Controller('clinic/team')
 export class ClinicTeamController {
-  constructor(private readonly teamService: ClinicTeamService) {}
+  constructor(
+    private readonly teamService: ClinicTeamService,
+    private readonly consentService: ClinicMemberConsentService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'Clinic members, manager first' })
@@ -60,14 +67,37 @@ export class ClinicTeamController {
     return this.teamService.invite(ctx, dto);
   }
 
+  @Post('consent-code')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @RequirePermission(ClinicPermission.MEMBERS_MANAGE)
+  @ApiOperation({
+    summary: 'SMS a registered person the code that says they agree to join',
+  })
+  consentCode(
+    @CurrentClinic() ctx: ClinicContext,
+    @Body() dto: ConsentCodeDto,
+  ) {
+    return this.consentService.sendCode(ctx, dto);
+  }
+
+  @Post('lookup')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @RequirePermission(ClinicPermission.MEMBERS_MANAGE)
+  @ApiOperation({ summary: 'With the code, who the person is and a token' })
+  lookup(@CurrentClinic() ctx: ClinicContext, @Body() dto: LookupMemberDto) {
+    return this.consentService.lookup(ctx, dto);
+  }
+
   @Post('add-existing')
   @RequirePermission(ClinicPermission.MEMBERS_MANAGE)
-  @ApiOperation({ summary: 'Add an already registered vet by phone number' })
+  @ApiOperation({ summary: 'Add the registered person who agreed' })
   addExisting(
     @CurrentClinic() ctx: ClinicContext,
     @Body() dto: AddExistingMemberDto,
   ) {
-    return this.teamService.addExisting(ctx, dto);
+    return this.consentService.addExisting(ctx, dto);
   }
 
   @Patch(':memberId')

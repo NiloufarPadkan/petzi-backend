@@ -84,6 +84,8 @@ export const DEFAULT_PANEL_NOTIFICATIONS: Record<string, boolean> = {
 export interface MemberShift {
   start: string;
   end: string;
+  /** Capacity of the shift; stored only, booking does not read it. */
+  maxAppointments?: number;
 }
 
 export interface MemberWorkingDay {
@@ -99,6 +101,7 @@ export const DEFAULT_ROLES: {
   key: string;
   name: string;
   color: string;
+  description: string;
   permissions: ClinicPermission[];
   memberTypes: ClinicMemberType[];
 }[] = [
@@ -106,6 +109,7 @@ export const DEFAULT_ROLES: {
     key: 'vet',
     name: 'دامپزشک',
     color: '#7C3AED',
+    description: 'ویزیت بیماران، مدیریت نوبت‌ها و ثبت پرونده پزشکی',
     permissions: [
       ClinicPermission.RESERVATIONS_VIEW,
       ClinicPermission.RESERVATIONS_MANAGE,
@@ -118,6 +122,7 @@ export const DEFAULT_ROLES: {
     key: 'secretary',
     name: 'منشی',
     color: '#0EA5E9',
+    description: 'پذیرش مراجعان و ثبت، ویرایش و لغو نوبت‌ها',
     permissions: [
       ClinicPermission.RESERVATIONS_VIEW,
       ClinicPermission.RESERVATIONS_MANAGE,
@@ -130,6 +135,7 @@ export const DEFAULT_ROLES: {
     key: 'technician',
     name: 'تکنسین',
     color: '#10B981',
+    description: 'همراهی درمان و به‌روزرسانی اطلاعات بیماران',
     permissions: [
       ClinicPermission.RESERVATIONS_VIEW,
       ClinicPermission.PATIENTS_VIEW,

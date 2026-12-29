@@ -28,6 +28,7 @@ import {
   updatePatientPet,
 } from '../pet-health/pet-weight.util.js';
 import { Pet } from '../pets/entities/pet.entity.js';
+import { PetsService } from '../pets/pets.service.js';
 import { Reservation } from '../reservations/entities/reservation.entity.js';
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
@@ -63,6 +64,7 @@ export class VetPatientsService {
     @InjectRepository(VetPatientRecord)
     private readonly recordsRepository: Repository<VetPatientRecord>,
     private readonly dataSource: DataSource,
+    private readonly petsService: PetsService,
   ) {}
 
   async list(ctx: VetContext, query: VetQueryPatientsDto) {
@@ -74,11 +76,34 @@ export class VetPatientsService {
       );
     }
     if (query.type) qb.andWhere('pet.type = :type', { type: query.type });
+    if (query.serviceName) {
+      qb.andWhere(
+        `EXISTS (SELECT 1 FROM reservations s WHERE s."petId" = pet.id AND s."vetId" = :vetId AND s."serviceName" = :serviceName AND s.status != :cancelled)`,
+        {
+          serviceName: query.serviceName,
+          cancelled: ReservationStatus.CANCELLED,
+        },
+      );
+    }
+    if (query.sort === 'newest') {
+      // Pets that are patients only through reservations have no list row,
+      // so their last visit stands in for the date they were added.
+      qb.orderBy(
+        `COALESCE(vp."createdAt", (SELECT MAX(v."scheduledAt") FROM reservations v WHERE v."petId" = pet.id AND v."vetId" = :vetId AND v.status IN (:...visitStatuses)))`,
+        'DESC',
+        'NULLS LAST',
+      )
+        .addOrderBy('pet.id', 'ASC')
+        .setParameter('visitStatuses', VISIT_STATUSES);
+    } else {
+      qb.orderBy('pet.name', 'ASC').addOrderBy('pet.id', 'ASC');
+    }
 
+    // Both joins are one-to-one, so rows are pets; `take` cannot order by an
+    // expression.
     const [pets, total] = await qb
-      .orderBy('pet.name', 'ASC')
-      .skip((query.page - 1) * query.limit)
-      .take(query.limit)
+      .offset((query.page - 1) * query.limit)
+      .limit(query.limit)
       .getManyAndCount();
     const visits = await this.visitStats(
       ctx.vetId,
@@ -248,6 +273,18 @@ export class VetPatientsService {
           }),
         );
       }
+    }
+    return this.findOne(ctx, petId);
+  }
+
+  /** Replaces the pet's photo (and removes the old file), like the Admin upload. */
+  async setPhoto(ctx: VetContext, petId: string, photoUrl: string) {
+    try {
+      const { pet } = await this.getPatientOrThrow(ctx.vetId, petId);
+      await this.petsService.setPhoto(pet.ownerId, petId, photoUrl);
+    } catch (error) {
+      await removeUploadUrls([photoUrl]);
+      throw error;
     }
     return this.findOne(ctx, petId);
   }
