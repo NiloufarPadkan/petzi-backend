@@ -11,6 +11,7 @@ import {
 } from '../vets/dto/vet-review.dto.js';
 import { OrganizationReview } from './entities/organization-review.entity.js';
 import { Organization } from './entities/organization.entity.js';
+import { countApprovedRatings } from '../vets/count-approved-ratings.js';
 
 /** Average (one decimal) and count of the approved reviews. */
 export interface OrganizationRating {
@@ -57,13 +58,21 @@ export class OrganizationReviewsService {
     organizationId: string,
   ): Promise<VetReviewSummaryDto> {
     await this.assertOrganization(kind, organizationId);
-    const { average, count, satisfied, pending } =
-      await this.totals(organizationId);
+    const [totals, ratingCounts] = await Promise.all([
+      this.totals(organizationId),
+      countApprovedRatings(
+        this.reviewsRepository,
+        'organizationId',
+        organizationId,
+      ),
+    ]);
+    const { average, count, satisfied, pending } = totals;
     return {
       averageRating: average,
       totalReviews: count,
       satisfactionPercent: count ? Math.round((satisfied / count) * 100) : 0,
       pendingReviews: pending,
+      ratingCounts,
     };
   }
 

@@ -73,6 +73,25 @@ describe.each([
     expect(filtered.total).toBeLessThanOrEqual(all.total);
   });
 
+  it('pages every payment of the range', async () => {
+    const path = 'reports/transactions';
+    const first = await get(path, { limit: 1 });
+    const ids: string[] = [];
+    for (let page = 1; page <= first.total; page++) {
+      const next = await get(path, { limit: 1, page });
+      expect(next.total).toBe(first.total);
+      expect(next.items).toHaveLength(1);
+      ids.push(next.items[0].id);
+    }
+    expect(first.total).toBeGreaterThan(1);
+    expect(new Set(ids).size).toBe(first.total);
+    const past = await get(path, { limit: 1, page: first.total + 1 });
+    expect(past.items).toEqual([]);
+
+    const empty = await get(path, { from: '2020-01-01', to: '2020-12-31' });
+    expect(empty).toMatchObject({ items: [], total: 0 });
+  });
+
   it('reports refunds and failures and exports reservations', async () => {
     const report = await get('reports/financial');
     expect(report.refundedTotal).toEqual(expect.any(Number));
@@ -84,5 +103,15 @@ describe.each([
       .set(...auth)
       .expect(200);
     expect(file.headers['content-type']).toContain('spreadsheetml');
+  });
+});
+
+describe('Clinic payments without finance permission (e2e, running API)', () => {
+  it('refuses a secretary', async () => {
+    const secretary = await signIn('09120000030');
+    await api()
+      .get('/clinic/reports/transactions')
+      .set(...secretary)
+      .expect(403);
   });
 });

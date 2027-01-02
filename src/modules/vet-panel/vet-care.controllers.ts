@@ -219,6 +219,16 @@ export class VetPatientsController {
     return this.patientsService.findOne(ctx, petId);
   }
 
+  @Get(':petId/reservations')
+  @ApiOperation({ summary: 'Past visits, newest first' })
+  reservations(
+    @CurrentVet() ctx: VetContext,
+    @Param('petId', ParseUUIDPipe) petId: string,
+    @Query() query: PaginationQueryDto,
+  ) {
+    return this.patientsService.listReservations(ctx, petId, query);
+  }
+
   @Patch(':petId')
   update(
     @CurrentVet() ctx: VetContext,

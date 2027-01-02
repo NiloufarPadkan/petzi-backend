@@ -10,12 +10,17 @@ import {
   tehranDayRange,
   tehranToday,
 } from '../../common/utils/tehran-time.js';
+import { paginated } from '../../common/dto/pagination-query.dto.js';
 import { Payment } from '../payments/entities/payment.entity.js';
 import { Reservation } from '../reservations/entities/reservation.entity.js';
 import { VetProfile } from '../vets/entities/vet-profile.entity.js';
 import { ClinicPermission } from './clinic-panel.constants.js';
 import type { ClinicContext } from './clinic-panel.guard.js';
-import { DashboardQueryDto, ReportRangeDto } from './dto/reports.dto.js';
+import {
+  DashboardQueryDto,
+  ReportRangeDto,
+  ReportTransactionsQueryDto,
+} from './dto/reports.dto.js';
 
 const MAX_REPORT_DAYS = 366;
 const PAID_STATUSES = [PaymentStatus.SUCCESS, PaymentStatus.REFUNDED];
@@ -248,6 +253,28 @@ export class ClinicAnalyticsService {
       failedTransactions: failed,
       refundedTransactions: refunded,
     };
+  }
+
+  /** Every payment created in the range, in any status, newest first. */
+  async transactionsReport(
+    ctx: ClinicContext,
+    query: ReportTransactionsQueryDto,
+  ) {
+    const range = this.resolveRange(query);
+    const [payments, total] = await this.paymentsQuery(ctx.clinicId)
+      .leftJoinAndSelect('p.user', 'user')
+      .leftJoinAndSelect('r.pet', 'pet')
+      .where('p.createdAt >= :start AND p.createdAt < :end', range)
+      .orderBy('p.createdAt', 'DESC')
+      .addOrderBy('p.id', 'ASC')
+      .offset((query.page - 1) * query.limit)
+      .limit(query.limit)
+      .getManyAndCount();
+    return paginated(
+      payments.map((p) => this.transactionItem(p)),
+      total,
+      query,
+    );
   }
 
   async financialExport(ctx: ClinicContext, query: ReportRangeDto) {
