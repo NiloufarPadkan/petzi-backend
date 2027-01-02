@@ -75,9 +75,22 @@ export class VetReviewListResponseDto {
   @ApiProperty() limit: number;
 }
 
+export class VetReviewRatingCountsDto {
+  @ApiProperty({ example: 2 }) '1': number;
+  @ApiProperty({ example: 3 }) '2': number;
+  @ApiProperty({ example: 10 }) '3': number;
+  @ApiProperty({ example: 40 }) '4': number;
+  @ApiProperty({ example: 230 }) '5': number;
+}
+
 export class VetReviewSummaryDto {
   @ApiProperty({ example: 4.8 }) averageRating: number;
   @ApiProperty({ example: 285 }) totalReviews: number;
   @ApiProperty({ example: 96 }) satisfactionPercent: number;
   @ApiProperty({ example: 3 }) pendingReviews: number;
+  @ApiProperty({
+    type: VetReviewRatingCountsDto,
+    description: 'Approved reviews per star rating; their sum is totalReviews',
+  })
+  ratingCounts: VetReviewRatingCountsDto;
 }

@@ -57,13 +57,32 @@ export class OrganizationReviewsService {
     organizationId: string,
   ): Promise<VetReviewSummaryDto> {
     await this.assertOrganization(kind, organizationId);
-    const { average, count, satisfied, pending } =
-      await this.totals(organizationId);
+    const [totals, rows] = await Promise.all([
+      this.totals(organizationId),
+      this.reviewsRepository
+        .createQueryBuilder('r')
+        .select('r.rating', 'rating')
+        .addSelect('COUNT(*)', 'count')
+        .where('r.organizationId = :organizationId AND r.status = :status', {
+          organizationId,
+          status: ApprovalStatus.APPROVED,
+        })
+        .groupBy('r.rating')
+        .getRawMany<{ rating: number; count: string }>(),
+    ]);
+    const { average, count, satisfied, pending } = totals;
+    const ratingCounts = { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0 };
+    for (const row of rows) {
+      ratingCounts[String(row.rating) as keyof typeof ratingCounts] = Number(
+        row.count,
+      );
+    }
     return {
       averageRating: average,
       totalReviews: count,
       satisfactionPercent: count ? Math.round((satisfied / count) * 100) : 0,
       pendingReviews: pending,
+      ratingCounts,
     };
   }
 

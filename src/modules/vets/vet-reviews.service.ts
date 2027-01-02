@@ -40,12 +40,31 @@ export class VetReviewsService {
   }
 
   async getSummary(vetId: string): Promise<VetReviewSummaryDto> {
-    const detail = await this.vetsService.findOne(vetId);
+    const [detail, rows] = await Promise.all([
+      this.vetsService.findOne(vetId),
+      this.reviewsRepository
+        .createQueryBuilder('r')
+        .select('r.rating', 'rating')
+        .addSelect('COUNT(*)', 'count')
+        .where('r.vetId = :vetId AND r.status = :status', {
+          vetId,
+          status: ApprovalStatus.APPROVED,
+        })
+        .groupBy('r.rating')
+        .getRawMany<{ rating: number; count: string }>(),
+    ]);
+    const ratingCounts = { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0 };
+    for (const row of rows) {
+      ratingCounts[String(row.rating) as keyof typeof ratingCounts] = Number(
+        row.count,
+      );
+    }
     return {
       averageRating: detail.rating.average,
       totalReviews: detail.stats.approvedReviews,
       satisfactionPercent: detail.stats.satisfactionPercent,
       pendingReviews: detail.stats.pendingReviews,
+      ratingCounts,
     };
   }
 
