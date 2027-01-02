@@ -180,12 +180,12 @@ export class AddPatientDto {
 }
 
 export class UpdatePatientDto {
-  @ApiPropertyOptional({ description: 'cm' })
+  @ApiPropertyOptional({ description: 'cm', nullable: true })
   @IsOptional()
   @IsNumber()
   @Min(0)
   @Max(300)
-  height?: number;
+  height?: number | null;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -234,12 +234,12 @@ export class UpdatePatientDto {
   @MaxLength(1000)
   medications?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ nullable: true })
   @IsOptional()
   @IsNumber()
   @Min(0)
   @Max(500)
-  weight?: number;
+  weight?: number | null;
 }
 
 export class PrescriptionDto {

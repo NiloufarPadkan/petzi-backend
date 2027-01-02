@@ -9,8 +9,9 @@ export const CLINIC_WEIGHT_NOTE = 'ثبت توسط کلینیک';
 
 /**
  * Saves changes a Vet or Clinic makes to a patient. A new weight also joins the
- * pet's weight history, dated today. The note tells whose entry it is, so a
- * same-day correction replaces its own entry and never the Pet Owner's.
+ * pet's weight history, dated today; clearing it (null) leaves the history
+ * alone. The note tells whose entry it is, so a same-day correction replaces
+ * its own entry and never the Pet Owner's.
  */
 export async function updatePatientPet(
   dataSource: DataSource,

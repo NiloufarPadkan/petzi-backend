@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
 import { tehranToday } from '../../common/utils/tehran-time.js';
-import type { Pet } from '../pets/entities/pet.entity.js';
+import { Pet } from '../pets/entities/pet.entity.js';
 import { PetWeight } from './entities/pet-health.entities.js';
 import { CLINIC_WEIGHT_NOTE, updatePatientPet } from './pet-weight.util.js';
 
@@ -37,6 +37,13 @@ describe('updatePatientPet', () => {
       expect(update).toHaveBeenCalled();
       expect(insert).not.toHaveBeenCalled();
     }
+  });
+
+  it('saves a cleared weight without touching its history', async () => {
+    const { update, delete: remove, insert } = await save({ weight: null });
+    expect(update).toHaveBeenCalledWith(Pet, 'p', { weight: null });
+    expect(remove).not.toHaveBeenCalled();
+    expect(insert).not.toHaveBeenCalled();
   });
 
   it('does nothing without changes', async () => {
