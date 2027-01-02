@@ -11,6 +11,7 @@ import {
 } from '../vets/dto/vet-review.dto.js';
 import { OrganizationReview } from './entities/organization-review.entity.js';
 import { Organization } from './entities/organization.entity.js';
+import { countApprovedRatings } from '../vets/count-approved-ratings.js';
 
 /** Average (one decimal) and count of the approved reviews. */
 export interface OrganizationRating {
@@ -57,26 +58,15 @@ export class OrganizationReviewsService {
     organizationId: string,
   ): Promise<VetReviewSummaryDto> {
     await this.assertOrganization(kind, organizationId);
-    const [totals, rows] = await Promise.all([
+    const [totals, ratingCounts] = await Promise.all([
       this.totals(organizationId),
-      this.reviewsRepository
-        .createQueryBuilder('r')
-        .select('r.rating', 'rating')
-        .addSelect('COUNT(*)', 'count')
-        .where('r.organizationId = :organizationId AND r.status = :status', {
-          organizationId,
-          status: ApprovalStatus.APPROVED,
-        })
-        .groupBy('r.rating')
-        .getRawMany<{ rating: number; count: string }>(),
+      countApprovedRatings(
+        this.reviewsRepository,
+        'organizationId',
+        organizationId,
+      ),
     ]);
     const { average, count, satisfied, pending } = totals;
-    const ratingCounts = { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0 };
-    for (const row of rows) {
-      ratingCounts[String(row.rating) as keyof typeof ratingCounts] = Number(
-        row.count,
-      );
-    }
     return {
       averageRating: average,
       totalReviews: count,

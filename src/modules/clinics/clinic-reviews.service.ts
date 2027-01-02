@@ -10,6 +10,7 @@ import {
 } from '../vets/dto/vet-review.dto.js';
 import { ClinicReview } from './entities/clinic-review.entity.js';
 import { ClinicsService } from './clinics.service.js';
+import { countApprovedRatings } from '../vets/count-approved-ratings.js';
 
 @Injectable()
 export class ClinicReviewsService {
@@ -40,25 +41,10 @@ export class ClinicReviewsService {
   }
 
   async getSummary(clinicId: string): Promise<VetReviewSummaryDto> {
-    const [detail, rows] = await Promise.all([
+    const [detail, ratingCounts] = await Promise.all([
       this.clinicsService.findOne(clinicId),
-      this.reviewsRepository
-        .createQueryBuilder('r')
-        .select('r.rating', 'rating')
-        .addSelect('COUNT(*)', 'count')
-        .where('r.clinicId = :clinicId AND r.status = :status', {
-          clinicId,
-          status: ApprovalStatus.APPROVED,
-        })
-        .groupBy('r.rating')
-        .getRawMany<{ rating: number; count: string }>(),
+      countApprovedRatings(this.reviewsRepository, 'clinicId', clinicId),
     ]);
-    const ratingCounts = { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0 };
-    for (const row of rows) {
-      ratingCounts[String(row.rating) as keyof typeof ratingCounts] = Number(
-        row.count,
-      );
-    }
     return {
       averageRating: detail.rating.average,
       totalReviews: detail.stats.approvedReviews,
