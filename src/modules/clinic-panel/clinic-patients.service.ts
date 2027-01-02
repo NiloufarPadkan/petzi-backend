@@ -54,6 +54,11 @@ const VISIT_STATUSES = [
   ReservationStatus.COMPLETED,
 ];
 
+const UPCOMING_STATUSES = [
+  ReservationStatus.PENDING,
+  ReservationStatus.CONFIRMED,
+];
+
 @Injectable()
 export class ClinicPatientsService {
   constructor(
@@ -203,16 +208,38 @@ export class ClinicPatientsService {
         startDate: m.startDate,
         endDate: m.endDate,
       })),
-      reservations: reservations.map((r) => ({
-        id: r.id,
-        code: `BK-${r.number}`,
-        serviceName: r.serviceName,
-        status: r.status,
-        scheduledAt: r.scheduledAt,
-        price: r.price,
-        vet: r.vet ? { id: r.vet.id, fullName: r.vet.fullName } : null,
-      })),
+      reservations: reservations.map((r) => this.reservationView(r)),
     };
+  }
+
+  async listReservations(
+    ctx: ClinicContext,
+    petId: string,
+    query: PaginationQueryDto,
+  ) {
+    await this.getPatientOrThrow(ctx.clinicId, petId);
+    const [reservations, total] = await this.dataSource
+      .getRepository(Reservation)
+      .createQueryBuilder('r')
+      .leftJoinAndSelect('r.vet', 'vet')
+      .where('r.clinicId = :clinicId AND r.petId = :petId', {
+        clinicId: ctx.clinicId,
+        petId,
+      })
+      .andWhere('(r.status NOT IN (:...upcoming) OR r.scheduledAt < :now)', {
+        upcoming: UPCOMING_STATUSES,
+        now: new Date(),
+      })
+      .orderBy('r.scheduledAt', 'DESC')
+      .addOrderBy('r.id', 'ASC')
+      .offset((query.page - 1) * query.limit)
+      .limit(query.limit)
+      .getManyAndCount();
+    return paginated(
+      reservations.map((r) => this.reservationView(r)),
+      total,
+      query,
+    );
   }
 
   async add(ctx: ClinicContext, dto: AddPatientDto) {
@@ -604,6 +631,18 @@ export class ClinicPatientsService {
       where: { clinicId: ctx.clinicId, userId: ctx.userId, isActive: true },
     });
     return isVet ? ctx.userId : null;
+  }
+
+  private reservationView(r: Reservation) {
+    return {
+      id: r.id,
+      code: `BK-${r.number}`,
+      serviceName: r.serviceName,
+      status: r.status,
+      scheduledAt: r.scheduledAt,
+      price: r.price,
+      vet: r.vet ? { id: r.vet.id, fullName: r.vet.fullName } : null,
+    };
   }
 
   private ownerView(owner: User) {
