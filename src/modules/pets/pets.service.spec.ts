@@ -1,6 +1,7 @@
 import { vi } from 'vitest';
 import { BadRequestException } from '@nestjs/common';
 import { PetStatus } from '../../common/enums/pet-status.enum.js';
+import type { UpdatePetDto } from './dto/update-pet.dto.js';
 import { PetsService } from './pets.service.js';
 
 const draft = {
@@ -29,7 +30,10 @@ function setup(pet: object) {
     execute: vi.fn().mockResolvedValue({ affected: 1 }),
   };
   Object.assign(service, {
-    petsRepository: { createQueryBuilder: () => query },
+    petsRepository: {
+      createQueryBuilder: () => query,
+      update: vi.fn().mockResolvedValue({ affected: 1 }),
+    },
     getOwnedPet: vi.fn().mockResolvedValue(pet),
     formatPetResponse: (value: object) => value,
   });
@@ -58,4 +62,37 @@ describe('PetsService.submit', () => {
       service.submit('owner-1', 'pet-1', { allowUnknownCare: true }),
     ).rejects.toThrow(BadRequestException);
   });
+});
+
+describe('PetsService date checks', () => {
+  // 01:00 on 2 January in Tehran, still 1 January in UTC.
+  beforeEach(() => {
+    vi.useFakeTimers().setSystemTime(new Date('2026-01-01T21:30:00Z'));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const save = (dto: UpdatePetDto) => {
+    const { service } = setup(draft);
+    return service.update('owner-1', 'pet-1', dto, { allowActive: true });
+  };
+
+  it.each(['birthDate', 'lastDewormingDate'])(
+    "accepts today's Tehran date as %s just after midnight",
+    async (field) => {
+      await expect(save({ [field]: '2026-01-02' })).resolves.toMatchObject({
+        message: 'اطلاعات ذخیره شد',
+      });
+    },
+  );
+
+  it.each(['birthDate', 'lastDewormingDate'])(
+    "refuses tomorrow's Tehran date as %s",
+    async (field) => {
+      await expect(save({ [field]: '2026-01-03' })).rejects.toThrow(
+        /نمی‌تواند در آینده باشد/,
+      );
+    },
+  );
 });

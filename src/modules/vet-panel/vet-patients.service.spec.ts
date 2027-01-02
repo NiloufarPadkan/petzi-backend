@@ -1,6 +1,12 @@
+import { DECORATORS } from '@nestjs/swagger';
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
 import { vi } from 'vitest';
 import { addDays, tehranToday } from '../../common/utils/tehran-time.js';
+import { UpdatePatientDto } from '../clinic-panel/dto/patients.dto.js';
 import { PetWeight } from '../pet-health/entities/pet-health.entities.js';
+import { Pet } from '../pets/entities/pet.entity.js';
+import { VetUpdatePatientDto } from './dto/vet-patients.dto.js';
 import type { VetContext } from './vet-panel.guard.js';
 import { VetPatientsService } from './vet-patients.service.js';
 
@@ -87,3 +93,81 @@ describe('VetPatientsService photo', () => {
     expect(petsService.setPhoto).not.toHaveBeenCalled();
   });
 });
+
+describe('VetPatientsService clearing patient fields', () => {
+  const ctx = { vetId: 'v' } as VetContext;
+
+  function setup() {
+    const manager = { update: vi.fn(), delete: vi.fn(), insert: vi.fn() };
+    const dataSource = {
+      transaction: vi.fn((run: (m: typeof manager) => Promise<void>) =>
+        run(manager),
+      ),
+    };
+    const service = new VetPatientsService(
+      {} as never,
+      { update: vi.fn(), save: vi.fn() } as never,
+      {} as never,
+      dataSource as never,
+      {} as never,
+    );
+    Object.assign(service, {
+      getPatientOrThrow: () =>
+        Promise.resolve({
+          pet: { id: 'p', weight: 5, height: 40 },
+          record: null,
+        }),
+      findOne: () => Promise.resolve({ id: 'p', weight: null, height: null }),
+    });
+    return { service, manager };
+  }
+
+  it.each([
+    [{ weight: null }, { weight: null }],
+    [{ height: null }, { height: null }],
+    [
+      { weight: null, height: null },
+      { weight: null, height: null },
+    ],
+  ])(
+    'stores %o as null without touching weight history',
+    async (dto, expected) => {
+      const { service, manager } = setup();
+
+      await service.update(ctx, 'p', dto);
+
+      expect(manager.update).toHaveBeenCalledWith(Pet, 'p', expected);
+      expect(manager.delete).not.toHaveBeenCalled();
+      expect(manager.insert).not.toHaveBeenCalled();
+    },
+  );
+});
+
+describe.each([UpdatePatientDto, VetUpdatePatientDto])(
+  '%s clearing fields',
+  (type) => {
+    it('accepts null weight and height', async () => {
+      const dto = plainToInstance(type, { weight: null, height: null });
+      expect(await validate(dto)).toEqual([]);
+    });
+
+    it('leaves omitted fields undefined', async () => {
+      const dto = plainToInstance(type, {});
+      expect(await validate(dto)).toEqual([]);
+      expect(dto.weight).toBeUndefined();
+      expect(dto.height).toBeUndefined();
+    });
+
+    it('marks weight and height nullable in Swagger', () => {
+      for (const field of ['weight', 'height']) {
+        expect(
+          Reflect.getMetadata(
+            DECORATORS.API_MODEL_PROPERTIES,
+            type.prototype,
+            field,
+          ),
+        ).toMatchObject({ required: false, nullable: true });
+      }
+    });
+  },
+);

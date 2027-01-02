@@ -10,6 +10,7 @@ import {
 } from '../vets/dto/vet-review.dto.js';
 import { ClinicReview } from './entities/clinic-review.entity.js';
 import { ClinicsService } from './clinics.service.js';
+import { countApprovedRatings } from '../vets/count-approved-ratings.js';
 
 @Injectable()
 export class ClinicReviewsService {
@@ -40,12 +41,16 @@ export class ClinicReviewsService {
   }
 
   async getSummary(clinicId: string): Promise<VetReviewSummaryDto> {
-    const detail = await this.clinicsService.findOne(clinicId);
+    const [detail, ratingCounts] = await Promise.all([
+      this.clinicsService.findOne(clinicId),
+      countApprovedRatings(this.reviewsRepository, 'clinicId', clinicId),
+    ]);
     return {
       averageRating: detail.rating.average,
       totalReviews: detail.stats.approvedReviews,
       satisfactionPercent: detail.stats.satisfactionPercent,
       pendingReviews: detail.stats.pendingReviews,
+      ratingCounts,
     };
   }
 

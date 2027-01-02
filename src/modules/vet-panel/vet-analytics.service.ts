@@ -8,6 +8,7 @@ import type { ClinicContext } from '../clinic-panel/clinic-panel.guard.js';
 import {
   DashboardQueryDto,
   ReportRangeDto,
+  ReportTransactionsQueryDto,
 } from '../clinic-panel/dto/reports.dto.js';
 import { Reservation } from '../reservations/entities/reservation.entity.js';
 import { VetProfile } from '../vets/entities/vet-profile.entity.js';
@@ -87,6 +88,10 @@ export class VetAnalyticsService extends ClinicAnalyticsService {
 
   reservationsSummary(ctx: VetContext, query: ReportRangeDto) {
     return this.reservationsReport(this.asClinicContext(ctx), query);
+  }
+
+  transactions(ctx: VetContext, query: ReportTransactionsQueryDto) {
+    return this.transactionsReport(this.asClinicContext(ctx), query);
   }
 
   financialRows(ctx: VetContext, query: ReportRangeDto) {

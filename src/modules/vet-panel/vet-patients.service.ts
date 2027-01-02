@@ -51,6 +51,11 @@ const VISIT_STATUSES = [
   ReservationStatus.COMPLETED,
 ];
 
+const UPCOMING_STATUSES = [
+  ReservationStatus.PENDING,
+  ReservationStatus.CONFIRMED,
+];
+
 /** The longest period the weight chart offers. */
 const WEIGHT_HISTORY_DAYS = 365;
 
@@ -192,15 +197,37 @@ export class VetPatientsService {
         startDate: m.startDate,
         endDate: m.endDate,
       })),
-      reservations: reservations.map((r) => ({
-        id: r.id,
-        code: `BK-${r.number}`,
-        serviceName: r.serviceName,
-        status: r.status,
-        scheduledAt: r.scheduledAt,
-        price: r.price,
-      })),
+      reservations: reservations.map((r) => this.reservationView(r)),
     };
+  }
+
+  async listReservations(
+    ctx: VetContext,
+    petId: string,
+    query: PaginationQueryDto,
+  ) {
+    await this.getPatientOrThrow(ctx.vetId, petId);
+    const [reservations, total] = await this.dataSource
+      .getRepository(Reservation)
+      .createQueryBuilder('r')
+      .where('r.vetId = :vetId AND r.petId = :petId', {
+        vetId: ctx.vetId,
+        petId,
+      })
+      .andWhere('(r.status NOT IN (:...upcoming) OR r.scheduledAt < :now)', {
+        upcoming: UPCOMING_STATUSES,
+        now: new Date(),
+      })
+      .orderBy('r.scheduledAt', 'DESC')
+      .addOrderBy('r.id', 'ASC')
+      .offset((query.page - 1) * query.limit)
+      .limit(query.limit)
+      .getManyAndCount();
+    return paginated(
+      reservations.map((r) => this.reservationView(r)),
+      total,
+      query,
+    );
   }
 
   async add(ctx: VetContext, dto: VetAddPatientDto) {
@@ -532,6 +559,17 @@ export class VetPatientsService {
       }
       throw error;
     }
+  }
+
+  private reservationView(r: Reservation) {
+    return {
+      id: r.id,
+      code: `BK-${r.number}`,
+      serviceName: r.serviceName,
+      status: r.status,
+      scheduledAt: r.scheduledAt,
+      price: r.price,
+    };
   }
 
   private ownerView(owner: User) {

@@ -644,6 +644,9 @@ describe('Vet panel (e2e, running API)', () => {
         await api().get(V('/reviews/summary')).set(auth(vet)).expect(200)
       ).body as Body;
       expect(summary.averageRating).toBeGreaterThan(0);
+      const counts = Object.values(summary.ratingCounts as Body) as number[];
+      expect(counts).toHaveLength(5);
+      expect(counts.reduce((a, b) => a + b, 0)).toBe(summary.totalReviews);
 
       const target = list.items[0] as Body;
       const replied = (

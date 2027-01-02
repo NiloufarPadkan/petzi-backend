@@ -63,10 +63,10 @@ export class Pet {
   appearanceFeatures: string;
 
   @Column({ type: 'float', nullable: true })
-  weight: number;
+  weight: number | null;
 
   @Column({ type: 'float', nullable: true })
-  height: number;
+  height: number | null;
 
   @Column({ type: 'enum', enum: HealthStatus, nullable: true })
   healthStatus: HealthStatus;

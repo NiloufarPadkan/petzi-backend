@@ -232,6 +232,16 @@ export class ClinicPatientsController {
     return this.patientsService.findOne(ctx, petId);
   }
 
+  @Get(':petId/reservations')
+  @ApiOperation({ summary: 'Past visits, newest first' })
+  reservations(
+    @CurrentClinic() ctx: ClinicContext,
+    @Param('petId', ParseUUIDPipe) petId: string,
+    @Query() query: PaginationQueryDto,
+  ) {
+    return this.patientsService.listReservations(ctx, petId, query);
+  }
+
   @Patch(':petId')
   @RequirePermission(ClinicPermission.PATIENTS_EDIT)
   update(

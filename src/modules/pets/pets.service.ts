@@ -13,6 +13,7 @@ import { ApproximateAge } from '../../common/enums/approximate-age.enum.js';
 import { PetType } from '../../common/enums/pet-type.enum.js';
 import { UserRole } from '../../common/enums/user-role.enum.js';
 import { decodeMultipartFilename } from '../../common/utils/multipart-filename.js';
+import { tehranToday } from '../../common/utils/tehran-time.js';
 import { removeUploadUrls } from '../../common/utils/upload-cleanup.js';
 import { Reservation } from '../reservations/entities/reservation.entity.js';
 import { User } from '../users/entities/user.entity.js';
@@ -404,7 +405,10 @@ export class PetsService {
 
   async adminListAllForExport(query: QueryAdminPetsDto) {
     const { qb } = await this.buildAdminPetsQuery(query);
-    const pets = await qb.orderBy('pet.createdAt', 'DESC').take(10000).getMany();
+    const pets = await qb
+      .orderBy('pet.createdAt', 'DESC')
+      .take(10000)
+      .getMany();
     return pets.map((pet) => this.toAdminListItem(pet));
   }
 
@@ -699,10 +703,7 @@ export class PetsService {
   }
 
   private isFutureDate(value: string): boolean {
-    const date = new Date(`${value}T00:00:00.000Z`);
-    const today = new Date();
-    today.setUTCHours(0, 0, 0, 0);
-    return date > today;
+    return value.slice(0, 10) > tehranToday();
   }
 
   private getDocumentDownloadUrl(document: PetDocument): string {

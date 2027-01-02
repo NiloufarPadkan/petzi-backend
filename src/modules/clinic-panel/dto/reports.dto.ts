@@ -1,5 +1,6 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiPropertyOptional, IntersectionType } from '@nestjs/swagger';
 import { IsDateString, IsIn, IsOptional } from 'class-validator';
+import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto.js';
 
 export class DashboardQueryDto {
   @ApiPropertyOptional({
@@ -28,3 +29,8 @@ export class ReportRangeDto {
   @IsDateString()
   to?: string;
 }
+
+export class ReportTransactionsQueryDto extends IntersectionType(
+  ReportRangeDto,
+  PaginationQueryDto,
+) {}
