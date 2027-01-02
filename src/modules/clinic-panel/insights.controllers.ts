@@ -13,7 +13,11 @@ import {
 import type { ClinicContext } from './clinic-panel.guard.js';
 import { ClinicRegistrationService } from './clinic-registration.service.js';
 import { RegisterClinicDto } from './dto/registration.dto.js';
-import { DashboardQueryDto, ReportRangeDto } from './dto/reports.dto.js';
+import {
+  DashboardQueryDto,
+  ReportRangeDto,
+  ReportTransactionsQueryDto,
+} from './dto/reports.dto.js';
 import { sendReservationsXlsx } from './reservations-export.js';
 
 const STATUS_LABELS: Record<string, string> = {
@@ -55,6 +59,18 @@ export class ClinicReportsController {
     @Query() query: ReportRangeDto,
   ) {
     return this.analyticsService.financialReport(ctx, query);
+  }
+
+  @Get('transactions')
+  @RequirePermission(ClinicPermission.FINANCE_VIEW)
+  @ApiOperation({
+    summary: 'Every payment created in the range, any status, newest first',
+  })
+  transactions(
+    @CurrentClinic() ctx: ClinicContext,
+    @Query() query: ReportTransactionsQueryDto,
+  ) {
+    return this.analyticsService.transactionsReport(ctx, query);
   }
 
   @Get('financial/export')

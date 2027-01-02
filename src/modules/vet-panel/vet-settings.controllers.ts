@@ -33,11 +33,15 @@ import { randomUUID } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileHasExpectedSignature } from '../../common/utils/file-signature.js';
-import { imageUploadOptions, saveImage } from '../../common/utils/image-upload.js';
+import {
+  imageUploadOptions,
+  saveImage,
+} from '../../common/utils/image-upload.js';
 import { removeUploadedFiles } from '../../common/utils/upload-cleanup.js';
 import {
   DashboardQueryDto,
   ReportRangeDto,
+  ReportTransactionsQueryDto,
 } from '../clinic-panel/dto/reports.dto.js';
 import { sendReservationsXlsx } from '../clinic-panel/reservations-export.js';
 import {
@@ -102,6 +106,17 @@ export class VetReportsController {
   @ApiOperation({ summary: 'Revenue, trend, by service and recent payments' })
   financial(@CurrentVet() ctx: VetContext, @Query() query: ReportRangeDto) {
     return this.analyticsService.financial(ctx, query);
+  }
+
+  @Get('transactions')
+  @ApiOperation({
+    summary: 'Every payment created in the range, any status, newest first',
+  })
+  transactions(
+    @CurrentVet() ctx: VetContext,
+    @Query() query: ReportTransactionsQueryDto,
+  ) {
+    return this.analyticsService.transactions(ctx, query);
   }
 
   @Get('financial/export')
